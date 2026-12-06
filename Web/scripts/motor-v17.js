@@ -1,6 +1,5 @@
-// Motor cinetico, consola de audio real y navegacion para [SIC] V17.
-// Patron de degradacion limpia: sin .mov (prefers-reduced-motion: reduce),
-// todo el contenido queda estatico, legible y sin cargar WebGL.
+// Motor editorial, audio real R2 sincronizado con envolventes acusticas y visor 35mm para [SIC] V17.
+// Bajo prefers-reduced-motion: reduce mantiene estado estatico legible (gl-off) sin montar WebGL.
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -10,16 +9,14 @@ function formatTime(sec) {
 }
 
 function setupMenu() {
-  const nav = document.querySelector(".s-nav");
-  const btn = document.querySelector(".s-menu-btn");
-  const drawer = document.getElementById("s-mobile-drawer");
-  if (!nav || !btn || !drawer) return;
+  const btn = document.querySelector(".sic-menu-btn");
+  const drawer = document.getElementById("sic-mobile-drawer");
+  if (!btn || !drawer) return;
 
   const setOpen = (open) => {
     drawer.classList.toggle("is-open", open);
-    nav.classList.toggle("is-menu-open", open);
     btn.setAttribute("aria-expanded", String(open));
-    btn.textContent = open ? "CERRAR" : "MENU";
+    btn.textContent = open ? "Cerrar" : "Indice";
   };
 
   btn.addEventListener("click", () => {
@@ -38,72 +35,146 @@ function setupMenu() {
   });
 }
 
-function setupAudioPlayer() {
-  const buttons = Array.from(document.querySelectorAll(".s-track-btn[data-audio]"));
-  const toggleBtn = document.getElementById("s-player-toggle");
-  const titleEl = document.getElementById("s-player-title");
-  const metaEl = document.getElementById("s-player-meta");
-  const timeEl = document.getElementById("s-player-time");
-  const progressBar = document.getElementById("s-player-progress");
-  const fillEl = document.getElementById("s-player-fill");
+function setupLightbox() {
+  const frames = Array.from(document.querySelectorAll(".sic-film-frame[data-photo]"));
+  const imgEl = document.getElementById("sic-lightbox-img");
+  const fileEl = document.getElementById("sic-lightbox-file");
+  const descEl = document.getElementById("sic-lightbox-desc");
+  if (!frames.length || !imgEl || !fileEl || !descEl) return;
 
-  if (!buttons.length || !toggleBtn || !titleEl || !metaEl || !timeEl || !fillEl) return;
+  frames.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const src = btn.dataset.photo || "";
+      const w = Number(btn.dataset.w || 960);
+      const h = Number(btn.dataset.h || 640);
+      const file = btn.dataset.file || "ARCHIVO VERIFICADO";
+      const desc = btn.dataset.desc || "";
+      const alt = btn.dataset.alt || file;
+
+      frames.forEach((other) => other.setAttribute("aria-pressed", String(other === btn)));
+      imgEl.width = w;
+      imgEl.height = h;
+      imgEl.alt = alt;
+      imgEl.src = src;
+      fileEl.textContent = file;
+      descEl.textContent = desc;
+    });
+  });
+}
+
+async function initSystem() {
+  const root = document.documentElement;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let fisura = null;
+  let envelopes = {};
+
+  try {
+    const mod = await import("./audio-envelopes.js");
+    envelopes = mod.TRACK_ENVELOPES || {};
+  } catch {
+    envelopes = {};
+  }
+
+  // Consola de escucha conectada directamente a los masters WAV en R2 (media.releven.cc)
+  const buttons = Array.from(document.querySelectorAll(".sic-track-btn[data-audio]"));
+  const heroTrigger = document.getElementById("sic-hero-signal");
+  const navPill = document.getElementById("sic-nav-state");
+  const navStateLabel = document.getElementById("sic-nav-state-label");
+  const barPlay = document.getElementById("sic-bar-play");
+  const barTitle = document.getElementById("sic-bar-title");
+  const barMeta = document.getElementById("sic-bar-meta");
+  const barTime = document.getElementById("sic-bar-time");
+  const barRail = document.getElementById("sic-bar-rail");
+  const barFill = document.getElementById("sic-bar-fill");
 
   const audio = new Audio();
   audio.preload = "none";
-  let activeBtn = buttons[0];
-  let levelRaf = 0;
+  let activeBtn = buttons[0] || null;
+  let activeUrl = activeBtn?.dataset.audio || "";
+  let audioRaf = 0;
 
-  const syncButtons = () => {
-    for (const b of buttons) {
-      const isCurrent = b === activeBtn && !audio.paused;
-      b.setAttribute("aria-pressed", String(isCurrent));
+  const sampleEnvelope = () => {
+    const env = envelopes[activeUrl];
+    if (!env || !env.length) return 0.55;
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 220;
+    const progress = Math.max(0, Math.min(0.999, (audio.currentTime || 0) / dur));
+    const exact = progress * (env.length - 1);
+    const i0 = Math.floor(exact);
+    const i1 = Math.min(env.length - 1, i0 + 1);
+    const frac = exact - i0;
+    const base = env[i0] * (1 - frac) + env[i1] * frac;
+    const pulse = 0.08 * Math.sin(performance.now() * 0.025);
+    return Math.max(0.12, Math.min(1, base + pulse));
+  };
+
+  const syncVisualSignal = (isActive) => {
+    root.dataset.signal = isActive ? "active" : "silence";
+    if (barPlay) barPlay.textContent = isActive ? "PAUSAR" : "REPRODUCIR";
+    if (navStateLabel) {
+      navStateLabel.textContent = isActive
+        ? `SIGNAL · ${(activeBtn?.dataset.title || "ACTIVA").toUpperCase()}`
+        : "STATE // SILENCE";
     }
-    toggleBtn.textContent = audio.paused ? "REPRODUCIR" : "PAUSAR";
+    buttons.forEach((b) => {
+      const pressed = isActive && b === activeBtn;
+      b.setAttribute("aria-pressed", String(pressed));
+      const tag = b.querySelector(".sic-track-btn__tag");
+      if (tag) tag.textContent = pressed ? "SONANDO" : "ESCUCHAR";
+    });
+    if (heroTrigger && activeBtn === buttons[0]) {
+      heroTrigger.textContent = isActive ? "Pausar señal · Mss White" : "Activar señal · Mss White";
+    }
   };
 
-  const stopMeter = () => {
-    cancelAnimationFrame(levelRaf);
-    window.__sicAudioLevel = 0;
-  };
-
-  const tickMeter = () => {
-    if (audio.paused || audio.ended) {
-      stopMeter();
+  const tickAudio = () => {
+    const active = root.dataset.signal === "active" && !audio.ended;
+    if (!active) {
+      cancelAnimationFrame(audioRaf);
+      audioRaf = 0;
+      fisura?.setAudio(false, 0);
       return;
     }
-    const t = performance.now() * 0.008;
-    window.__sicAudioLevel = 0.45 + 0.45 * Math.abs(Math.sin(t) * Math.cos(t * 0.63));
-    levelRaf = requestAnimationFrame(tickMeter);
+    fisura?.setAudio(true, sampleEnvelope());
+    audioRaf = requestAnimationFrame(tickAudio);
   };
 
   const loadTrack = (btn, shouldPlay) => {
+    if (!btn) return;
     const src = btn.dataset.audio || "";
     const title = btn.dataset.title || "Señal [SIC]";
     const release = btn.dataset.release || "Archivo";
-    const dur = btn.dataset.duration || "--:--";
+    const dur = btn.dataset.duration || "00:00";
 
     activeBtn = btn;
-    titleEl.textContent = title;
-    metaEl.textContent = release;
+    activeUrl = src;
+    if (barTitle) barTitle.textContent = title;
+    if (barMeta) barMeta.textContent = `${release} · Master WAV`;
 
     if (audio.src !== src) {
       audio.src = src;
-      fillEl.style.width = "0%";
-      timeEl.textContent = `00:00 / ${dur}`;
+      if (barFill) barFill.style.width = "0%";
+      if (barTime) barTime.textContent = `00:00 / ${dur}`;
     }
 
     if (shouldPlay) {
-      audio.play().then(() => {
-        syncButtons();
-        tickMeter();
-      }).catch(() => {
-        metaEl.textContent = `${release} · Error al reproducir audio`;
-        syncButtons();
-        stopMeter();
-      });
+      fisura?.burst(1.1);
+      syncVisualSignal(true);
+      fisura?.setAudio(true, sampleEnvelope());
+      if (!audioRaf) tickAudio();
+      audio.play()
+        .then(() => {
+          syncVisualSignal(true);
+          if (!audioRaf) tickAudio();
+        })
+        .catch(() => {
+          if (barMeta) barMeta.textContent = `${release} · Audio pausado o bloqueado`;
+          syncVisualSignal(false);
+          fisura?.setAudio(false, 0);
+        });
     } else {
-      syncButtons();
+      syncVisualSignal(false);
     }
   };
 
@@ -111,109 +182,72 @@ function setupAudioPlayer() {
     btn.addEventListener("click", () => {
       if (btn === activeBtn && audio.src && !audio.paused) {
         audio.pause();
-        syncButtons();
-        stopMeter();
+        syncVisualSignal(false);
+        fisura?.setAudio(false, 0);
       } else {
         loadTrack(btn, true);
       }
     });
   });
 
-  toggleBtn.addEventListener("click", () => {
+  if (heroTrigger && buttons[0]) {
+    heroTrigger.addEventListener("click", () => {
+      if (activeBtn === buttons[0] && audio.src && !audio.paused) {
+        audio.pause();
+        syncVisualSignal(false);
+        fisura?.setAudio(false, 0);
+      } else {
+        loadTrack(buttons[0], true);
+      }
+    });
+  }
+
+  const toggleCurrent = () => {
+    if (!activeBtn) return;
     if (!audio.src) {
       loadTrack(activeBtn, true);
       return;
     }
     if (audio.paused) {
-      audio.play().then(() => {
-        syncButtons();
-        tickMeter();
-      }).catch(() => {
-        syncButtons();
-      });
+      fisura?.burst(0.95);
+      syncVisualSignal(true);
+      fisura?.setAudio(true, sampleEnvelope());
+      if (!audioRaf) tickAudio();
+      audio.play().catch(() => syncVisualSignal(false));
     } else {
       audio.pause();
-      syncButtons();
-      stopMeter();
+      syncVisualSignal(false);
+      fisura?.setAudio(false, 0);
     }
-  });
+  };
+
+  barPlay?.addEventListener("click", toggleCurrent);
+  navPill?.addEventListener("click", toggleCurrent);
 
   audio.addEventListener("timeupdate", () => {
     const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
     const pct = dur ? Math.min(100, (audio.currentTime / dur) * 100) : 0;
-    fillEl.style.width = `${pct.toFixed(1)}%`;
+    if (barFill) barFill.style.width = `${pct.toFixed(1)}%`;
     const totalLabel = dur ? formatTime(dur) : (activeBtn?.dataset.duration || "00:00");
-    timeEl.textContent = `${formatTime(audio.currentTime)} / ${totalLabel}`;
+    if (barTime) barTime.textContent = `${formatTime(audio.currentTime)} / ${totalLabel}`;
   });
 
   audio.addEventListener("ended", () => {
     const idx = buttons.indexOf(activeBtn);
     const next = buttons[(idx + 1) % buttons.length];
-    if (next && next !== activeBtn) {
-      loadTrack(next, true);
-    } else {
-      syncButtons();
-      stopMeter();
+    if (next && next !== activeBtn) loadTrack(next, true);
+    else {
+      syncVisualSignal(false);
+      fisura?.setAudio(false, 0);
     }
   });
 
-  if (progressBar) {
-    progressBar.addEventListener("click", (e) => {
-      if (!audio.duration || !Number.isFinite(audio.duration)) return;
-      const rect = progressBar.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-      audio.currentTime = ratio * audio.duration;
-    });
-  }
-}
-
-function setupStates(onBurst) {
-  const pin = document.querySelector(".s-cuts__pin");
-  const cuts = Array.from(document.querySelectorAll(".s-cut"));
-  const tabs = Array.from(document.querySelectorAll(".s-cuts__tab[data-cut-btn]"));
-  if (!pin || !cuts.length) return null;
-
-  let current = 0;
-  const applyState = (index, flash = true) => {
-    const idx = Math.max(0, Math.min(cuts.length - 1, index));
-    if (idx === current && flash) return;
-    current = idx;
-    pin.dataset.state = String(idx);
-    cuts.forEach((el, k) => el.classList.toggle("is-on", k === idx));
-    tabs.forEach((btn, k) => {
-      const active = k === idx;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-    if (flash) {
-      pin.classList.remove("is-flash");
-      void pin.offsetWidth;
-      pin.classList.add("is-flash");
-      onBurst?.(1.2);
-    }
-  };
-
-  tabs.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const idx = Number(btn.dataset.cutBtn || 0);
-      applyState(idx, true);
-      if (!document.documentElement.classList.contains("mov")) {
-        cuts[idx]?.scrollIntoView({ behavior: "auto", block: "start" });
-      }
-    });
+  barRail?.addEventListener("click", (e) => {
+    if (!audio.duration || !Number.isFinite(audio.duration)) return;
+    const r = barRail.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+    audio.currentTime = ratio * audio.duration;
   });
-
-  applyState(0, false);
-  return { applyState, getCurrent: () => current, cuts, pin };
-}
-
-async function initMotionAndWebGL() {
-  const root = document.documentElement;
-  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  let gl = null;
-  const statesCtrl = setupStates((v) => gl?.burst(v));
 
   if (reduced) {
     root.classList.remove("mov", "gl-on");
@@ -221,254 +255,66 @@ async function initMotionAndWebGL() {
     return;
   }
 
-  const [{ gsap }, { ScrollTrigger }, { default: Lenis }] = await Promise.all([
-    import("./vendor/gsap/index.js"),
-    import("./vendor/gsap/ScrollTrigger.js"),
-    import("./vendor/lenis.mjs"),
-  ]);
-
-  gsap.registerPlugin(ScrollTrigger);
-
-  const lenis = new Lenis({
-    duration: 0.9,
-    easing: (t) => 1 - Math.pow(1 - t, 3),
-    smoothWheel: true,
-    wheelMultiplier: 1.05,
-  });
-
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-
-  // Anclas internas suaves sobre Lenis
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (e) => {
-      const id = anchor.getAttribute("href");
-      if (!id || id.length < 2) return;
-      const target = document.querySelector(id);
-      if (!target) return;
-      e.preventDefault();
-      lenis.scrollTo(target, { offset: 0 });
+  // Desplazamiento suave con Lenis + anclas limpias
+  try {
+    const { default: Lenis } = await import("./vendor/lenis.mjs");
+    const lenis = new Lenis({
+      duration: 0.95,
+      easing: (t) => 1 - Math.pow(1 - t, 3),
+      smoothWheel: true,
     });
-  });
-
-  // Barra: desaparece al bajar y vuelve al subir
-  const nav = document.querySelector(".s-nav");
-  let navLastY = window.scrollY;
-  ScrollTrigger.create({
-    start: 0,
-    end: "max",
-    onUpdate: () => {
-      const y = window.scrollY;
-      if (nav && y > 130 && y > navLastY + 4) nav.classList.add("is-away");
-      else if (nav && (y < navLastY - 4 || y < 80)) nav.classList.remove("is-away");
-      navLastY = y;
-    },
-  });
-
-  // Cintas con resorte propio por fila + velocidad --v para ecos fantasma
-  const rows = Array.from(document.querySelectorAll("[data-tape]")).map((el, i) => {
-    const run = el.querySelector(".s-tape__run");
-    const half = run ? run.scrollWidth / 2 : 0;
-    return {
-      run,
-      dir: Number(el.dataset.tape || 1),
-      half,
-      x: 0,
-      skew: 0,
-      sv: 0,
-      k: 210 + i * 55,
-      base: 58 + i * 24,
-    };
-  });
-
-  let lastY = window.scrollY;
-  let vel = 0;
-  let shown = 0;
-  gsap.ticker.add((_t, dms) => {
-    const dt = Math.min(0.05, dms / 1000);
-    const y = window.scrollY;
-    const raw = Math.max(-1.6, Math.min(1.6, (y - lastY) / Math.max(dt, 0.001) / 2600));
-    lastY = y;
-    vel += (raw - vel) * (1 - Math.exp(-dt * 10));
-    if (Math.abs(vel - shown) > 0.004) {
-      shown = Math.abs(vel) < 0.004 ? 0 : vel;
-      root.style.setProperty("--v", shown.toFixed(3));
-    }
-    for (const r of rows) {
-      if (!r.run) continue;
-      const target = vel * 15;
-      r.sv += ((target - r.skew) * r.k - r.sv * 14) * dt;
-      r.skew += r.sv * dt;
-      r.x += r.dir * (r.base + Math.abs(vel) * 1400) * dt * (vel < -0.05 ? -1 : 1);
-      if (r.half > 0) r.x = ((r.x % r.half) + r.half) % r.half;
-      const scaleY = 1 + Math.min(0.32, Math.abs(r.skew) * 0.012);
-      r.run.style.transform = `translate3d(${-r.x}px,0,0) skewX(${r.skew.toFixed(2)}deg) scaleY(${scaleY.toFixed(3)})`;
-    }
-  });
-
-  // Golpes de entrada
-  gsap.utils.toArray("[data-hit]").forEach((el) => {
-    const kids = el.dataset.hit === "self" ? [el] : Array.from(el.children);
-    gsap.from(kids, {
-      y: 42,
-      opacity: 0,
-      duration: 0.34,
-      ease: "back.out(2.2)",
-      stagger: 0.045,
-      scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    });
-  });
-
-  gsap.utils.toArray(".s-h2").forEach((el) => {
-    ScrollTrigger.create({
-      trigger: el,
-      start: "top 88%",
-      once: true,
-      onEnter: () => gl?.burst(0.8),
-    });
-  });
-
-  // Seccion anclada a cortes duros: SILENCE / SIGNAL / TRACE
-  if (statesCtrl) {
-    const { pin, cuts, applyState } = statesCtrl;
-    ScrollTrigger.create({
-      trigger: ".s-cuts",
-      start: "top top",
-      end: "+=220%",
-      pin,
-      anticipatePin: 1,
-      onUpdate: (s) => {
-        const idx = Math.min(cuts.length - 1, Math.floor(s.progress * cuts.length * 0.999));
-        if (idx !== statesCtrl.getCurrent()) {
-          applyState(idx, true);
-          const word = cuts[idx]?.querySelector(".s-cut__word");
-          if (word) {
-            gsap.fromTo(word, { scale: 1.18, xPercent: -2 }, { scale: 1, xPercent: 0, duration: 0.28, ease: "back.out(2.4)" });
-          }
-        }
-      },
-    });
-  }
-
-  // Tajo horizontal con scrub
-  gsap.fromTo(
-    ".s-slash__blade",
-    { xPercent: -102 },
-    {
-      xPercent: 0,
-      ease: "none",
-      scrollTrigger: { trigger: ".s-slash", start: "top 95%", end: "top 38%", scrub: 0.25 },
-    }
-  );
-  gsap.to(".s-slash__txt", {
-    xPercent: -28,
-    ease: "none",
-    scrollTrigger: { trigger: ".s-slash", start: "top bottom", end: "bottom top", scrub: true },
-  });
-
-  // Paralaje sutil en portada y fotos
-  gsap.to(".s-hero__pic", {
-    yPercent: -20,
-    ease: "none",
-    scrollTrigger: { trigger: ".s-hero", start: "top top", end: "bottom top", scrub: true },
-  });
-  gsap.to(".s-mega", {
-    yPercent: 14,
-    ease: "none",
-    scrollTrigger: { trigger: ".s-hero", start: "top top", end: "bottom top", scrub: true },
-  });
-  gsap.fromTo(
-    ".s-foot__name span",
-    { xPercent: 8 },
-    {
-      xPercent: 0,
-      ease: "none",
-      scrollTrigger: { trigger: ".s-foot", start: "top bottom", end: "bottom bottom", scrub: true },
-    }
-  );
-
-  window.addEventListener("load", () => ScrollTrigger.refresh());
-
-  // Cursor negativo en punteros finos
-  if (fine) {
-    const cur = document.createElement("i");
-    cur.className = "s-cur";
-    cur.setAttribute("aria-hidden", "true");
-    cur.appendChild(document.createElement("b"));
-    document.body.append(cur);
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    let ax = x;
-    let ay = y;
-    let on = false;
-    window.addEventListener("pointermove", (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (!on) {
-        on = true;
-        ax = x;
-        ay = y;
-        cur.classList.add("is-on");
-      }
-      const hit = e.target?.closest?.("a, button, .s-row, .s-pic, .s-release");
-      cur.classList.toggle("is-hot", !!hit);
-    }, { passive: true });
-    window.addEventListener("pointerdown", () => {
-      cur.classList.remove("is-pop");
-      void cur.offsetWidth;
-      cur.classList.add("is-pop");
-    }, { passive: true });
-    const loop = () => {
-      const dx = x - ax;
-      const dy = y - ay;
-      ax += dx * 0.3;
-      ay += dy * 0.3;
-      const sp = Math.min(1.0, Math.hypot(dx, dy) / 90);
-      cur.style.transform = `translate3d(${ax}px,${ay}px,0) rotate(${Math.atan2(dy, dx)}rad) scale(${1 + sp},${1 - sp * 0.35})`;
+    const loop = (time) => {
+      lenis.raf(time);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        const id = anchor.getAttribute("href");
+        if (!id || id.length < 2) return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        lenis.scrollTo(target, { offset: -54 });
+      });
+    });
+  } catch {
+    /* scroll nativo */
   }
 
-  // WebGL diferido en tiempo libre
+  // Arranque diferido del lienzo WebGL La Grieta
   const fail = () => {
     root.classList.remove("gl-on");
     root.classList.add("gl-off");
-    document.querySelectorAll("img.is-gl").forEach((img) => img.classList.remove("is-gl"));
-    gl?.destroy();
-    gl = null;
+    fisura?.destroy();
+    fisura = null;
   };
 
   const bootGl = async () => {
-    const host = document.querySelector(".s-gl");
+    const host = document.querySelector(".sic-gl");
     if (!host) return;
     try {
-      const { createSalaSic } = await import("./sala-sic.js");
-      const made = await createSalaSic({
+      const { createFisuraSic } = await import("./fisura-sic.js");
+      fisura = await createFisuraSic({
         host,
-        field: document.querySelector("[data-field]"),
-        bars: document.querySelector("[data-bars]"),
-        images: Array.from(document.querySelectorAll("img[data-gl]")),
         finePointer: fine,
         onLost: fail,
-        onPhoto: (img) => img.classList.add("is-gl"),
       });
-      gl = made;
       root.classList.add("gl-on");
+      if (!audio.paused && audio.src) fisura.setAudio(true, sampleEnvelope());
     } catch {
       fail();
     }
   };
 
-  const idle = (fn) => {
-    if ("requestIdleCallback" in window) window.requestIdleCallback(fn, { timeout: 1400 });
-    else window.setTimeout(fn, 250);
-  };
-  if (document.readyState === "complete") idle(bootGl);
-  else window.addEventListener("load", () => idle(bootGl), { once: true });
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(bootGl, { timeout: 1200 });
+  } else {
+    window.setTimeout(bootGl, 180);
+  }
 }
 
 setupMenu();
-setupAudioPlayer();
-initMotionAndWebGL();
+setupLightbox();
+initSystem();
