@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" data-signal="silence">
+<html lang="es" data-signal="silence" data-kvs-active="altb">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>[ S I C ] — Sentence In Conflict · KVS V17</title>
-  <meta name="description" content="Sistema visual V17 y archivo sonoro de [SIC] (Sentence In Conflict): rock alternativo y grunge desde Pereira, Colombia. Silencio, señal y rastro.">
-  <meta name="theme-color" content="#F3F1EB">
+  <meta name="description" content="[SIC] (Sentence In Conflict): arte matérico, pintura de alto contraste, audio maestro en R2 y archivo analógico de 35 mm. Pereira, Colombia.">
+  <meta name="theme-color" content="#0A0908">
   <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
 
   <script>
@@ -16,17 +16,13 @@
     })();
   </script>
 
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800,900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles/v17.css">
 </head>
 <body>
   <a class="skip" href="#contenido">Ir al contenido</a>
-
-  <div class="sic-gl" aria-hidden="true"></div>
-  <div class="sic-axis-fallback" aria-hidden="true"></div>
 
   <nav class="sic-nav" aria-label="Navegación principal">
     <a class="sic-brand" href="#hero">
@@ -36,7 +32,7 @@
 
     <div class="sic-nav__links">
       <a href="#signals">01 Signals</a>
-      <a href="#sistema">02 Sistema</a>
+      <a href="#materia">02 Materia</a>
       <a href="#triada">03 Triad</a>
       <a href="#archivo">04 Trace</a>
       <a href="laboratory.html">Lab</a>
@@ -45,7 +41,7 @@
 
     <button type="button" class="sic-state-pill" id="sic-nav-state" title="Alternar señal sonora">
       <span class="sic-state-dot" aria-hidden="true"></span>
-      <span id="sic-nav-state-label">STATE // SILENCE</span>
+      <span id="sic-nav-state-label">STATE // SIGNAL READY</span>
     </button>
 
     <button type="button" class="sic-menu-btn" aria-expanded="false" aria-controls="sic-mobile-drawer">
@@ -54,73 +50,134 @@
   </nav>
 
   <div id="sic-mobile-drawer" class="sic-mobile-drawer" aria-label="Menú móvil">
-    <a href="#signals">01 / Current Signals</a>
-    <a href="#sistema">02 / Gramática V17</a>
-    <a href="#triada">03 / Current Triad</a>
-    <a href="#archivo">04 / Trace 35mm</a>
+    <a href="#signals">01 / Artefactos &amp; Audio</a>
+    <a href="#materia">02 / Disección de Materia</a>
+    <a href="#triada">03 / Triad en Vivo</a>
+    <a href="#archivo">04 / Mural Trace 35mm</a>
     <a href="#ambiguous">05 / Ambiguous + Lab</a>
     <a href="laboratory.html">Abrir Laboratorio</a>
     <a href="universe.html">Abrir Universo 3D</a>
   </div>
 
   <main id="contenido">
-    <!-- 01. PLIEGO EN SILENCE (60% espacio negativo, una sola anomalia roja AXIS) -->
+    <!-- 01. LIENZO EN CONFLICTO: Pintura real KVS V17 reactiva al puntero y audio -->
     <header class="sic-hero" id="hero">
-      <div class="sic-wrap sic-hero__grid">
-        <div class="sic-hero__thesis">
-          <p class="sic-index-tag">[ S I C ] · SENTENCE IN CONFLICT · PEREIRA, COLOMBIA · <em>SILENCE</em></p>
-          <h1 class="sic-h1">
-            UNA IDEA NO PESA.
-            <span class="sic-h1__alt">hasta que <strong>toca algo.</strong></span>
-          </h1>
-          <p class="sic-manifesto">
-            <strong>[SIC] no explica. [SIC] provoca.</strong> El sistema alterna silencio editorial, fricción física en directo y evidencia documental real sin adorno gratuito.
+      <div class="sic-gl" id="sic-canvas-stage" aria-hidden="true"></div>
+      <img
+        id="sic-hero-fallback-img"
+        class="sic-hero__fallback"
+        src="./assets/v17/kvs17-altb-impasto.webp"
+        width="845"
+        height="665"
+        alt="Lienzo matérico KVS V17 de [SIC] en carbón, tiza y trazo rojo señal"
+        loading="eager"
+        decoding="async"
+      >
+      <div class="sic-hero__scrim" aria-hidden="true"></div>
+
+      <div class="sic-wrap sic-hero__layout">
+        <div class="sic-hero__slab">
+          <p class="sic-stamp">
+            <span>[ S I C ] · SENTENCE IN CONFLICT</span>
+            <span class="sic-stamp__red">PEREIRA · KVS V17</span>
           </p>
-          <div class="sic-hero__actions">
-            <button type="button" class="sic-btn" id="sic-hero-signal">Activar señal · Mss White</button>
-            <a class="sic-btn sic-btn--ghost" href="#signals">Explorar catálogo</a>
-            <a class="sic-link" href="#archivo">Archivo 35 mm</a>
+
+          <h1 class="sic-display-xl">
+            <span class="sic-line">SIC NO</span>
+            <span class="sic-line">EXPLICA.</span>
+            <span class="sic-line sic-line--torn">SIC PROVOCA.</span>
+          </h1>
+
+          <p class="sic-hero__motto">
+            <strong>A VISUAL LANGUAGE FOR WHAT REMAINS.</strong> Sin adornos pulidos ni plantillas limpias: pintura espesa, escena cruda, cinta adhesiva y conflicto real en el navegador.
+          </p>
+
+          <div class="sic-hero__primary">
+            <button type="button" class="sic-btn sic-btn--crimson" id="sic-hero-signal">
+              Activar señal · Mss White
+            </button>
+            <button type="button" class="sic-btn sic-btn--chalk" id="sic-scrape-btn">
+              Rasgar lienzo
+            </button>
+            <a class="sic-link sic-link--light" href="#signals">Ir a artefactos</a>
           </div>
         </div>
 
-        <figure class="sic-hero__aside sic-frame">
-          <img
-            src="./assets/v17/kvs17-silence-640.webp"
-            width="640"
-            height="550"
-            alt="Fragmento pictórico SILENCE del KVS V17 en blanco, negro y trazo rojo señal"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          >
-          <figcaption class="sic-caption">
-            <strong>01 / SILENCE</strong>
-            <span>LATENCIA ANTES DEL SONIDO</span>
-          </figcaption>
-        </figure>
+        <aside class="sic-hero__dock" aria-label="Control de capas pictóricas KVS V17">
+          <div class="sic-dock__label">MANIPULAR CAPAS DEL KVS</div>
+          <div class="sic-mode-bar" role="group" aria-label="Alternativas KVS V17">
+            <button type="button" class="sic-mode-btn" data-kvs-mode="altb" aria-pressed="true">
+              ALT B · MATERIA
+            </button>
+            <button type="button" class="sic-mode-btn" data-kvs-mode="alta" aria-pressed="false">
+              ALT A · EN VIVO
+            </button>
+            <button type="button" class="sic-mode-btn" data-kvs-mode="altc" aria-pressed="false">
+              FRICCIÓN MIXTA
+            </button>
+          </div>
+          <p class="sic-dock__hint">
+            Arrastra o desliza sobre el lienzo con el cursor para abrir capas de pintura y revelar el directo de Shuffle.
+          </p>
+        </aside>
       </div>
     </header>
 
-    <!-- 02. CURRENT SIGNALS: Catalogo en audio maestro real (R2) -->
-    <section class="sic-sec" id="signals" aria-labelledby="signals-t">
+    <!-- 02. ARTEFACTOS EN CONFLICTO: Collage asimetrico de piezas del KVS + audio R2 -->
+    <section class="sic-wall" id="signals" aria-labelledby="signals-t">
       <div class="sic-wrap">
-        <div class="sic-head">
-          <div class="sic-head__title">
+        <div class="sic-collage-manifesto">
+          <figure class="sic-portrait-tear">
+            <div class="sic-tape sic-tape--top" aria-hidden="true"></div>
+            <img
+              src="./assets/v17/kvs17-silence-portrait.webp"
+              width="575"
+              height="901"
+              alt="Retrato nocturno intervenido por trazos negros y espátula roja del KVS V17"
+              loading="eager"
+              decoding="async"
+            >
+            <figcaption>SILENCE // LATENCIA ANTES DEL SONIDO</figcaption>
+          </figure>
+
+          <div class="sic-collage-manifesto__copy">
             <p class="sic-index-tag">01 / <em>CURRENT SIGNALS</em> · ESCUCHA TEMPRANA</p>
-            <h2 id="signals-t" class="sic-h2">La señal entra antes del discurso.</h2>
+            <h2 id="signals-t" class="sic-h2">
+              UNA IDEA NO PESA
+              <span>HASTA QUE TOCA ALGO.</span>
+            </h2>
+            <p class="sic-lead-dark">
+              Cada lanzamiento habita una lámina del sistema. Pulsa cualquier corte para disparar el master WAV real alojado en R2 y hacer vibrar el lienzo; abre cualquier afiche para inspeccionarlo en detalle.
+            </p>
           </div>
-          <p class="sic-head__note">
-            Pulsa cualquier corte para escuchar el master WAV alojado en R2. Al sonar audio, la fisura roja muta hacia estado SIGNAL siguiendo la energía acústica real de la pista.
-          </p>
         </div>
 
-        <div class="sic-signals-grid">
-          <article class="sic-release">
-            <img class="sic-release__cover" src="./assets/v17/cover-mss-white-360.webp" width="360" height="360" alt="Portada del sencillo Mss White" loading="eager" decoding="async">
-            <div class="sic-release__body">
-              <span class="sic-release__meta">2025-01-16 · SINGLE · PHASE III</span>
-              <h3 class="sic-release__title">Mss White</h3>
-              <p class="sic-release__desc">Verdad, sombra y pulso contenido. Entrada directa a la etapa reciente del trío.</p>
+        <div class="sic-artifacts-field">
+          <!-- ARTEFACTO 01: Mss White -->
+          <article class="sic-artifact sic-artifact--tilt-a" data-release-card="mss-white">
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-03-signal-static.webp"
+              data-art-w="324"
+              data-art-h="511"
+              data-art-title="01 / APLICACIÓN: SIGNAL IN THE STATIC"
+              data-art-desc="Pieza vertical de fotografía en vivo intervenida por trazo rojo bermellón del KVS V17."
+            >
+              <img src="./assets/v17/plate-03-signal-static.webp" width="324" height="511" alt="Lámina Signal in the Static del KVS V17" loading="eager" decoding="async">
+              <span>INSPECCIONAR ARTE</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-mss-white-360.webp" width="360" height="360" alt="Portada Mss White" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2025-01-16 · SINGLE · SIGNAL</span>
+                  <h3 class="sic-h3">Mss White</h3>
+                  <p>Verdad, sombra y pulso contenido en directo.</p>
+                </div>
+              </div>
+
               <div class="sic-track-list">
                 <button
                   type="button"
@@ -133,222 +190,405 @@
                 >
                   <span>01. Mss White</span>
                   <span>03:46</span>
-                  <span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span class="sic-track-btn__tag">SONAR</span>
                 </button>
               </div>
-              <div class="sic-release__actions">
-                <a class="sic-link" href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA" target="_blank" rel="noreferrer">Spotify</a>
-              </div>
+              <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA" target="_blank" rel="noreferrer">Abrir en Spotify</a>
             </div>
           </article>
 
-          <article class="sic-release">
-            <img class="sic-release__cover" src="./assets/v17/cover-asi-360.webp" width="360" height="360" alt="Portada del sencillo Así" loading="eager" decoding="async">
-            <div class="sic-release__body">
-              <span class="sic-release__meta">2025 · SINGLE · PHASE III</span>
-              <h3 class="sic-release__title">Así</h3>
-              <p class="sic-release__desc">Del latín sic erat scriptum: la frase citada al pie de la letra antes del impacto en escena.</p>
-              <div class="sic-release__actions">
-                <a class="sic-link" href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">Escuchar en Spotify</a>
-                <a class="sic-link" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube oficial</a>
-              </div>
-            </div>
-          </article>
+          <!-- ARTEFACTO 02: Desde que el sol brilla (6 cortes WAV) -->
+          <article class="sic-artifact sic-artifact--tilt-b" data-release-card="sol">
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-02-trace-remains.webp"
+              data-art-w="419"
+              data-art-h="511"
+              data-art-title="02 / APLICACIÓN: TRACE WHAT REMAINS"
+              data-art-desc="Portada cuadrada intervenida con manos en el mástil, brocha negra seca y pintura acrílica roja."
+            >
+              <img src="./assets/v17/plate-02-trace-remains.webp" width="419" height="511" alt="Lámina Trace What Remains del KVS V17" loading="eager" decoding="async">
+              <span>INSPECCIONAR ARTE</span>
+            </button>
 
-          <article class="sic-release">
-            <img class="sic-release__cover" src="./assets/v17/cover-desde-sol-360.webp" width="360" height="360" alt="Portada del LP Desde que el sol brilla" loading="eager" decoding="async">
-            <div class="sic-release__body">
-              <span class="sic-release__meta">2024-02-12 · LP · 6 PISTAS · PHASE II</span>
-              <h3 class="sic-release__title">Desde que el sol brilla</h3>
-              <p class="sic-release__desc">Seis cortes entre claridad expuesta, guitarra densa y fricción rítmica.</p>
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-desde-sol-360.webp" width="360" height="360" alt="Portada Desde que el sol brilla" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2024-02-12 · LP · 6 PISTAS</span>
+                  <h3 class="sic-h3">Desde que el sol brilla</h3>
+                  <p>Claridad expuesta, guitarra densa y fricción rítmica.</p>
+                </div>
+              </div>
+
               <div class="sic-track-list">
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/69e1f89d1eb2dbc236866450723243a3.wav" data-title="Desde que el sol brilla" data-release="Desde que el sol brilla · LP 2024" data-duration="05:42">
-                  <span>01. Desde que el sol brilla</span><span>05:42</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>01. Desde que el sol brilla</span><span>05:42</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/3e4bcbf49346fba93a08144a5b50729a.wav" data-title="Animal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:08">
-                  <span>02. Animal</span><span>04:08</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>02. Animal</span><span>04:08</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/054fd2b1eee36e7b89503333799e5a91.wav" data-title="La indicada" data-release="Desde que el sol brilla · LP 2024" data-duration="02:49">
-                  <span>03. La indicada</span><span>02:49</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>03. La indicada</span><span>02:49</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/163f37f62531b1c22f0c6e636d6e0245.wav" data-title="Irreal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:28">
-                  <span>04. Irreal</span><span>04:28</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>04. Irreal</span><span>04:28</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/19dc7c526da578d978e26c4d5ca0c137.wav" data-title="Sabes Bien!" data-release="Desde que el sol brilla · LP 2024" data-duration="04:17">
-                  <span>05. Sabes Bien!</span><span>04:17</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>05. Sabes Bien!</span><span>04:17</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/8e8cfe02bba540d6fc35ed88c6e782a6.wav" data-title="Uroboros" data-release="Desde que el sol brilla · LP 2024" data-duration="04:10">
-                  <span>06. Uroboros</span><span>04:10</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>06. Uroboros</span><span>04:10</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
               </div>
-              <div class="sic-release__actions">
-                <a class="sic-link" href="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ" target="_blank" rel="noreferrer">Spotify</a>
+              <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ" target="_blank" rel="noreferrer">Abrir en Spotify</a>
+            </div>
+          </article>
+
+          <!-- ARTEFACTO 03: Asi -->
+          <article class="sic-artifact sic-artifact--tilt-c" data-release-card="asi">
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-01-silence-speaks.webp"
+              data-art-w="336"
+              data-art-h="511"
+              data-art-title="03 / APLICACIÓN: SILENCE STILL SPEAKS"
+              data-art-desc="Afiche vertical en papel tiza fracturado por una X diagonal de carbón y rojo señal."
+            >
+              <img src="./assets/v17/plate-01-silence-speaks.webp" width="336" height="511" alt="Afiche Silence Still Speaks del KVS V17" loading="eager" decoding="async">
+              <span>INSPECCIONAR ARTE</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-asi-360.webp" width="360" height="360" alt="Portada Así" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2025 · SINGLE · DECLARACIÓN</span>
+                  <h3 class="sic-h3">Así</h3>
+                  <p>Del latín sic erat scriptum: la frase citada al pie de la letra antes del impacto.</p>
+                </div>
+              </div>
+              <div class="sic-artifact__links">
+                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">Escuchar en Spotify</a>
+                <a class="sic-link sic-link--light" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube oficial</a>
               </div>
             </div>
           </article>
 
-          <article class="sic-release">
-            <img class="sic-release__cover" src="./assets/v17/cover-al-reves-360.webp" width="360" height="360" alt="Portada del EP Al Revés" loading="eager" decoding="async">
-            <div class="sic-release__body">
-              <span class="sic-release__meta">2018-06-11 · EP · 3 PISTAS · PHASE I</span>
-              <h3 class="sic-release__title">Al Revés</h3>
-              <p class="sic-release__desc">Archivo fundacional: dureza grunge y primera inversión semántica del proyecto.</p>
+          <!-- ARTEFACTO 04: Al Reves (EP 2018) -->
+          <article class="sic-artifact sic-artifact--tilt-d" data-release-card="al-reves">
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-04-creased-poster.webp"
+              data-art-w="361"
+              data-art-h="632"
+              data-art-title="04 / APLICACIÓN: MISMA MATERIA OTROS CONTEXTOS"
+              data-art-desc="Cartel doblado y erosionado con pliegues físicos, desgaste blanco y borde rojo sangrante."
+            >
+              <img src="./assets/v17/plate-04-creased-poster.webp" width="361" height="632" alt="Cartel desgastado Misma Materia Otros Contextos del KVS V17" loading="eager" decoding="async">
+              <span>INSPECCIONAR ARTE</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-al-reves-360.webp" width="360" height="360" alt="Portada EP Al Revés" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2018-06-11 · EP · 3 PISTAS</span>
+                  <h3 class="sic-h3">Al Revés</h3>
+                  <p>Archivo fundacional: dureza grunge e inversión semántica.</p>
+                </div>
+              </div>
+
               <div class="sic-track-list">
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/f5861271d3ae05b0fe652758f5f0866b.wav" data-title="Al revés" data-release="Al revés · EP 2018" data-duration="04:27">
-                  <span>01. Al revés</span><span>04:27</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>01. Al revés</span><span>04:27</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/48f91f541bc8b245c330d41992985de1.wav" data-title="Nuevo Corazón" data-release="Al revés · EP 2018" data-duration="04:56">
-                  <span>02. Nuevo Corazón</span><span>04:56</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>02. Nuevo Corazón</span><span>04:56</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
                 <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/d6c3fecf34e78d46038d462dfef4a50b.wav" data-title="El juego" data-release="Al revés · EP 2018" data-duration="04:13">
-                  <span>03. El juego</span><span>04:13</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                  <span>03. El juego</span><span>04:13</span><span class="sic-track-btn__tag">SONAR</span>
                 </button>
               </div>
-              <div class="sic-release__actions">
-                <a class="sic-link" href="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA" target="_blank" rel="noreferrer">Spotify</a>
-              </div>
+              <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA" target="_blank" rel="noreferrer">Abrir en Spotify</a>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 03. GRAMATICA VISUAL KVS V17 -->
-    <section class="sic-sec" id="sistema" aria-labelledby="sistema-t">
+    <!-- 03. DISECCION DE MATERIA: Lamina 06 viva con lupa y miras interactivas -->
+    <section class="sic-materia" id="materia" aria-labelledby="materia-t">
       <div class="sic-wrap">
-        <div class="sic-head">
-          <div class="sic-head__title">
-            <p class="sic-index-tag">02 / <em>GRAMÁTICA VISUAL</em> · KVS V17</p>
-            <h2 id="sistema-t" class="sic-h2">Si todo es ruido, nada irrumpe.</h2>
+        <div class="sic-head-raw">
+          <div>
+            <p class="sic-index-tag">02 / <em>GESTURE / MATTER</em> · LÁMINA 06 INTERACTIVA</p>
+            <h2 id="materia-t" class="sic-h2">EL GESTO NO DECORA.<br>ORGANIZA O ROMPE.</h2>
           </div>
-          <p class="sic-head__note">
-            Regla de reducción: si un elemento no cambia la lectura conceptual, se elimina. El blanco contiene el peso para que la señal rompa cuando aparece.
+          <p class="sic-note-raw">
+            Pasa el cursor por el empaste para activar la lupa matérica o pulsa las miras de inspección sobre la pintura real.
           </p>
         </div>
 
-        <div class="sic-grammar">
-          <div class="sic-states-col">
-            <div class="sic-state-row">
-              <span class="sic-state-row__share">01 · SILENCE · 60%</span>
-              <div>
-                <h3>Blanco dominante y espera</h3>
-                <p>Espacio negativo real, escala contenida, fotografía parcial y una anomalía roja como máximo. La tensión antecede al golpe.</p>
-              </div>
-            </div>
+        <div class="sic-matter-bench">
+          <div class="sic-matter-canvas-box" id="sic-matter-stage">
+            <img
+              src="./assets/v17/kvs17-gesture-anatomy.webp"
+              width="724"
+              height="901"
+              alt="Estudio anatómico de empaste KVS V17 con miras de presión, capa, fricción y materia"
+              loading="eager"
+              decoding="async"
+            >
 
-            <div class="sic-state-row">
-              <span class="sic-state-row__share">02 · SIGNAL · 25%</span>
-              <div>
-                <h3>Tensión física y escena</h3>
-                <p>Negro dominante, cuerpo en movimiento, instrumento y contraste seco. La energía proviene de la fotografía y el gesto matérico.</p>
-              </div>
-            </div>
+            <div class="sic-matter-loupe" id="sic-matter-loupe" aria-hidden="true"></div>
 
-            <div class="sic-state-row">
-              <span class="sic-state-row__share">03 · TRACE · 15%</span>
-              <div>
-                <h3>Archivo y metadata real</h3>
-                <p>Negativos de 35 mm, nombres de archivo originales y fechas verificadas. Nunca inventar datos ni mezclar etapas fuera de contexto.</p>
-              </div>
-            </div>
+            <button
+              type="button"
+              class="sic-crosshair is-p1"
+              data-matter-node="pressure"
+              aria-pressed="true"
+              data-nx="11"
+              data-ny="21"
+              data-mtag="MIRA 01 // PRESSURE"
+              data-mtitle="PRESIÓN DE ESPÁTULA"
+              data-mcopy="La descarga física de pigmento comprime el negro carbón hasta romper la superficie tiza sin gradientes digitales ni suavizado limpio."
+            >
+              <span class="sic-crosshair__plus" aria-hidden="true"></span>
+              <span>PRESSURE</span>
+            </button>
 
-            <div class="sic-gestures">
-              <div class="sic-gesture-item">
-                <strong>AXIS</strong>
-                <span>Línea limpia que divide, ordena o vertebra el pliego sin adorno.</span>
-              </div>
-              <div class="sic-gesture-item">
-                <strong>FAULT</strong>
-                <span>Corte escalonado y desplazamiento lateral que interrumpe el equilibrio.</span>
-              </div>
-              <div class="sic-gesture-item">
-                <strong>PULSE</strong>
-                <span>Variación real ligada a la envolvente de cada canción publicada.</span>
-              </div>
-              <div class="sic-gesture-item">
-                <strong>MATTER</strong>
-                <span>Empaste negro y rojo cuando la idea abandona el papel y deja huella.</span>
-              </div>
-            </div>
+            <button
+              type="button"
+              class="sic-crosshair is-p2"
+              data-matter-node="layer"
+              aria-pressed="false"
+              data-nx="9"
+              data-ny="51"
+              data-mtag="MIRA 02 // LAYER"
+              data-mtitle="CAPA SOBRE CAPA"
+              data-mcopy="Tiza mineral, acrílico carbón y empaste bermellón superpuestos en relieves visibles: cada corte conserva la huella del trazo previo."
+            >
+              <span class="sic-crosshair__plus" aria-hidden="true"></span>
+              <span>LAYER</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-crosshair is-p3"
+              data-matter-node="material"
+              aria-pressed="false"
+              data-nx="12"
+              data-ny="79"
+              data-mtag="MIRA 03 // MATERIAL"
+              data-mtitle="MATERIA REAL"
+              data-mcopy="La tinta y el acrílico espeso dejan rugosidad física real; se rechaza por completo el vector plano o el ruido grunge enlatado."
+            >
+              <span class="sic-crosshair__plus" aria-hidden="true"></span>
+              <span>MATERIAL</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-crosshair is-p4"
+              data-matter-node="friction"
+              aria-pressed="false"
+              data-nx="86"
+              data-ny="48"
+              data-mtag="MIRA 04 // FRICTION"
+              data-mtitle="FRICCIÓN EN BORDE"
+              data-mcopy="El arrastre seco entre blanco tiza y negro crea cerdas rotas y salpicaduras contenidas solo donde el conflicto escala."
+            >
+              <span class="sic-crosshair__plus" aria-hidden="true"></span>
+              <span>FRICTION</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-crosshair is-p5"
+              data-matter-node="gesture"
+              aria-pressed="false"
+              data-nx="83"
+              data-ny="73"
+              data-mtag="MIRA 05 // GESTURE BECOMES MATTER"
+              data-mtitle="EL GESTO SE VUELVE MATERIA"
+              data-mcopy="GESTURE atraviesa SILENCE, SIGNAL y TRACE; el trazo rojo no adorna la esquina, define dónde se quiebra la escena."
+            >
+              <span class="sic-crosshair__plus" aria-hidden="true"></span>
+              <span>GESTO</span>
+            </button>
           </div>
 
-          <div class="sic-matter-col">
-            <figure class="sic-frame">
+          <div class="sic-matter-dossier">
+            <div class="sic-matter-readout">
+              <span class="sic-meta-red" id="sic-matter-tag">MIRA 01 // PRESSURE</span>
+              <h3 class="sic-h3" id="sic-matter-title">PRESIÓN DE ESPÁTULA</h3>
+              <p id="sic-matter-copy">
+                La descarga física de pigmento comprime el negro carbón hasta romper la superficie tiza sin gradientes digitales ni suavizado limpio.
+              </p>
+            </div>
+
+            <figure class="sic-macro-study">
+              <div class="sic-tape sic-tape--corner" aria-hidden="true"></div>
               <img
-                src="./assets/v17/kvs17-matter-640.webp"
-                width="342"
-                height="234"
-                alt="Estudio matérico KVS V17 con textura densa en negro carbón y pigmento rojo"
+                src="./assets/v17/kvs17-matter-macro.webp"
+                width="353"
+                height="244"
+                alt="Detalle macro de textura física: estudio de materia 01 en tiza, carbón y bermellón"
                 loading="eager"
                 decoding="async"
               >
-              <figcaption class="sic-caption">
-                <strong>MATTER / PRESIÓN</strong>
-                <span>ESPÁTULA KVS V17</span>
-              </figcaption>
+              <figcaption>DETAIL / MATERIAL STUDY 01 · MATTER CREATES MEANING</figcaption>
             </figure>
+
+            <div class="sic-swatches" role="group" aria-label="Muestras reales de pigmento KVS V17">
+              <button type="button" class="sic-swatch" data-swatch="carbon" aria-pressed="true">
+                <img src="./assets/v17/swatch-carbon.webp" width="63" height="63" alt="Muestra física de pigmento Carbon #0A0908" loading="eager" decoding="async">
+                <strong>CARBON</strong>
+                <span>#0A0908</span>
+              </button>
+              <button type="button" class="sic-swatch" data-swatch="chalk" aria-pressed="false">
+                <img src="./assets/v17/swatch-chalk.webp" width="63" height="63" alt="Muestra física de papel Chalk #F3F1EB" loading="eager" decoding="async">
+                <strong>CHALK</strong>
+                <span>#F3F1EB</span>
+              </button>
+              <button type="button" class="sic-swatch" data-swatch="signal" aria-pressed="false">
+                <img src="./assets/v17/swatch-signal.webp" width="63" height="63" alt="Muestra física de pigmento Signal #BB0603" loading="eager" decoding="async">
+                <strong>SIGNAL</strong>
+                <span>#BB0603</span>
+              </button>
+            </div>
+
+            <ul class="sic-matter-rules" id="sic-matter-rules">
+              <li data-rule="carbon"><strong>01 · REAL MATERIAL</strong> — Pintura espesa, relieve físico y superficie sin suavizado sintético.</li>
+              <li data-rule="chalk"><strong>02 · VISIBLE PROCESS</strong> — Presión, arrastre de cerdas y abrasión expuesta.</li>
+              <li data-rule="signal"><strong>03 · PURPOSEFUL USE</strong> — El rojo irrumpe donde cambia la lectura conceptual.</li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 04. CURRENT / TRIAD (Camara negra 25% SIGNAL con fotos verificadas) -->
-    <section class="sic-sec sic-sec--signal" id="triada" aria-labelledby="triada-t">
+    <!-- 04. TRIAD / PRESENCIA: Lamina 07 viva con foco directo y fotos originales Drive -->
+    <section class="sic-triad" id="triada" aria-labelledby="triada-t">
       <div class="sic-wrap">
-        <div class="sic-head">
-          <div class="sic-head__title">
-            <p class="sic-index-tag">03 / <em>CURRENT / TRIAD</em> · ESTADO SIGNAL</p>
-            <h2 id="triada-t" class="sic-h2">Tres funciones en fricción.</h2>
+        <div class="sic-head-raw">
+          <div>
+            <p class="sic-index-tag">03 / <em>TRIAD / PRESENCIA</em> · ESTADO SIGNAL</p>
+            <h2 id="triada-t" class="sic-h2">TRES PERSONAS.<br>UN MISMO CONFLICTO.</h2>
           </div>
-          <p class="sic-head__note">
-            La alineación actual de [SIC] se concentra estrictamente en estos tres integrantes y roles verificados. Cualquier etapa previa permanece delimitada dentro de TRACE.
+          <p class="sic-note-raw">
+            Selecciona un integrante para marcar su posición sobre el directo en Shuffle y abrir su toma individual de archivo.
           </p>
         </div>
 
-        <div class="sic-triad-stage">
-          <figure class="sic-triad-main sic-frame sic-frame--dark">
+        <div class="sic-triad-board">
+          <div class="sic-triad-canvas" id="sic-triad-stage" data-focus="daniel">
             <img
-              src="./assets/v17/triad-dsc06220-1280.webp"
-              width="1280"
-              height="640"
-              alt="Formación actual TRIAD en DSC06220.2.jpg: Francisco Valencia a la izquierda, Daniel Castañeda al centro, Juan Pablo Hurtado a la derecha"
-              loading="lazy"
+              src="./assets/v17/kvs17-triad-shuffle.webp"
+              width="1048"
+              height="901"
+              alt="TRIAD de [SIC] en vivo dentro de rasgadura de brocha: Daniel Castañeda, Juan Pablo Hurtado y Francisco Valencia"
+              loading="eager"
               decoding="async"
             >
-            <figcaption class="sic-caption">
-              <strong>DSC06220.2.JPG — ARCHIVO DE ESTUDIO</strong>
-              <span>IZQ: FRANCISCO VALENCIA · CENTRO: DANIEL CASTAÑEDA · DER: JUAN PABLO HURTADO</span>
-            </figcaption>
-          </figure>
 
-          <div class="sic-triad-side">
-            <ul class="sic-triad-roles" aria-label="Integrantes actuales TRIAD">
-              <li>
-                <strong>Daniel Castañeda</strong>
-                <span>Guitarra y voz</span>
-              </li>
-              <li>
-                <strong>Juan Pablo Hurtado</strong>
-                <span>Batería</span>
-              </li>
-              <li>
-                <strong>Francisco Valencia</strong>
-                <span>Bajo</span>
-              </li>
-            </ul>
+            <svg class="sic-triad-marker" id="sic-triad-marker" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#BB0603" stroke-width="5" stroke-dasharray="14 6 42 5" />
+              <path d="M20 96 L102 22" stroke="#BB0603" stroke-width="3.5" opacity="0.72" />
+            </svg>
 
-            <figure class="sic-frame sic-frame--dark">
+            <div class="sic-triad-tabs" role="group" aria-label="Seleccionar integrante en escenario">
+              <button
+                type="button"
+                class="sic-triad-tab"
+                data-triad-member="daniel"
+                aria-pressed="true"
+                data-role="GUITARRA / VOZ · ESTRUCTURA"
+                data-name="Daniel Castañeda"
+                data-photo="./assets/v17/live-daniel-4750-760.webp"
+                data-w="760"
+                data-h="507"
+                data-file="IMG_4750.JPG · VOZ Y GUITARRA EN DIRECTO"
+                data-pos-x="25"
+                data-pos-y="40"
+              >
+                <span>01 // DANIEL</span>
+                <small>Guitarra + Voz</small>
+              </button>
+
+              <button
+                type="button"
+                class="sic-triad-tab"
+                data-triad-member="juan"
+                aria-pressed="false"
+                data-role="BATERÍA · PULSO Y ACTIVACIÓN"
+                data-name="Juan Pablo Hurtado"
+                data-photo="./assets/v17/live-juan-4839-760.webp"
+                data-w="507"
+                data-h="760"
+                data-file="IMG_4839.JPG · DRUMS LIVE SHUFFLE"
+                data-pos-x="55"
+                data-pos-y="46"
+              >
+                <span>02 // JUAN PABLO</span>
+                <small>Batería</small>
+              </button>
+
+              <button
+                type="button"
+                class="sic-triad-tab"
+                data-triad-member="francisco"
+                aria-pressed="false"
+                data-role="BAJO · MASA Y FUNDAMENTO"
+                data-name="Francisco Valencia"
+                data-photo="./assets/v17/live-francisco-4818-760.webp"
+                data-w="507"
+                data-h="760"
+                data-file="IMG_4818.JPG · BAJO EN DIRECTO"
+                data-pos-x="82"
+                data-pos-y="38"
+              >
+                <span>03 // FRANCISCO</span>
+                <small>Bajo</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="sic-triad-inspector">
+            <figure class="sic-polaroid-raw">
+              <div class="sic-tape sic-tape--top" aria-hidden="true"></div>
               <img
-                src="./assets/v17/signal-cuanzas113-960.webp"
-                width="640"
-                height="960"
-                alt="Registro escénico en directo Cuanzas-113.jpg: Francisco Valencia en bajo con batería al fondo"
-                loading="lazy"
+                id="sic-triad-closeup-img"
+                src="./assets/v17/live-daniel-4750-760.webp"
+                width="760"
+                height="507"
+                alt="Tomas en vivo verificadas de Daniel Castañeda en IMG_4750.JPG"
+                loading="eager"
                 decoding="async"
               >
-              <figcaption class="sic-caption">
-                <strong>CUANZAS-113.JPG</strong>
-                <span>ACCIÓN EN VIVO</span>
+              <figcaption>
+                <strong id="sic-triad-name">Daniel Castañeda</strong>
+                <span id="sic-triad-role">GUITARRA / VOZ · ESTRUCTURA</span>
+                <small id="sic-triad-file">IMG_4750.JPG · VOZ Y GUITARRA EN DIRECTO</small>
+              </figcaption>
+            </figure>
+
+            <figure class="sic-polaroid-raw sic-polaroid-raw--wide">
+              <img
+                src="./assets/v17/triad-dsc06220-1280.webp"
+                width="1280"
+                height="640"
+                alt="Referencia de estudio DSC06220.2.JPG: Francisco a la izquierda, Daniel al centro y Juan Pablo a la derecha"
+                loading="eager"
+                decoding="async"
+              >
+              <figcaption>
+                <strong>DSC06220.2.JPG — ARCHIVO DE ESTUDIO</strong>
+                <span>IZQ: FRANCISCO · CENTRO: DANIEL · DER: JUAN PABLO</span>
               </figcaption>
             </figure>
           </div>
@@ -356,201 +596,219 @@
       </div>
     </section>
 
-    <!-- 05. TRACE / ARCHIVE: Hoja de contacto 35mm y visor real -->
-    <section class="sic-sec sic-sec--trace" id="archivo" aria-labelledby="archivo-t">
+    <!-- 05. MURAL DE EVIDENCIA TRACE / ARCHIVE: Lamina 08 + Kodak 400TX -->
+    <section class="sic-trace" id="archivo" aria-labelledby="archivo-t">
       <div class="sic-wrap">
-        <div class="sic-head">
-          <div class="sic-head__title">
-            <p class="sic-index-tag">04 / <em>TRACE / ARCHIVE</em> · EVIDENCIA DOCUMENTAL</p>
-            <h2 id="archivo-t" class="sic-h2">Archivo sin metadata ficticia.</h2>
+        <div class="sic-head-raw">
+          <div>
+            <p class="sic-index-tag">04 / <em>TRACE / ARCHIVE</em> · CUARTO OSCURO KVS V17</p>
+            <h2 id="archivo-t" class="sic-h2">EL RASTRO PERMANECE<br>DESPUÉS DEL IMPACTO.</h2>
           </div>
-          <p class="sic-head__note">
-            Selecciona cualquier fotograma de la tira de contacto de 35 mm para inspeccionar su archivo original, etapa e integrantes verificados.
+          <p class="sic-note-raw">
+            Filenames conservados sin fecha inferida. Pulsa cualquier copia pegada al tablero para subirla a la mesa de luz.
           </p>
         </div>
 
-        <div class="sic-trace-layout">
-          <div class="sic-lightbox">
+        <figure class="sic-kodak-banner">
+          <img
+            src="./assets/v17/kvs17-kodak-strip.webp"
+            width="828"
+            height="220"
+            alt="Tira negativa Kodak 400TX de 35 mm con fotogramas en vivo del KVS V17"
+            loading="eager"
+            decoding="async"
+          >
+          <figcaption>KODAK 400TX · NEGATIVO 35MM // SHUFFLE + ARCHIVO HISTÓRICO</figcaption>
+        </figure>
+
+        <div class="sic-trace-workspace">
+          <div class="sic-pinboard" role="group" aria-label="Tablero de copias reales TRACE">
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-a"
+              aria-pressed="true"
+              data-photo="./assets/v17/live-shuffle-4766-960.webp"
+              data-w="960"
+              data-h="640"
+              data-file="IMG_4766.JPG · TRIAD EN VIVO SHUFFLE"
+              data-desc="Registro general sobre tarima de Shuffle con Daniel Castañeda, Francisco Valencia y Juan Pablo Hurtado."
+              data-alt="Toma de concierto completo IMG_4766.JPG en Shuffle"
+            >
+              <img src="./assets/v17/live-shuffle-4766-960.webp" width="960" height="640" alt="" loading="eager" decoding="async">
+              <span>IMG_4766.jpg</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-b"
+              aria-pressed="false"
+              data-photo="./assets/v17/trace-dmp06423-960.webp"
+              data-w="960"
+              data-h="640"
+              data-file="FOTOGRAMA 02A · DMP06423.JPG (GUÍA TRIAD)"
+              data-desc="Fotografía guía verificada del núcleo actual: Juan Pablo Hurtado (izq.), Daniel Castañeda (centro) y Francisco Valencia (der.)."
+              data-alt="Fotografía DMP06423.jpg del núcleo actual TRIAD"
+            >
+              <img src="./assets/v17/trace-dmp06423-960.webp" width="960" height="640" alt="" loading="eager" decoding="async">
+              <span>DMP06423.jpg</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-c sic-pin--circled"
+              aria-pressed="false"
+              data-photo="./assets/v17/live-juan-4839-760.webp"
+              data-w="507"
+              data-h="760"
+              data-file="IMG_4839.JPG · DRUMS LIVE SHUFFLE 2024"
+              data-desc="Toma original en directo de Juan Pablo Hurtado tras el set de batería, marcada en lápiz graso rojo en la lámina 08."
+              data-alt="Juan Pablo Hurtado en vivo IMG_4839.JPG"
+            >
+              <img src="./assets/v17/live-juan-4839-760.webp" width="507" height="760" alt="" loading="eager" decoding="async">
+              <span>IMG_4839.jpg · DRUMS</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-d"
+              aria-pressed="false"
+              data-photo="./assets/v17/live-guitar-4675-760.webp"
+              data-w="760"
+              data-h="507"
+              data-file="IMG_4675.JPG · GTR. SIC LIVE 2024"
+              data-desc="Detalle cerrado de manos y trastes en pleno ataque sobre escenario, referencia de las portadas Trace What Remains."
+              data-alt="Manos sobre mástil de guitarra IMG_4675.JPG"
+            >
+              <img src="./assets/v17/live-guitar-4675-760.webp" width="760" height="507" alt="" loading="eager" decoding="async">
+              <span>IMG_4675.jpg · GTR</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-e"
+              aria-pressed="false"
+              data-photo="./assets/v17/matter-dmp06450-960.webp"
+              data-w="640"
+              data-h="960"
+              data-file="DMP06450-2.JPG · SESIÓN DE ESTUDIO"
+              data-desc="Retrato documental de la formación TRIAD en estudio previo a la sesión de grabación."
+              data-alt="Sesión de estudio DMP06450-2.jpg"
+            >
+              <img src="./assets/v17/matter-dmp06450-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>DMP06450-2.jpg</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-f"
+              aria-pressed="false"
+              data-photo="./assets/v17/signal-cuanzas113-960.webp"
+              data-w="640"
+              data-h="960"
+              data-file="CUANZAS-113.JPG · ACCIÓN EN DIRECTO"
+              data-desc="Toma vertical en Cuanzas: bajo de Francisco Valencia y cuerpo de batería al fondo."
+              data-alt="En vivo Cuanzas-113.jpg"
+            >
+              <img src="./assets/v17/signal-cuanzas113-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>Cuanzas-113.jpg</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame sic-pin-g"
+              aria-pressed="false"
+              data-photo="./assets/v17/trace-desmintiendo68-960.webp"
+              data-w="640"
+              data-h="960"
+              data-file="DESMINTIENDO MITOS-68.JPG · ARCHIVO PREVIO"
+              data-desc="Registro histórico conservado dentro de la tira 35 mm sin mezclar etapas fuera de TRACE."
+              data-alt="Registro histórico Desmintiendo mitos-68.jpg"
+            >
+              <img src="./assets/v17/trace-desmintiendo68-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>Desmintiendo mitos-68.jpg</span>
+            </button>
+          </div>
+
+          <div class="sic-darkroom-desk">
             <div class="sic-lightbox__stage">
+              <div class="sic-tape sic-tape--corner" aria-hidden="true"></div>
               <img
                 id="sic-lightbox-img"
-                src="./assets/v17/trace-desmintiendo68-960.webp"
-                width="640"
-                height="960"
-                alt="Registro histórico Desmintiendo mitos-68.jpg sobre tarima"
-                loading="lazy"
+                src="./assets/v17/live-shuffle-4766-960.webp"
+                width="960"
+                height="640"
+                alt="Toma de concierto completo IMG_4766.JPG en Shuffle"
+                loading="eager"
                 decoding="async"
               >
             </div>
             <div class="sic-lightbox__meta">
-              <span class="sic-lightbox__file" id="sic-lightbox-file">FOTOGRAMA 01A · DESMINTIENDO MITOS-68.JPG</span>
-              <p class="sic-lightbox__desc" id="sic-lightbox-desc">
-                Archivo histórico de escena previa a la etapa Triad actual. Conservado como registro documental sin alterar su procedencia.
+              <span class="sic-meta-red" id="sic-lightbox-file">IMG_4766.JPG · TRIAD EN VIVO SHUFFLE</span>
+              <p id="sic-lightbox-desc">
+                Registro general sobre tarima de Shuffle con Daniel Castañeda, Francisco Valencia y Juan Pablo Hurtado.
               </p>
-            </div>
-          </div>
-
-          <div class="sic-contact-col">
-            <div class="sic-film-strip" role="group" aria-label="Tira de contacto 35 mm Kodak 400TX">
-              <button
-                type="button"
-                class="sic-film-frame"
-                aria-pressed="true"
-                data-photo="./assets/v17/trace-desmintiendo68-960.webp"
-                data-w="640"
-                data-h="960"
-                data-file="FOTOGRAMA 01A · DESMINTIENDO MITOS-68.JPG"
-                data-desc="Archivo histórico de escena previa a la etapa Triad actual. Conservado como registro documental sin alterar su procedencia."
-                data-alt="Registro histórico Desmintiendo mitos-68.jpg sobre tarima"
-              >
-                <img src="./assets/v17/trace-desmintiendo68-960.webp" width="640" height="960" alt="" loading="lazy" decoding="async">
-                <span>01A · MITOS-68</span>
-              </button>
-
-              <button
-                type="button"
-                class="sic-film-frame"
-                aria-pressed="false"
-                data-photo="./assets/v17/trace-dmp06423-960.webp"
-                data-w="960"
-                data-h="640"
-                data-file="FOTOGRAMA 02A · DMP06423.JPG (GUÍA TRIAD)"
-                data-desc="Fotografía guía verificada del núcleo actual: Juan Pablo Hurtado a la izquierda, Daniel Castañeda al centro y Francisco Valencia a la derecha."
-                data-alt="Fotografía DMP06423.jpg con Juan Pablo Hurtado, Daniel Castañeda y Francisco Valencia"
-              >
-                <img src="./assets/v17/trace-dmp06423-960.webp" width="960" height="640" alt="" loading="lazy" decoding="async">
-                <span>02A · DMP06423</span>
-              </button>
-
-              <button
-                type="button"
-                class="sic-film-frame"
-                aria-pressed="false"
-                data-photo="./assets/v17/matter-dmp06450-960.webp"
-                data-w="640"
-                data-h="960"
-                data-file="FOTOGRAMA 03A · DMP06450-2.JPG"
-                data-desc="Registro de sesión de estudio con Daniel Castañeda, Juan Pablo Hurtado y Francisco Valencia."
-                data-alt="Sesión de estudio DMP06450-2.jpg"
-              >
-                <img src="./assets/v17/matter-dmp06450-960.webp" width="640" height="960" alt="" loading="lazy" decoding="async">
-                <span>03A · DMP06450-2</span>
-              </button>
-
-              <button
-                type="button"
-                class="sic-film-frame"
-                aria-pressed="false"
-                data-photo="./assets/v17/signal-cuanzas94-960.webp"
-                data-w="640"
-                data-h="960"
-                data-file="FOTOGRAMA 04A · CUANZAS-94.JPG"
-                data-desc="Toma lateral en vivo del bajo y cuerpo de batería bajo iluminación de directo."
-                data-alt="Acción en vivo Cuanzas-94.jpg"
-              >
-                <img src="./assets/v17/signal-cuanzas94-960.webp" width="640" height="960" alt="" loading="lazy" decoding="async">
-                <span>04A · CUANZAS-94</span>
-              </button>
-
-              <button
-                type="button"
-                class="sic-film-frame"
-                aria-pressed="false"
-                data-photo="./assets/v17/triad-dsc06220-1280.webp"
-                data-w="1280"
-                data-h="640"
-                data-file="FOTOGRAMA 05A · DSC06220.2.JPG"
-                data-desc="Pliego grupal en estudio utilizado como referencia principal de CURRENT / TRIAD en el KVS."
-                data-alt="Pliego grupal DSC06220.2.jpg"
-              >
-                <img src="./assets/v17/triad-dsc06220-1280.webp" width="1280" height="640" alt="" loading="lazy" decoding="async">
-                <span>05A · DSC06220</span>
-              </button>
             </div>
 
             <ul class="sic-chronology" aria-label="Hitos documentados de [SIC]">
-              <li>
-                <time datetime="2017">2017</time>
-                <div>
-                  <strong>Origen en Pereira</strong>
-                  <p>Conformación inicial y primeros ensayos en la escena del Eje Cafetero.</p>
-                </div>
-              </li>
-              <li>
-                <time datetime="2018-06-11">2018-06-11</time>
-                <div>
-                  <strong>Al Revés (EP) + Festivales</strong>
-                  <p>Primer EP publicado y circulación en Eje Rock Festival, Manizales y Roldanillo.</p>
-                </div>
-              </li>
-              <li>
-                <time datetime="2021">2021</time>
-                <div>
-                  <strong>Telecafé / Top 12 Eje Rock</strong>
-                  <p>Sesión Área 53 en Telecafé y selección Top 12 en Eje Rock.</p>
-                </div>
-              </li>
-              <li>
-                <time datetime="2024-02-12">2024-02-12</time>
-                <div>
-                  <strong>Desde que el sol brilla (LP)</strong>
-                  <p>Publicación del álbum de seis pistas con giro hacia la densidad actual.</p>
-                </div>
-              </li>
-              <li>
-                <time datetime="2025">2025 → 2026</time>
-                <div>
-                  <strong>Mss White, Así &amp; KVS V17</strong>
-                  <p>Sencillos recientes del trío actual y etapa AMBIGUOUS en desarrollo.</p>
-                </div>
-              </li>
+              <li><time datetime="2017">2017</time><span>Origen en Pereira y primeros ensayos del núcleo fundacional.</span></li>
+              <li><time datetime="2018-06-11">2018-06-11</time><span>Publicación de <em>Al Revés</em> (EP) y circuito Eje Rock / Manizales / Roldanillo.</span></li>
+              <li><time datetime="2021">2021</time><span>Sesión Área 53 en Telecafé y selección Top 12 en Eje Rock.</span></li>
+              <li><time datetime="2024-02-12">2024-02-12</time><span>Publicación del álbum <em>Desde que el sol brilla</em> (LP · 6 cortes).</span></li>
+              <li><time datetime="2025">2025 → 2026</time><span><em>Mss White</em>, <em>Así</em>, KVS V17 y borradores vivos en AMBIGUOUS.</span></li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 06. AMBIGUOUS & COMPUERTAS AL LABORATORIO / UNIVERSO 3D -->
-    <section class="sic-sec sic-sec--dark" id="ambiguous" aria-labelledby="ambiguous-t">
+    <!-- 06. AMBIGUOUS & PORTALES AL LABORATORIO / UNIVERSO 3D -->
+    <section class="sic-ambiguous" id="ambiguous" aria-labelledby="ambiguous-t">
       <div class="sic-wrap">
-        <div class="sic-head">
-          <div class="sic-head__title">
-            <p class="sic-index-tag">05 / <em>SIGNAL IN DEVELOPMENT</em> · EXPEDIENTE ABIERTO</p>
-            <h2 id="ambiguous-t" class="sic-h2">Ambiguous y entornos externos.</h2>
-          </div>
-          <p class="sic-head__note">
-            Material todavía sometido a revisión, junto a los dos módulos interactivos propios de [SIC] en el navegador.
-          </p>
-        </div>
-
-        <div class="sic-ambiguous-grid">
-          <aside class="sic-ambiguous-dossier" aria-label="Expediente Ambiguous en desarrollo">
-            <span class="sic-dossier-tag">SIGNAL IN DEVELOPMENT · NO ES UN LANZAMIENTO TERMINADO</span>
-            <div class="sic-dossier-head">
-              <img src="./assets/v17/cover-ambiguous-360.webp" width="360" height="360" alt="Arte conceptual Ambiguous" loading="lazy" decoding="async">
+        <div class="sic-ambiguous-layout">
+          <div class="sic-dossier-black">
+            <p class="sic-index-tag">05 / <em>AMBIGUOUS · SIGNAL IN DEVELOPMENT</em></p>
+            <h2 id="ambiguous-t" class="sic-h2">SEÑALES SIN CERRAR.<br>LABORATORIO Y 3D.</h2>
+            <div class="sic-ambiguous-card">
+              <img src="./assets/v17/cover-ambiguous-360.webp" width="360" height="360" alt="Arte conceptual Ambiguous" loading="eager" decoding="async">
               <div>
-                <h3>Ambiguous</h3>
-                <p>Bosquejos bajo presión: conflicto semántico, tomas de ensayo y títulos provisionales en revisión interna.</p>
+                <p>No es un lanzamiento terminado: son tomas en disputa, tachaduras y ruido tomando forma. Pulsa cualquier línea censurada para revelarla.</p>
+                <ul class="sic-censor-list">
+                  <li>
+                    <button type="button" class="sic-censor-btn" aria-pressed="false">
+                      <span class="sic-censor-bar">Desnudos al aire</span>
+                      <small>BORRADOR 01 // TOCAR PARA REVELAR</small>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="sic-censor-btn" aria-pressed="false">
+                      <span class="sic-censor-bar">Where is my love</span>
+                      <small>EN DISPUTA // TOCAR PARA REVELAR</small>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="sic-censor-btn" aria-pressed="true">
+                      <span class="sic-censor-bar">La herida</span>
+                      <small>REVISIÓN ACTIVA</small>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </div>
-            <ul class="sic-dossier-fragments">
-              <li><span>Desnudos al aire</span><del>BORRADOR 01</del></li>
-              <li><span>Where is my love</span><del>EN DISPUTA</del></li>
-              <li><span>La herida</span><span>REVISIÓN ACTIVA</span></li>
-            </ul>
-          </aside>
+          </div>
 
-          <div class="sic-portals-col">
-            <a class="sic-portal-card" href="laboratory.html">
-              <span class="sic-portal-card__k">EXTENSIÓN 01 · CLIENTE</span>
+          <div class="sic-portals-stack">
+            <a class="sic-portal-slab" href="laboratory.html">
+              <span class="sic-meta-red">EXTENSIÓN 01 · CLIENTE</span>
               <strong>The Mental Laboratory</strong>
-              <p>Contenedor de radio de onda corta, lógica subconsciente y diagnóstico en cliente.</p>
+              <p>Radio de onda corta, lógica subconsciente y diagnóstico vivo en el navegador.</p>
+              <span class="sic-portal-go">Entrar al Lab</span>
             </a>
 
-            <a class="sic-portal-card" href="universe.html">
-              <span class="sic-portal-card__k">EXTENSIÓN 02 · WEBGL</span>
-              <strong>Universo 3D</strong>
-              <p>Escena espacial navegable de [SIC]: estación, andén, tren y objetos sonoros.</p>
+            <a class="sic-portal-slab" href="universe.html">
+              <span class="sic-meta-red">EXTENSIÓN 02 · WEBGL 3D</span>
+              <strong>Universo Espacial</strong>
+              <p>Andén, estación, tren e instrumentos sonoros interactivos en Three.js.</p>
+              <span class="sic-portal-go">Recorrer 3D</span>
             </a>
           </div>
         </div>
@@ -562,32 +820,47 @@
     <div class="sic-wrap">
       <div class="sic-colophon__grid">
         <div>
-          <h2>A visual language for what remains</h2>
-          <p>[SIC] · Sentence In Conflict</p>
+          <h2>[ S I C ] · Sentence In Conflict</h2>
+          <p>A visual language for what remains.</p>
           <p>Pereira, Risaralda, Colombia</p>
         </div>
         <div>
-          <h2>Señal directa</h2>
-          <p><a class="sic-link" href="mailto:sic.rockband@gmail.com">sic.rockband@gmail.com</a></p>
-          <p><a class="sic-link" href="tel:+573168228662">+57 316 822 8662</a></p>
-          <p><a class="sic-link" href="https://instagram.com/sic.band" target="_blank" rel="noreferrer">@sic.band</a></p>
+          <h2>Contacto directo</h2>
+          <p><a class="sic-link sic-link--light" href="mailto:sic.rockband@gmail.com">sic.rockband@gmail.com</a></p>
+          <p><a class="sic-link sic-link--light" href="tel:+573168228662">+57 316 822 8662</a></p>
+          <p><a class="sic-link sic-link--light" href="https://instagram.com/sic.band" target="_blank" rel="noreferrer">@sic.band</a></p>
         </div>
         <div>
-          <h2>Escucha &amp; Red</h2>
-          <p><a class="sic-link" href="https://open.spotify.com/artist/6hX08X6i2vY5Z10rK5pL3e" target="_blank" rel="noreferrer">Spotify oficial</a></p>
-          <p><a class="sic-link" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube oficial</a></p>
-          <p><a class="sic-link" href="laboratory.html">The Mental Laboratory</a></p>
+          <h2>Territorios</h2>
+          <p><a class="sic-link sic-link--light" href="https://open.spotify.com/artist/6hX08X6i2vY5Z10rK5pL3e" target="_blank" rel="noreferrer">Spotify oficial</a></p>
+          <p><a class="sic-link sic-link--light" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube oficial</a></p>
+          <p><a class="sic-link sic-link--light" href="laboratory.html">The Mental Laboratory</a></p>
         </div>
       </div>
 
       <div class="sic-colophon__base">
-        <strong>[ S I C ] · KVS V17 VIGENTE</strong>
-        <span><a class="sic-link" href="https://releven.cc" target="_blank" rel="noreferrer">Casa de Releven</a> · 2026</span>
+        <strong>[ S I C ] · KVS V17</strong>
+        <span><a class="sic-link sic-link--light" href="https://releven.cc" target="_blank" rel="noreferrer">Casa de Releven</a> · 2026</span>
       </div>
     </div>
   </footer>
 
-  <!-- Regleta minima fija de reproduccion real -->
+  <!-- Visor ampliado de laminas artisticas KVS V17 -->
+  <div class="sic-art-modal" id="sic-art-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="sic-art-modal-title" hidden>
+    <div class="sic-art-modal__backdrop" data-art-close></div>
+    <div class="sic-art-modal__box">
+      <div class="sic-art-modal__bar">
+        <span id="sic-art-modal-title" class="sic-meta-red">LÁMINA KVS V17</span>
+        <button type="button" class="sic-btn sic-btn--chalk" id="sic-art-close-btn" data-art-close>Cerrar [ESC]</button>
+      </div>
+      <div class="sic-art-modal__frame">
+        <img id="sic-art-modal-img" src="./assets/v17/plate-03-signal-static.webp" width="324" height="511" alt="Inspección de lámina KVS V17" loading="eager" decoding="async">
+      </div>
+      <p id="sic-art-modal-desc" class="sic-art-modal__desc"></p>
+    </div>
+  </div>
+
+  <!-- Regleta minima fija de audio R2 -->
   <div class="sic-signal-bar" role="region" aria-label="Regleta de audio [SIC]">
     <button type="button" class="sic-signal-bar__play" id="sic-bar-play">REPRODUCIR</button>
     <div class="sic-signal-bar__track">
@@ -600,7 +873,7 @@
       </div>
     </div>
     <span class="sic-signal-bar__time" id="sic-bar-time">00:00 / 03:46</span>
-    <a class="sic-signal-bar__ext" href="#signals">Catálogo</a>
+    <a class="sic-signal-bar__ext" href="#signals">Artefactos</a>
   </div>
 
   <script type="module" src="./scripts/motor-v17.js"></script>

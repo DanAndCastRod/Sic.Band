@@ -1,5 +1,5 @@
-// Motor editorial, audio real R2 sincronizado con envolventes acusticas y visor 35mm para [SIC] V17.
-// Bajo prefers-reduced-motion: reduce mantiene estado estatico legible (gl-off) sin montar WebGL.
+// Motor interactivo [SIC] V17: lienzo impasto reactivo, audio R2 con envolventes RMS,
+// lupa de diseccion de materia, selector TRIAD en vivo y muro de cuarto oscuro.
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -19,19 +19,129 @@ function setupMenu() {
     btn.textContent = open ? "Cerrar" : "Indice";
   };
 
-  btn.addEventListener("click", () => {
-    setOpen(!drawer.classList.contains("is-open"));
-  });
-
-  drawer.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => setOpen(false));
-  });
-
+  btn.addEventListener("click", () => setOpen(!drawer.classList.contains("is-open")));
+  drawer.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && drawer.classList.contains("is-open")) {
       setOpen(false);
       btn.focus();
     }
+  });
+}
+
+function setupArtModal() {
+  const modal = document.getElementById("sic-art-modal");
+  const modalImg = document.getElementById("sic-art-modal-img");
+  const modalTitle = document.getElementById("sic-art-modal-title");
+  const modalDesc = document.getElementById("sic-art-modal-desc");
+  const closeBtn = document.getElementById("sic-art-close-btn");
+  if (!modal || !modalImg || !modalTitle || !modalDesc) return;
+
+  const closeModal = () => {
+    modal.dataset.open = "false";
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  };
+
+  document.querySelectorAll("[data-art-zoom]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      modalImg.src = btn.dataset.artZoom || "";
+      modalImg.width = Number(btn.dataset.artW || 400);
+      modalImg.height = Number(btn.dataset.artH || 600);
+      modalImg.alt = btn.dataset.artTitle || "Lámina KVS V17";
+      modalTitle.textContent = btn.dataset.artTitle || "LÁMINA KVS V17";
+      modalDesc.textContent = btn.dataset.artDesc || "";
+      modal.hidden = false;
+      modal.dataset.open = "true";
+      document.body.style.overflow = "hidden";
+      closeBtn?.focus();
+    });
+  });
+
+  modal.querySelectorAll("[data-art-close]").forEach((el) => el.addEventListener("click", closeModal));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.dataset.open === "true") closeModal();
+  });
+}
+
+function setupMateriaBench() {
+  const stage = document.getElementById("sic-matter-stage");
+  const loupe = document.getElementById("sic-matter-loupe");
+  const tagEl = document.getElementById("sic-matter-tag");
+  const titleEl = document.getElementById("sic-matter-title");
+  const copyEl = document.getElementById("sic-matter-copy");
+  const nodes = Array.from(document.querySelectorAll(".sic-crosshair[data-matter-node]"));
+  const swatches = Array.from(document.querySelectorAll(".sic-swatch[data-swatch]"));
+  const rules = Array.from(document.querySelectorAll("#sic-matter-rules li[data-rule]"));
+
+  const moveLoupe = (pxPct, pyPct) => {
+    if (!loupe) return;
+    const x = Math.max(8, Math.min(92, pxPct));
+    const y = Math.max(8, Math.min(92, pyPct));
+    loupe.style.left = `${x}%`;
+    loupe.style.top = `${y}%`;
+    loupe.style.backgroundPosition = `${x}% ${y}%`;
+    loupe.classList.add("is-visible");
+  };
+
+  if (stage && loupe) {
+    stage.addEventListener("pointermove", (e) => {
+      const r = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      moveLoupe(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
+    });
+    stage.addEventListener("pointerleave", () => loupe.classList.remove("is-visible"));
+  }
+
+  nodes.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      nodes.forEach((other) => other.setAttribute("aria-pressed", String(other === btn)));
+      if (tagEl) tagEl.textContent = btn.dataset.mtag || "MIRA";
+      if (titleEl) titleEl.textContent = btn.dataset.mtitle || "";
+      if (copyEl) copyEl.textContent = btn.dataset.mcopy || "";
+      const nx = Number(btn.dataset.nx || 50);
+      const ny = Number(btn.dataset.ny || 50);
+      moveLoupe(nx, ny);
+    });
+  });
+
+  swatches.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.swatch || "carbon";
+      swatches.forEach((s) => s.setAttribute("aria-pressed", String(s === btn)));
+      rules.forEach((li) => li.classList.toggle("is-lit", li.dataset.rule === key));
+    });
+  });
+}
+
+function setupTriadStage() {
+  const stage = document.getElementById("sic-triad-stage");
+  const marker = document.getElementById("sic-triad-marker");
+  const img = document.getElementById("sic-triad-closeup-img");
+  const nameEl = document.getElementById("sic-triad-name");
+  const roleEl = document.getElementById("sic-triad-role");
+  const fileEl = document.getElementById("sic-triad-file");
+  const tabs = Array.from(document.querySelectorAll(".sic-triad-tab[data-triad-member]"));
+  if (!stage || !tabs.length) return;
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+      stage.dataset.focus = tab.dataset.triadMember || "daniel";
+      if (marker) {
+        marker.style.left = `${tab.dataset.posX || 25}%`;
+        marker.style.top = `${tab.dataset.posY || 40}%`;
+      }
+      if (img && tab.dataset.photo) {
+        img.width = Number(tab.dataset.w || 760);
+        img.height = Number(tab.dataset.h || 507);
+        img.src = tab.dataset.photo;
+        img.alt = `${tab.dataset.name || "TRIAD"} en vivo — ${tab.dataset.file || ""}`;
+      }
+      if (nameEl) nameEl.textContent = tab.dataset.name || "";
+      if (roleEl) roleEl.textContent = tab.dataset.role || "";
+      if (fileEl) fileEl.textContent = tab.dataset.file || "";
+    });
   });
 }
 
@@ -44,20 +154,22 @@ function setupLightbox() {
 
   frames.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const src = btn.dataset.photo || "";
-      const w = Number(btn.dataset.w || 960);
-      const h = Number(btn.dataset.h || 640);
-      const file = btn.dataset.file || "ARCHIVO VERIFICADO";
-      const desc = btn.dataset.desc || "";
-      const alt = btn.dataset.alt || file;
-
       frames.forEach((other) => other.setAttribute("aria-pressed", String(other === btn)));
-      imgEl.width = w;
-      imgEl.height = h;
-      imgEl.alt = alt;
-      imgEl.src = src;
-      fileEl.textContent = file;
-      descEl.textContent = desc;
+      imgEl.width = Number(btn.dataset.w || 960);
+      imgEl.height = Number(btn.dataset.h || 640);
+      imgEl.alt = btn.dataset.alt || btn.dataset.file || "Fotograma TRACE";
+      imgEl.src = btn.dataset.photo || "";
+      fileEl.textContent = btn.dataset.file || "";
+      descEl.textContent = btn.dataset.desc || "";
+    });
+  });
+}
+
+function setupCensorBars() {
+  document.querySelectorAll(".sic-censor-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(next));
     });
   });
 }
@@ -67,7 +179,7 @@ async function initSystem() {
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let fisura = null;
+  let lienzo = null;
   let envelopes = {};
 
   try {
@@ -77,9 +189,11 @@ async function initSystem() {
     envelopes = {};
   }
 
-  // Consola de escucha conectada directamente a los masters WAV en R2 (media.releven.cc)
   const buttons = Array.from(document.querySelectorAll(".sic-track-btn[data-audio]"));
+  const modeBtns = Array.from(document.querySelectorAll(".sic-mode-btn[data-kvs-mode]"));
+  const scrapeBtn = document.getElementById("sic-scrape-btn");
   const heroTrigger = document.getElementById("sic-hero-signal");
+  const fallbackImg = document.getElementById("sic-hero-fallback-img");
   const navPill = document.getElementById("sic-nav-state");
   const navStateLabel = document.getElementById("sic-nav-state-label");
   const barPlay = document.getElementById("sic-bar-play");
@@ -89,6 +203,25 @@ async function initSystem() {
   const barRail = document.getElementById("sic-bar-rail");
   const barFill = document.getElementById("sic-bar-fill");
 
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.kvsMode || "altb";
+      modeBtns.forEach((m) => m.setAttribute("aria-pressed", String(m === btn)));
+      root.dataset.kvsActive = mode;
+      lienzo?.setMode(mode);
+      if (fallbackImg) {
+        fallbackImg.src =
+          mode === "alta"
+            ? "./assets/v17/kvs17-alta-cross.webp"
+            : "./assets/v17/kvs17-altb-impasto.webp";
+      }
+    });
+  });
+
+  scrapeBtn?.addEventListener("click", () => {
+    lienzo?.triggerSlash();
+  });
+
   const audio = new Audio();
   audio.preload = "none";
   let activeBtn = buttons[0] || null;
@@ -97,7 +230,7 @@ async function initSystem() {
 
   const sampleEnvelope = () => {
     const env = envelopes[activeUrl];
-    if (!env || !env.length) return 0.55;
+    if (!env || !env.length) return 0.58;
     const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 220;
     const progress = Math.max(0, Math.min(0.999, (audio.currentTime || 0) / dur));
     const exact = progress * (env.length - 1);
@@ -105,8 +238,8 @@ async function initSystem() {
     const i1 = Math.min(env.length - 1, i0 + 1);
     const frac = exact - i0;
     const base = env[i0] * (1 - frac) + env[i1] * frac;
-    const pulse = 0.08 * Math.sin(performance.now() * 0.025);
-    return Math.max(0.12, Math.min(1, base + pulse));
+    const pulse = 0.09 * Math.sin(performance.now() * 0.024);
+    return Math.max(0.15, Math.min(1, base + pulse));
   };
 
   const syncVisualSignal = (isActive) => {
@@ -115,206 +248,181 @@ async function initSystem() {
     if (navStateLabel) {
       navStateLabel.textContent = isActive
         ? `SIGNAL · ${(activeBtn?.dataset.title || "ACTIVA").toUpperCase()}`
-        : "STATE // SILENCE";
+        : "STATE // SIGNAL READY";
     }
+    document.querySelectorAll(".sic-artifact[data-release-card]").forEach((card) => {
+      const hasActiveTrack = activeBtn ? card.contains(activeBtn) && isActive : false;
+      card.classList.toggle("is-sounding", hasActiveTrack);
+    });
     buttons.forEach((b) => {
       const pressed = isActive && b === activeBtn;
       b.setAttribute("aria-pressed", String(pressed));
       const tag = b.querySelector(".sic-track-btn__tag");
-      if (tag) tag.textContent = pressed ? "SONANDO" : "ESCUCHAR";
+      if (tag) tag.textContent = pressed ? "SONANDO" : "SONAR";
     });
-    if (heroTrigger && activeBtn === buttons[0]) {
-      heroTrigger.textContent = isActive ? "Pausar señal · Mss White" : "Activar señal · Mss White";
+  };
+
+  const updateProgress = () => {
+    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    const cur = audio.currentTime || 0;
+    if (barFill && dur > 0) {
+      barFill.style.width = `${Math.min(100, (cur / dur) * 100).toFixed(2)}%`;
+    }
+    if (barTime) {
+      const totalStr = dur > 0 ? formatTime(dur) : activeBtn?.dataset.duration || "00:00";
+      barTime.textContent = `${formatTime(cur)} / ${totalStr}`;
     }
   };
 
-  const tickAudio = () => {
-    const active = root.dataset.signal === "active" && !audio.ended;
-    if (!active) {
-      cancelAnimationFrame(audioRaf);
-      audioRaf = 0;
-      fisura?.setAudio(false, 0);
-      return;
-    }
-    fisura?.setAudio(true, sampleEnvelope());
-    audioRaf = requestAnimationFrame(tickAudio);
+  const loopAudioVisual = () => {
+    audioRaf = 0;
+    if (audio.paused) return;
+    lienzo?.setAudio(true, sampleEnvelope());
+    updateProgress();
+    audioRaf = requestAnimationFrame(loopAudioVisual);
   };
 
   const loadTrack = (btn, shouldPlay) => {
-    if (!btn) return;
-    const src = btn.dataset.audio || "";
-    const title = btn.dataset.title || "Señal [SIC]";
-    const release = btn.dataset.release || "Archivo";
-    const dur = btn.dataset.duration || "00:00";
-
     activeBtn = btn;
-    activeUrl = src;
-    if (barTitle) barTitle.textContent = title;
-    if (barMeta) barMeta.textContent = `${release} · Master WAV`;
-
-    if (audio.src !== src) {
-      audio.src = src;
-      if (barFill) barFill.style.width = "0%";
-      if (barTime) barTime.textContent = `00:00 / ${dur}`;
-    }
+    activeUrl = btn.dataset.audio || "";
+    if (barTitle) barTitle.textContent = btn.dataset.title || "[SIC]";
+    if (barMeta) barMeta.textContent = `${btn.dataset.release || "R2"} · Master WAV`;
+    if (barTime) barTime.textContent = `00:00 / ${btn.dataset.duration || "00:00"}`;
+    if (barFill) barFill.style.width = "0%";
+    if (audio.src !== activeUrl) audio.src = activeUrl;
 
     if (shouldPlay) {
-      fisura?.burst(1.1);
       syncVisualSignal(true);
-      fisura?.setAudio(true, sampleEnvelope());
-      if (!audioRaf) tickAudio();
-      audio.play()
-        .then(() => {
-          syncVisualSignal(true);
-          if (!audioRaf) tickAudio();
-        })
-        .catch(() => {
-          if (barMeta) barMeta.textContent = `${release} · Audio pausado o bloqueado`;
-          syncVisualSignal(false);
-          fisura?.setAudio(false, 0);
-        });
+      lienzo?.setAudio(true, sampleEnvelope());
+      lienzo?.triggerSlash();
+      audio.play().then(() => {
+        if (!audioRaf) audioRaf = requestAnimationFrame(loopAudioVisual);
+      }).catch(() => {});
     } else {
       syncVisualSignal(false);
     }
   };
 
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn === activeBtn && audio.src && !audio.paused) {
-        audio.pause();
-        syncVisualSignal(false);
-        fisura?.setAudio(false, 0);
-      } else {
-        loadTrack(btn, true);
-      }
-    });
-  });
-
-  if (heroTrigger && buttons[0]) {
-    heroTrigger.addEventListener("click", () => {
-      if (activeBtn === buttons[0] && audio.src && !audio.paused) {
-        audio.pause();
-        syncVisualSignal(false);
-        fisura?.setAudio(false, 0);
-      } else {
-        loadTrack(buttons[0], true);
-      }
-    });
-  }
-
   const toggleCurrent = () => {
+    if (!activeBtn && buttons.length) activeBtn = buttons[0];
     if (!activeBtn) return;
     if (!audio.src) {
       loadTrack(activeBtn, true);
       return;
     }
     if (audio.paused) {
-      fisura?.burst(0.95);
       syncVisualSignal(true);
-      fisura?.setAudio(true, sampleEnvelope());
-      if (!audioRaf) tickAudio();
-      audio.play().catch(() => syncVisualSignal(false));
+      lienzo?.setAudio(true, sampleEnvelope());
+      lienzo?.triggerSlash();
+      audio.play().then(() => {
+        if (!audioRaf) audioRaf = requestAnimationFrame(loopAudioVisual);
+      }).catch(() => {});
     } else {
       audio.pause();
       syncVisualSignal(false);
-      fisura?.setAudio(false, 0);
+      lienzo?.setAudio(false, 0);
+      if (audioRaf) {
+        cancelAnimationFrame(audioRaf);
+        audioRaf = 0;
+      }
     }
   };
 
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn === activeBtn && audio.src && !audio.paused) {
+        toggleCurrent();
+      } else {
+        loadTrack(btn, true);
+      }
+    });
+  });
+
   barPlay?.addEventListener("click", toggleCurrent);
+  heroTrigger?.addEventListener("click", () => {
+    if (buttons[0]) loadTrack(buttons[0], true);
+  });
   navPill?.addEventListener("click", toggleCurrent);
 
-  audio.addEventListener("timeupdate", () => {
-    const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
-    const pct = dur ? Math.min(100, (audio.currentTime / dur) * 100) : 0;
-    if (barFill) barFill.style.width = `${pct.toFixed(1)}%`;
-    const totalLabel = dur ? formatTime(dur) : (activeBtn?.dataset.duration || "00:00");
-    if (barTime) barTime.textContent = `${formatTime(audio.currentTime)} / ${totalLabel}`;
+  barRail?.addEventListener("click", (e) => {
+    const rect = barRail.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = ratio * audio.duration;
+      updateProgress();
+    }
   });
 
   audio.addEventListener("ended", () => {
     const idx = buttons.indexOf(activeBtn);
-    const next = buttons[(idx + 1) % buttons.length];
-    if (next && next !== activeBtn) loadTrack(next, true);
-    else {
+    if (idx >= 0 && idx + 1 < buttons.length) {
+      loadTrack(buttons[idx + 1], true);
+    } else {
       syncVisualSignal(false);
-      fisura?.setAudio(false, 0);
+      lienzo?.setAudio(false, 0);
     }
   });
 
-  barRail?.addEventListener("click", (e) => {
-    if (!audio.duration || !Number.isFinite(audio.duration)) return;
-    const r = barRail.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-    audio.currentTime = ratio * audio.duration;
-  });
+  audio.addEventListener("timeupdate", updateProgress);
 
-  if (reduced) {
-    root.classList.remove("mov", "gl-on");
-    root.classList.add("gl-off");
-    return;
-  }
-
-  // Desplazamiento suave con Lenis + anclas limpias
-  try {
-    const { default: Lenis } = await import("./vendor/lenis.mjs");
-    const lenis = new Lenis({
-      duration: 0.95,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
-      smoothWheel: true,
-    });
-    const loop = (time) => {
-      lenis.raf(time);
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener("click", (e) => {
-        const id = anchor.getAttribute("href");
-        if (!id || id.length < 2) return;
-        const target = document.querySelector(id);
-        if (!target) return;
-        e.preventDefault();
-        lenis.scrollTo(target, { offset: -54 });
-      });
-    });
-  } catch {
-    /* scroll nativo */
-  }
-
-  // Arranque diferido del lienzo WebGL La Grieta
-  const fail = () => {
-    root.classList.remove("gl-on");
-    root.classList.add("gl-off");
-    fisura?.destroy();
-    fisura = null;
-  };
-
-  const bootGl = async () => {
-    const host = document.querySelector(".sic-gl");
-    if (!host) return;
+  let lenis = null;
+  if (!reduced) {
     try {
-      const { createFisuraSic } = await import("./fisura-sic.js");
-      fisura = await createFisuraSic({
+      const mod = await import("./vendor/lenis.mjs");
+      const Lenis = mod.default;
+      lenis = new Lenis({
+        duration: 1.05,
+        smoothWheel: true,
+        touchMultiplier: 1.0,
+      });
+      const tick = (t) => {
+        lenis.raf(t);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    } catch {
+      lenis = null;
+    }
+  }
+
+  const host = document.getElementById("sic-canvas-stage");
+  if (!reduced && host) {
+    try {
+      const { createLienzoV17 } = await import("./lienzo-v17.js");
+      lienzo = await createLienzoV17({
         host,
         finePointer: fine,
-        onLost: fail,
+        onLost: () => {
+          root.classList.remove("gl-on");
+          root.classList.add("gl-off");
+        },
       });
       root.classList.add("gl-on");
-      if (!audio.paused && audio.src) fisura.setAudio(true, sampleEnvelope());
     } catch {
-      fail();
+      root.classList.add("gl-off");
     }
-  };
-
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(bootGl, { timeout: 1200 });
   } else {
-    window.setTimeout(bootGl, 180);
+    root.classList.add("gl-off");
+  }
+
+  if (lenis) {
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        const href = anchor.getAttribute("href");
+        if (!href || href.length < 2) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        lenis.scrollTo(target, { offset: -60 });
+      });
+    });
   }
 }
 
 setupMenu();
+setupArtModal();
+setupMateriaBench();
+setupTriadStage();
 setupLightbox();
+setupCensorBars();
 initSystem();
