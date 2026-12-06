@@ -594,8 +594,10 @@ export async function createEscenaSic(opts) {
     wake();
   };
 
+  let inView = true;
+
   function wake() {
-    if (!dead && !raf) {
+    if (!dead && !raf && inView && !document.hidden) {
       lastT = performance.now();
       raf = requestAnimationFrame(render);
     }
@@ -623,7 +625,7 @@ export async function createEscenaSic(opts) {
 
   function render(now) {
     raf = 0;
-    if (dead) return;
+    if (dead || !inView) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
 
@@ -690,7 +692,7 @@ export async function createEscenaSic(opts) {
     renderer.clearDepth();
     renderer.render(scene3D, cam3D);
 
-    if (uniforms.uLoaded.value > 0.5 || playingTarget > 0.05 || slashBoost > 0.02) {
+    if (inView && (uniforms.uLoaded.value > 0.5 || playingTarget > 0.05 || slashBoost > 0.02)) {
       raf = requestAnimationFrame(render);
     }
   }
@@ -758,6 +760,25 @@ export async function createEscenaSic(opts) {
     onLost?.();
   };
 
+  let io = null;
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          inView = entry.isIntersecting;
+          if (!inView && raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          } else if (inView) {
+            wake();
+          }
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(host);
+  }
+
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerDown, { passive: true });
@@ -799,6 +820,7 @@ export async function createEscenaSic(opts) {
     destroy() {
       dead = true;
       if (raf) cancelAnimationFrame(raf);
+      io?.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);

@@ -1,6 +1,7 @@
 // Motor interactivo publico de [SIC] (Sentence In Conflict).
-// Coordina la escena 3D/WebGL, el tocadiscos con visualizador de ondas,
-// el taller de pintura en vivo, la vista de integrantes y el carrete de 35 mm.
+// Coordina la escena hero 3D/WebGL, el tocadiscos con visualizador de ondas,
+// el taller 3D de relieve e impasto (atelier-3d.js), el protagonismo de los tres
+// integrantes y el carrete de 35 mm en directo.
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -65,258 +66,74 @@ function setupArtModal() {
   });
 }
 
-function setupAtelierCanvas(getPlayingLevel) {
-  const canvas = document.getElementById("sic-atelier-canvas");
-  if (!canvas) return null;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  const paintLayer = document.createElement("canvas");
-  paintLayer.width = canvas.width;
-  paintLayer.height = canvas.height;
-  const paintCtx = paintLayer.getContext("2d");
-
-  const toolBtns = Array.from(document.querySelectorAll("[data-brush-tool]"));
-  const bgBtns = Array.from(document.querySelectorAll("[data-atelier-bg]"));
-  const burstBtn = document.getElementById("sic-atelier-burst");
-  const clearBtn = document.getElementById("sic-atelier-clear");
-  const saveBtn = document.getElementById("sic-atelier-save");
-  const statusEl = document.getElementById("sic-atelier-status");
-
-  let activeTool = "espatula";
-  let drawing = false;
-  let lastX = 0;
-  let lastY = 0;
-
-  const bgImage = new Image();
-  let bgLoaded = false;
-
-  const compose = () => {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.fillStyle = "#0a0908";
-    ctx.fillRect(0, 0, w, h);
-
-    if (bgLoaded && bgImage.naturalWidth > 0) {
-      const imgAsp = bgImage.naturalWidth / bgImage.naturalHeight;
-      const canAsp = w / h;
-      let dw = w;
-      let dh = h;
-      let dx = 0;
-      let dy = 0;
-      if (imgAsp > canAsp) {
-        dh = h;
-        dw = h * imgAsp;
-        dx = (w - dw) * 0.5;
-      } else {
-        dw = w;
-        dh = w / imgAsp;
-        dy = (h - dh) * 0.5;
-      }
-      ctx.save();
-      ctx.filter = "contrast(1.12) saturate(1.05)";
-      ctx.drawImage(bgImage, dx, dy, dw, dh);
-      ctx.restore();
-    }
-
-    ctx.drawImage(paintLayer, 0, 0);
-  };
-
-  const setBackdrop = (src) => {
-    bgLoaded = false;
-    bgImage.onload = () => {
-      bgLoaded = true;
-      compose();
-    };
-    bgImage.src = src;
-  };
-
-  const paintStroke = (x1, y1, x2, y2, tool, skipCompose = false) => {
-    if (!paintCtx) return;
-    paintCtx.save();
-    if (tool === "rasgar") {
-      paintCtx.globalCompositeOperation = "destination-out";
-    }
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const steps = Math.max(1, Math.ceil(dist / 6));
-    const ang = Math.atan2(y2 - y1, x2 - x1);
-
-    for (let s = 0; s < steps; s++) {
-      const t = s / steps;
-      const cx = x1 + (x2 - x1) * t;
-      const cy = y1 + (y2 - y1) * t;
-
-      paintCtx.save();
-      paintCtx.translate(cx, cy);
-      paintCtx.rotate(ang);
-
-      const bristles = tool === "rasgar" ? 7 : 10;
-      for (let b = 0; b < bristles; b++) {
-        const off = (b - bristles * 0.5) * (tool === "carbon" ? 5.2 : 4.6);
-        const len = 14 + Math.random() * 28;
-        if (tool === "espatula") {
-          paintCtx.strokeStyle = b % 4 === 0 ? "rgba(243,241,235,0.6)" : "rgba(187,6,3,0.78)";
-        } else if (tool === "carbon") {
-          paintCtx.strokeStyle = b % 3 === 0 ? "rgba(243,241,235,0.68)" : "rgba(10,9,8,0.9)";
-        } else {
-          paintCtx.strokeStyle = "rgba(0,0,0,0.88)";
-        }
-        paintCtx.lineWidth = 1.8 + Math.random() * 4.8;
-        paintCtx.beginPath();
-        paintCtx.moveTo(-len * 0.5, off);
-        paintCtx.lineTo(len * 0.5, off + (Math.random() - 0.5) * 5);
-        paintCtx.stroke();
-      }
-      paintCtx.restore();
-    }
-    paintCtx.restore();
-    if (!skipCompose) compose();
-  };
-
-  const seedCanvas = () => {
-    if (!paintCtx) return;
-    const w = paintLayer.width;
-    const h = paintLayer.height;
-    paintCtx.clearRect(0, 0, w, h);
-
-    // Base opaca ligera sobre la fotografia de directo
-    paintCtx.fillStyle = "rgba(10, 9, 8, 0.42)";
-    paintCtx.fillRect(0, 0, w, h);
-
-    // Trazos asimetricos organicos con textura de cerdas reales
-    paintStroke(w * 0.08, h * 0.86, w * 0.78, h * 0.14, "carbon", true);
-    paintStroke(w * 0.18, h * 0.92, w * 0.9, h * 0.28, "espatula", true);
-    paintStroke(w * 0.05, h * 0.34, w * 0.58, h * 0.72, "espatula", true);
-    paintStroke(w * 0.62, h * 0.08, w * 0.92, h * 0.64, "carbon", true);
-    paintStroke(w * 0.24, h * 0.56, w * 0.76, h * 0.32, "rasgar", true);
-    paintStroke(w * 0.36, h * 0.22, w * 0.68, h * 0.74, "rasgar", true);
-    compose();
-  };
-
-  const toCanvasCoords = (e) => {
-    const r = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) / Math.max(1, r.width)) * canvas.width,
-      y: ((e.clientY - r.top) / Math.max(1, r.height)) * canvas.height,
-    };
-  };
-
-  canvas.addEventListener("pointerdown", (e) => {
-    drawing = true;
-    const pt = toCanvasCoords(e);
-    lastX = pt.x;
-    lastY = pt.y;
-    paintStroke(pt.x - 10, pt.y - 6, pt.x + 10, pt.y + 6, activeTool);
-    if (statusEl) statusEl.textContent = `Herramienta activa: ${activeTool.toUpperCase()} · Trazo aplicado`;
-  });
-
-  window.addEventListener("pointermove", (e) => {
-    if (!drawing) return;
-    const pt = toCanvasCoords(e);
-    paintStroke(lastX, lastY, pt.x, pt.y, activeTool);
-    lastX = pt.x;
-    lastY = pt.y;
-  });
-
-  window.addEventListener("pointerup", () => {
-    drawing = false;
-  });
-
-  toolBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeTool = btn.dataset.brushTool || "espatula";
-      toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      if (statusEl) {
-        const labels = {
-          espatula: "Espatula roja de alto contraste",
-          carbon: "Brocha seca en carbon y tiza",
-          rasgar: "Raspado directo sobre fotografia",
-        };
-        statusEl.textContent = `Herramienta: ${labels[activeTool] || activeTool}`;
-      }
-    });
-  });
-
-  bgBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      bgBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      setBackdrop(btn.dataset.atelierBg || "./assets/v17/live-stage-red-960.webp");
-      if (statusEl) statusEl.textContent = `Escena cargada: ${btn.textContent?.trim() || "Directo"}`;
-    });
-  });
-
-  const triggerBurst = () => {
-    const level = typeof getPlayingLevel === "function" ? getPlayingLevel() : 0.72;
-    const w = paintLayer.width;
-    const h = paintLayer.height;
-    const ox = w * (0.2 + Math.random() * 0.6);
-    const oy = h * (0.2 + Math.random() * 0.6);
-    const angle = (Math.random() - 0.5) * 1.4;
-    const span = 140 + level * 220;
-    paintStroke(
-      ox - Math.cos(angle) * span * 0.5,
-      oy - Math.sin(angle) * span * 0.5,
-      ox + Math.cos(angle) * span * 0.5,
-      oy + Math.sin(angle) * span * 0.5,
-      Math.random() > 0.35 ? "espatula" : "rasgar"
-    );
-    if (statusEl) statusEl.textContent = "Descarga sonora aplicada sobre el lienzo";
-  };
-
-  burstBtn?.addEventListener("click", triggerBurst);
-  clearBtn?.addEventListener("click", () => {
-    seedCanvas();
-    if (statusEl) statusEl.textContent = "Lienzo reiniciado";
-  });
-
-  saveBtn?.addEventListener("click", () => {
-    try {
-      const link = document.createElement("a");
-      link.download = "sic-arte-en-vivo.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      if (statusEl) statusEl.textContent = "Archivo PNG generado";
-    } catch {
-      if (statusEl) statusEl.textContent = "Listo para capturar desde el lienzo";
-    }
-  });
-
-  setBackdrop("./assets/v17/live-stage-red-960.webp");
-  seedCanvas();
-
-  return { triggerBurst };
-}
-
-function setupBandStage() {
+function setupBandStage(callbacks = {}) {
   const stage = document.getElementById("sic-band-stage");
   const marker = document.getElementById("sic-band-marker");
-  const img = document.getElementById("sic-band-closeup-img");
   const nameEl = document.getElementById("sic-band-name");
   const roleEl = document.getElementById("sic-band-role");
-  const bioEl = document.getElementById("sic-band-bio");
-  const locEl = document.getElementById("sic-band-location");
   const tabs = Array.from(document.querySelectorAll(".sic-triad-tab[data-band-member]"));
-  if (!stage || !tabs.length) return;
+  const cards = Array.from(document.querySelectorAll(".sic-member-card[data-member-id]"));
+
+  const activateMember = (memberKey) => {
+    const tab = tabs.find((t) => t.dataset.bandMember === memberKey);
+    tabs.forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.bandMember === memberKey)));
+    cards.forEach((c) => c.classList.toggle("is-active", c.dataset.memberId === memberKey));
+
+    if (stage) stage.dataset.focus = memberKey;
+    if (tab && marker) {
+      marker.style.left = `${tab.dataset.posX || 53}%`;
+      marker.style.top = `${tab.dataset.posY || 48}%`;
+    }
+    if (tab && nameEl) nameEl.textContent = tab.dataset.name || "";
+    if (tab && roleEl) roleEl.textContent = tab.dataset.role || "";
+  };
 
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
-      stage.dataset.focus = tab.dataset.bandMember || "daniel";
-      if (marker) {
-        marker.style.left = `${tab.dataset.posX || 25}%`;
-        marker.style.top = `${tab.dataset.posY || 44}%`;
-      }
-      if (img && tab.dataset.photo) {
-        img.width = Number(tab.dataset.w || 760);
-        img.height = Number(tab.dataset.h || 507);
-        img.src = tab.dataset.photo;
-        img.alt = `${tab.dataset.name || "Integrante de [SIC]"} en vivo`;
-      }
-      if (nameEl) nameEl.textContent = tab.dataset.name || "";
-      if (roleEl) roleEl.textContent = tab.dataset.role || "";
-      if (bioEl) bioEl.textContent = tab.dataset.bio || "";
-      if (locEl) locEl.textContent = tab.dataset.location || "";
+      activateMember(tab.dataset.bandMember || "juan");
     });
+  });
+
+  cards.forEach((card) => {
+    const memberKey = card.dataset.memberId || "juan";
+    card.addEventListener("pointerenter", () => activateMember(memberKey));
+    card.querySelector(".sic-member-card__focus")?.addEventListener("click", () => {
+      activateMember(memberKey);
+    });
+
+    // Alternar entre dos fotografias en vivo dentro de la tarjeta del integrante
+    const photoToggle = card.querySelector("[data-photo-alt]");
+    const cardImg = card.querySelector(".sic-member-card__img");
+    if (photoToggle && cardImg) {
+      photoToggle.addEventListener("click", () => {
+        const primary = cardImg.dataset.primarySrc || cardImg.getAttribute("src") || "";
+        const secondary = photoToggle.dataset.photoAlt || "";
+        if (!secondary) return;
+        const showingAlt = cardImg.dataset.showingAlt === "true";
+        cardImg.src = showingAlt ? primary : secondary;
+        cardImg.dataset.showingAlt = String(!showingAlt);
+        photoToggle.textContent = showingAlt ? "Otra toma en vivo" : "Volver a toma 01";
+        activateMember(memberKey);
+      });
+    }
+
+    // Disparar cancion donde destaca el instrumento del integrante
+    const playBtn = card.querySelector("[data-member-track]");
+    if (playBtn) {
+      playBtn.addEventListener("click", () => {
+        activateMember(memberKey);
+        callbacks.onPlayTitle?.(playBtn.dataset.memberTrack || "");
+      });
+    }
+
+    // Enviar fotografia del integrante al bastidor 3D interactivo
+    const paintBtn = card.querySelector("[data-member-atelier]");
+    if (paintBtn) {
+      paintBtn.addEventListener("click", () => {
+        activateMember(memberKey);
+        callbacks.onSendToAtelier?.(paintBtn.dataset.memberAtelier || "", card.dataset.memberLabel || "");
+      });
+    }
   });
 }
 
@@ -355,6 +172,8 @@ async function initSystem() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let escena = null;
+  let atelier = null;
+  let lenis = null;
   let envelopes = {};
 
   try {
@@ -362,6 +181,13 @@ async function initSystem() {
     envelopes = mod.TRACK_ENVELOPES || {};
   } catch {
     envelopes = {};
+  }
+
+  try {
+    const { initAtelier3D } = await import("./atelier-3d.js");
+    atelier = initAtelier3D();
+  } catch {
+    atelier = null;
   }
 
   const buttons = Array.from(document.querySelectorAll(".sic-track-btn[data-audio]"));
@@ -429,8 +255,6 @@ async function initSystem() {
     const pulse = 0.09 * Math.sin(performance.now() * 0.024);
     return Math.max(0.15, Math.min(1, base + pulse));
   };
-
-  const atelier = setupAtelierCanvas(() => (audio.paused ? 0.65 : sampleEnvelope()));
 
   const drawWaveform = (progressRatio = 0, isPlaying = false) => {
     if (!waveCanvas || !waveCtx) return;
@@ -522,7 +346,9 @@ async function initSystem() {
   const loopAudioVisual = () => {
     audioRaf = 0;
     if (audio.paused) return;
-    escena?.setAudio(true, sampleEnvelope());
+    const lvl = sampleEnvelope();
+    escena?.setAudio(true, lvl);
+    atelier?.setAudio(true, lvl);
     updateProgress();
     audioRaf = requestAnimationFrame(loopAudioVisual);
   };
@@ -540,16 +366,18 @@ async function initSystem() {
     if (audio.src !== activeUrl) audio.src = activeUrl;
 
     if (shouldPlay) {
+      const lvl = sampleEnvelope();
       syncVisualSignal(true);
-      escena?.setAudio(true, sampleEnvelope());
+      escena?.setAudio(true, lvl);
       escena?.triggerSlash();
-      atelier?.triggerBurst();
+      atelier?.setAudio(true, lvl);
       drawWaveform(0.02, true);
       audio.play().then(() => {
         if (!audioRaf) audioRaf = requestAnimationFrame(loopAudioVisual);
       }).catch(() => {});
     } else {
       syncVisualSignal(false);
+      atelier?.setAudio(false, 0);
       drawWaveform(0, false);
     }
   };
@@ -562,9 +390,11 @@ async function initSystem() {
       return;
     }
     if (audio.paused) {
+      const lvl = sampleEnvelope();
       syncVisualSignal(true);
-      escena?.setAudio(true, sampleEnvelope());
+      escena?.setAudio(true, lvl);
       escena?.triggerSlash();
+      atelier?.setAudio(true, lvl);
       audio.play().then(() => {
         if (!audioRaf) audioRaf = requestAnimationFrame(loopAudioVisual);
       }).catch(() => {});
@@ -572,6 +402,7 @@ async function initSystem() {
       audio.pause();
       syncVisualSignal(false);
       escena?.setAudio(false, 0);
+      atelier?.setAudio(false, 0);
       if (audioRaf) {
         cancelAnimationFrame(audioRaf);
         audioRaf = 0;
@@ -598,6 +429,29 @@ async function initSystem() {
         loadTrack(firstTrack, false);
       }
     });
+  });
+
+  setupBandStage({
+    onPlayTitle(trackTitle) {
+      const match = buttons.find(
+        (b) => (b.dataset.title || "").toLowerCase() === trackTitle.toLowerCase()
+      );
+      if (match) loadTrack(match, true);
+    },
+    onSendToAtelier(photoUrl, label) {
+      if (!photoUrl) return;
+      atelier?.setBackdrop(photoUrl);
+      document.querySelectorAll("[data-atelier-bg]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.atelierBg === photoUrl));
+      });
+      const st = document.getElementById("sic-atelier-status");
+      if (st && label) st.textContent = `Bastidor 3D cargado con ${label}`;
+      const target = document.getElementById("lienzo");
+      if (target) {
+        if (lenis) lenis.scrollTo(target, { offset: -60 });
+        else target.scrollIntoView({ behavior: "smooth" });
+      }
+    },
   });
 
   barPlay?.addEventListener("click", toggleCurrent);
@@ -634,6 +488,7 @@ async function initSystem() {
     } else {
       syncVisualSignal(false);
       escena?.setAudio(false, 0);
+      atelier?.setAudio(false, 0);
       drawWaveform(0, false);
     }
   });
@@ -642,7 +497,6 @@ async function initSystem() {
 
   drawWaveform(0, false);
 
-  let lenis = null;
   if (!reduced) {
     try {
       const mod = await import("./vendor/lenis.mjs");
@@ -698,7 +552,6 @@ async function initSystem() {
 
 setupMenu();
 setupArtModal();
-setupBandStage();
 setupLiveReel();
 setupCensorBars();
 initSystem();

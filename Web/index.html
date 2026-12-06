@@ -131,14 +131,14 @@
           <figure class="sic-portrait-tear">
             <div class="sic-tape sic-tape--top" aria-hidden="true"></div>
             <img
-              src="./assets/v17/kvs17-silence-portrait.webp"
-              width="575"
-              height="901"
-              alt="Retrato intervenido con trazos de carbón y rojo bermellón"
+              src="./assets/v17/trace-dmp06423-960.webp"
+              width="960"
+              height="640"
+              alt="Juan Pablo Hurtado, Daniel Castañeda y Francisco Valencia, integrantes de [SIC]"
               loading="eager"
               decoding="async"
             >
-            <figcaption>[SIC] · ANTES DEL PRIMER ACORDE</figcaption>
+            <figcaption>JUAN PABLO · DANIEL · FRANCISCO — [SIC]</figcaption>
           </figure>
 
           <div class="sic-collage-manifesto__copy">
@@ -370,13 +370,13 @@
             <button
               type="button"
               class="sic-plate-trigger"
-              data-art-zoom="./assets/v17/live-guitar-4675-760.webp"
-              data-art-w="760"
-              data-art-h="507"
-              data-art-title="AL REVÉS — ATAQUE EN VIVO"
-              data-art-desc="Primeros golpes eléctricos de [SIC] en circuito regional del Eje Cafetero."
+              data-art-zoom="./assets/v17/live-francisco-bajo-960.webp"
+              data-art-w="960"
+              data-art-h="640"
+              data-art-title="AL REVÉS — BAJO Y PULSO EN DIRECTO"
+              data-art-desc="Francisco Valencia al frente de las cinco cuerdas durante el directo de [SIC]."
             >
-              <img src="./assets/v17/live-guitar-4675-760.webp" width="760" height="507" alt="Manos sobre guitarra en presentación en vivo de [SIC]" loading="eager" decoding="async">
+              <img src="./assets/v17/live-francisco-bajo-960.webp" width="960" height="640" alt="Francisco Valencia ejecutando el bajo eléctrico en vivo con [SIC]" loading="eager" decoding="async">
               <span>AMPLIAR TOMA</span>
             </button>
 
@@ -411,59 +411,65 @@
       </div>
     </section>
 
-    <!-- 03. LIENZO SONORO INTERACTIVO: Tocar, pintar y rasgar sobre conciertos -->
+    <!-- 03. BASTIDOR 3D E IMPASTO INTERACTIVO: Pintura real con relieve y giro espacial -->
     <section class="sic-atelier" id="lienzo" aria-labelledby="lienzo-t">
       <div class="sic-wrap">
         <div class="sic-head-raw">
           <div>
-            <p class="sic-index-tag">02 / <em>LIENZO SONORO</em> · TALLER INTERACTIVO</p>
+            <p class="sic-index-tag">02 / <em>BASTIDOR 3D</em> · PINTURA EN RELIEVE</p>
             <h2 id="lienzo-t" class="sic-h2">EL GESTO NO DECORA.<br>ROMPE EL SILENCIO.</h2>
           </div>
           <p class="sic-note-raw">
-            Pasa el puntero directamente sobre el lienzo para golpear con espátula roja, trazar carbón o rasgar la pintura hasta descubrir a la banda tocando en directo.
+            Pinta con espátula húmeda o carbón real sobre el bastidor 3D, rasga la capa de acrílico hasta descubrir a cada integrante y activa <strong>Girar 3D</strong> para inclinar la obra en el espacio y ver el relieve físico de cada trazo.
           </p>
         </div>
 
         <div class="sic-atelier-bench">
           <div class="sic-atelier-frame">
-            <div class="sic-atelier-toolbar" role="toolbar" aria-label="Herramientas del lienzo">
-              <div class="sic-tool-group">
+            <div class="sic-atelier-toolbar" role="toolbar" aria-label="Herramientas del bastidor 3D">
+              <div class="sic-tool-group" aria-label="Modo espacial 3D">
+                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="pintar" aria-pressed="true">Pintar Relieve</button>
+                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="orbitar" aria-pressed="false">Girar 3D</button>
+              </div>
+              <div class="sic-tool-group" aria-label="Materia pictórica">
                 <button type="button" class="sic-tool-btn" data-brush-tool="espatula" aria-pressed="true">Espátula Roja</button>
                 <button type="button" class="sic-tool-btn" data-brush-tool="carbon" aria-pressed="false">Carbón y Tiza</button>
                 <button type="button" class="sic-tool-btn" data-brush-tool="rasgar" aria-pressed="false">Rasgar Foto</button>
               </div>
-              <div class="sic-tool-group">
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-stage-red-960.webp" aria-pressed="true">Directo Luz Roja</button>
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/kvs17-silence-portrait.webp" aria-pressed="false">Retrato Sombra</button>
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-guitar-4675-760.webp" aria-pressed="false">Mástil en Vivo</button>
+              <div class="sic-tool-group" aria-label="Integrante en bastidor">
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/banda-shuffle-stage.webp" aria-pressed="true">Trío en Vivo</button>
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-juan-ataque-760.webp" aria-pressed="false">Juan Pablo · Batería</button>
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-francisco-bajo-960.webp" aria-pressed="false">Francisco · Bajo</button>
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-daniel-4750-760.webp" aria-pressed="false">Daniel · Voz y Guitarra</button>
               </div>
             </div>
 
-            <div class="sic-atelier-canvas-wrap">
+            <div class="sic-atelier-canvas-wrap" id="sic-atelier-stage">
               <canvas
                 id="sic-atelier-canvas"
-                width="960"
-                height="620"
-                aria-label="Lienzo interactivo para pintar con espatula o rasgar fotografias de [SIC]"
+                width="768"
+                height="496"
+                aria-label="Bastidor 3D interactivo para pintar en relieve o rasgar fotografías de los integrantes de [SIC]"
               ></canvas>
             </div>
 
             <div class="sic-atelier-foot">
-              <span class="sic-atelier-status" id="sic-atelier-status">Espátula roja activa — arrastra sobre el lienzo</span>
+              <span class="sic-atelier-status" id="sic-atelier-status">Espátula roja en relieve 3D activa — arrastra sobre el bastidor o pulsa Girar 3D</span>
               <div class="sic-tool-group">
-                <button type="button" class="sic-btn-raw" id="sic-atelier-burst">Golpe de Ruido</button>
-                <button type="button" class="sic-btn-raw" id="sic-atelier-clear">Reiniciar Lienzo</button>
-                <button type="button" class="sic-btn-raw sic-btn-raw--red" id="sic-atelier-save">Descargar Arte</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-burst">Impacto 3D</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-center">Centrar 3D</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-clear">Reiniciar</button>
+                <button type="button" class="sic-btn-raw sic-btn-raw--red" id="sic-atelier-save">Descargar PNG</button>
               </div>
             </div>
           </div>
 
           <aside class="sic-atelier-dossier">
             <div class="sic-matter-readout">
-              <span class="sic-meta-red">ESTÉTICA DE GARAGE Y EMPASTE</span>
-              <h3 class="sic-h3">MATERIA SOBRE CONFLICTO</h3>
+              <span class="sic-meta-red">VOLUMEN ESCULTÓRICO Y EMPASTE</span>
+              <h3 class="sic-h3">PINTURA VIVA EN TRES DIMENSIONES</h3>
               <p>
-                La imagen de [SIC] nace del choque entre acrílico espeso, papel tiza crudo y fotografía de concierto sin maquillar. Lo que escuchas en los amplificadores es exactamente lo mismo que se imprime en escena.
+                Cada golpe deposita acrílico bermellón, carbón mate o tiza con crestas físicas que reaccionan a la luz rasante y al pulso de las canciones. Inclina el bastidor para explorar las sombras del empaste sobre la banda.
               </p>
             </div>
 
@@ -502,52 +508,146 @@
       </div>
     </section>
 
-    <!-- 04. LA BANDA: Tres presencias en vivo -->
+    <!-- 04. LA BANDA: Protagonismo compartido de los tres integrantes -->
     <section class="sic-triad" id="banda" aria-labelledby="banda-t">
       <div class="sic-wrap">
         <div class="sic-head-raw">
           <div>
-            <p class="sic-index-tag">03 / <em>LA BANDA</em> · FORMACIÓN EN DIRECTO</p>
-            <h2 id="banda-t" class="sic-h2">TRES PERSONAS.<br>UN MISMO CONFLICTO.</h2>
+            <p class="sic-index-tag">03 / <em>LA BANDA</em> · TRES FUERZAS EN ESCENA</p>
+            <h2 id="banda-t" class="sic-h2">TRES INTEGRANTES.<br>UN MISMO CONFLICTO.</h2>
           </div>
           <p class="sic-note-raw">
-            [SIC] funciona como un engranaje eléctrico de tres piezas: guitarra y voz, batería y bajo sosteniendo la tensión de frente al público.
+            En [SIC] no existe relleno: la batería de Juan Pablo Hurtado, el bajo de cinco cuerdas de Francisco Valencia y la guitarra y voz de Daniel Castañeda sostienen el mismo peso escénico y compositivo.
           </p>
         </div>
 
+        <!-- Tres monolitos visibles en simultaneo con igual protagonismo -->
+        <div class="sic-protagonists-grid" aria-label="Integrantes de [SIC]">
+          <article
+            class="sic-member-card is-active"
+            data-member-id="juan"
+            data-member-label="Juan Pablo Hurtado · Batería"
+          >
+            <div class="sic-member-card__media">
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/live-juan-ataque-760.webp"
+                data-primary-src="./assets/v17/live-juan-ataque-760.webp"
+                width="507"
+                height="760"
+                alt="Juan Pablo Hurtado golpeando la batería en directo con [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">01 // PULSO Y RUPTURA</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">BATERÍA · MOTOR DINÁMICO</span>
+              <h3 class="sic-member-card__name">Juan Pablo Hurtado</h3>
+              <p>
+                Ataque seco de tarola, quiebres abruptos de métrica y la descarga física que empuja al trío desde los pasajes contenidos hasta el estallido en vivo.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Animal">Escuchar en Animal</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-juan-4839-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-juan-ataque-760.webp">Pintar en 3D</button>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="sic-member-card"
+            data-member-id="francisco"
+            data-member-label="Francisco Valencia · Bajo Eléctrico"
+          >
+            <div class="sic-member-card__media">
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/live-francisco-vertical-760.webp"
+                data-primary-src="./assets/v17/live-francisco-vertical-760.webp"
+                width="507"
+                height="760"
+                alt="Francisco Valencia ejecutando bajo eléctrico de cinco cuerdas con [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">02 // CIMIENTO GRAVE</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">BAJO DE 5 CUERDAS · MASA ARMÓNICA</span>
+              <h3 class="sic-member-card__name">Francisco Valencia</h3>
+              <p>
+                Graves profundos con grano saturado, contramelodías oscuras y el anclaje sísmico que abre espacio cuando la guitarra se fractura sobre el escenario.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Uroboros">Escuchar en Uroboros</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-francisco-4818-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-francisco-bajo-960.webp">Pintar en 3D</button>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="sic-member-card"
+            data-member-id="daniel"
+            data-member-label="Daniel Castañeda · Voz y Guitarra"
+          >
+            <div class="sic-member-card__media">
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/kvs17-silence-portrait.webp"
+                data-primary-src="./assets/v17/kvs17-silence-portrait.webp"
+                width="575"
+                height="901"
+                alt="Daniel Castañeda, guitarra eléctrica y voz principal de [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">03 // FILO Y VOZ</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">VOZ Y GUITARRA · TENSIÓN MELÓDICA</span>
+              <h3 class="sic-member-card__name">Daniel Castañeda</h3>
+              <p>
+                Riffs de distorsión cruda, dinámicas al filo del acople y la interpretación vocal que articula las contradicciones líricas de cada canción.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Mss White">Escuchar en Mss White</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-daniel-4750-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-daniel-4750-760.webp">Pintar en 3D</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
         <div class="sic-triad-board">
-          <div class="sic-triad-canvas" id="sic-band-stage" data-focus="daniel">
+          <div class="sic-triad-canvas" id="sic-band-stage" data-focus="juan">
             <img
               src="./assets/v17/banda-shuffle-stage.webp"
               width="1048"
               height="692"
-              alt="Daniel Castañeda, Juan Pablo Hurtado y Francisco Valencia tocando en vivo sobre escenario"
+              alt="Daniel Castañeda, Juan Pablo Hurtado y Francisco Valencia tocando juntos en directo"
               loading="eager"
               decoding="async"
             >
 
-            <svg class="sic-triad-marker" id="sic-band-marker" viewBox="0 0 120 120" aria-hidden="true">
+            <svg class="sic-triad-marker" id="sic-band-marker" viewBox="0 0 120 120" aria-hidden="true" style="left: 53%; top: 48%;">
               <circle cx="60" cy="60" r="46" fill="none" stroke="#BB0603" stroke-width="5" stroke-dasharray="14 6 42 5" />
               <path d="M20 96 L102 22" stroke="#BB0603" stroke-width="3.5" opacity="0.72" />
             </svg>
 
-            <div class="sic-triad-tabs" role="group" aria-label="Seleccionar integrante en escenario">
+            <div class="sic-triad-tabs" role="group" aria-label="Ubicar integrante sobre la tarima">
               <button
                 type="button"
                 class="sic-triad-tab"
                 data-band-member="daniel"
-                aria-pressed="true"
-                data-role="VOZ Y GUITARRA"
+                aria-pressed="false"
+                data-role="VOZ Y GUITARRA · IZQUIERDA DE TARIMA"
                 data-name="Daniel Castañeda"
-                data-photo="./assets/v17/live-daniel-4750-760.webp"
-                data-w="760"
-                data-h="507"
-                data-bio="Riffs densos, letra introspectiva y el ataque vocal que guía la narrativa del trío entre calma y quiebre."
-                data-location="En vivo · Pereira"
                 data-pos-x="25"
                 data-pos-y="44"
               >
-                <span>01 // DANIEL</span>
+                <span>TARIMA IZQ // DANIEL</span>
                 <small>Voz y Guitarra</small>
               </button>
 
@@ -555,18 +655,13 @@
                 type="button"
                 class="sic-triad-tab"
                 data-band-member="juan"
-                aria-pressed="false"
-                data-role="BATERÍA Y PULSO"
+                aria-pressed="true"
+                data-role="BATERÍA · CENTRO DE TARIMA"
                 data-name="Juan Pablo Hurtado"
-                data-photo="./assets/v17/live-juan-4839-760.webp"
-                data-w="507"
-                data-h="760"
-                data-bio="Golpe seco, cambios de acento repentinos y empuje físico que dispara la dinámica del directo."
-                data-location="En vivo · Tarima Shuffle"
                 data-pos-x="53"
                 data-pos-y="48"
               >
-                <span>02 // JUAN PABLO</span>
+                <span>CENTRO // JUAN PABLO</span>
                 <small>Batería</small>
               </button>
 
@@ -575,54 +670,38 @@
                 class="sic-triad-tab"
                 data-band-member="francisco"
                 aria-pressed="false"
-                data-role="BAJO ELÉCTRICO"
+                data-role="BAJO ELÉCTRICO · DERECHA DE TARIMA"
                 data-name="Francisco Valencia"
-                data-photo="./assets/v17/live-francisco-4818-760.webp"
-                data-w="507"
-                data-h="760"
-                data-bio="Líneas graves con peso y filo armónico que amarran la sección rítmica cuando estalla la distorsión."
-                data-location="En vivo · Tarima Shuffle"
                 data-pos-x="79"
                 data-pos-y="42"
               >
-                <span>03 // FRANCISCO</span>
-                <small>Bajo</small>
+                <span>TARIMA DER // FRANCISCO</span>
+                <small>Bajo de 5 Cuerdas</small>
               </button>
             </div>
           </div>
 
           <div class="sic-triad-inspector">
-            <figure class="sic-polaroid-raw">
-              <div class="sic-tape sic-tape--top" aria-hidden="true"></div>
-              <img
-                id="sic-band-closeup-img"
-                src="./assets/v17/live-daniel-4750-760.webp"
-                width="760"
-                height="507"
-                alt="Daniel Castañeda cantando y tocando guitarra en vivo"
-                loading="eager"
-                decoding="async"
-              >
-              <figcaption>
-                <strong id="sic-band-name">Daniel Castañeda</strong>
-                <span id="sic-band-role">VOZ Y GUITARRA</span>
-                <p id="sic-band-bio">Riffs densos, letra introspectiva y el ataque vocal que guía la narrativa del trío entre calma y quiebre.</p>
-                <small id="sic-band-location">En vivo · Pereira</small>
-              </figcaption>
-            </figure>
+            <div class="sic-stage-callout">
+              <span class="sic-meta-red" id="sic-band-role">BATERÍA · CENTRO DE TARIMA</span>
+              <strong class="sic-h3" id="sic-band-name">Juan Pablo Hurtado</strong>
+              <p>
+                Pulsa sobre cualquiera de las tres posiciones del escenario o pasa por las tarjetas superiores para localizar la arquitectura real del trío en directo.
+              </p>
+            </div>
 
             <figure class="sic-polaroid-raw sic-polaroid-raw--wide">
               <img
                 src="./assets/v17/triad-dsc06220-1280.webp"
                 width="1280"
                 height="640"
-                alt="Retrato de estudio de los tres integrantes de [SIC]: Francisco, Daniel y Juan Pablo"
+                alt="Retrato de estudio de los tres integrantes de [SIC]: Francisco Valencia, Daniel Castañeda y Juan Pablo Hurtado"
                 loading="eager"
                 decoding="async"
               >
               <figcaption>
-                <strong>SESIÓN EN ESTUDIO</strong>
-                <span>De izquierda a derecha: Francisco Valencia, Daniel Castañeda y Juan Pablo Hurtado</span>
+                <strong>FORMACIÓN COMPLETA EN ESTUDIO</strong>
+                <span>Izquierda a derecha: Francisco Valencia · Daniel Castañeda · Juan Pablo Hurtado</span>
               </figcaption>
             </figure>
           </div>
@@ -681,15 +760,15 @@
               type="button"
               class="sic-film-frame"
               aria-pressed="false"
-              data-photo="./assets/v17/live-guitar-4675-760.webp"
-              data-w="760"
-              data-h="507"
-              data-moment="Mástil y Cuerdas · En Directo"
-              data-desc="Primer plano de la ejecución en guitarra durante los pasajes más intensos del repertorio."
-              data-alt="Primer plano de guitarra eléctrica en vivo"
+              data-photo="./assets/v17/live-juan-ataque-760.webp"
+              data-w="507"
+              data-h="760"
+              data-moment="Tarima Shuffle · Batería en Ataque"
+              data-desc="Juan Pablo Hurtado marcando el quiebre rítmico desde el centro de la tarima en directo."
+              data-alt="Juan Pablo Hurtado tocando batería en vivo con [SIC]"
             >
-              <img src="./assets/v17/live-guitar-4675-760.webp" width="760" height="507" alt="" loading="eager" decoding="async">
-              <span>03A · CUERDAS EN VIVO</span>
+              <img src="./assets/v17/live-juan-ataque-760.webp" width="507" height="760" alt="" loading="eager" decoding="async">
+              <span>03A · PULSO DE BATERÍA</span>
             </button>
 
             <button

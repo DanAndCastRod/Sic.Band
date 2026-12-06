@@ -978,20 +978,33 @@ button {
   border-color: var(--chalk);
 }
 
+.sic-tool-btn--mode {
+  border-color: var(--chalk);
+}
+
+.sic-tool-btn--mode[aria-pressed="true"] {
+  background: var(--chalk);
+  color: var(--carbon);
+  border-color: var(--chalk);
+}
+
 .sic-btn-raw--red {
   background: var(--signal);
   border-color: var(--signal);
 }
 
 .sic-atelier-canvas-wrap {
+  position: relative;
   border: 1px solid #35312d;
-  background: var(--carbon);
+  background: radial-gradient(circle at 50% 42%, #1e1917 0%, #090807 100%);
+  overflow: hidden;
 }
 
 #sic-atelier-canvas {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 768 / 496;
   cursor: crosshair;
   touch-action: none;
 }
@@ -1074,7 +1087,7 @@ button {
   color: var(--muted-light);
 }
 
-/* ---------- 04. LA BANDA ---------- */
+/* ---------- 04. LA BANDA: TRES PROTAGONISTAS IGUALES ---------- */
 .sic-triad {
   position: relative;
   padding-block: clamp(68px, 8vw, 124px);
@@ -1089,6 +1102,88 @@ button {
 
 .sic-triad .sic-note-raw {
   color: var(--muted-dark);
+}
+
+.sic-protagonists-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
+  margin-bottom: clamp(32px, 4.5vw, 54px);
+  align-items: stretch;
+}
+
+.sic-member-card {
+  display: flex;
+  flex-direction: column;
+  background: #131110;
+  border: 1px solid #3c3834;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.sic-member-card:hover,
+.sic-member-card.is-active {
+  border-color: var(--signal);
+  box-shadow: 0 14px 36px rgba(187, 6, 3, 0.22);
+}
+
+.sic-member-card__media {
+  position: relative;
+  overflow: hidden;
+  background: #0a0908;
+  border-bottom: 2px solid var(--signal);
+}
+
+.sic-member-card__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.02;
+  object-fit: cover;
+  object-position: center 16%;
+}
+
+.sic-member-card__num {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  background: rgba(10, 9, 8, 0.88);
+  border: 1px solid #49443e;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--chalk);
+}
+
+.sic-member-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(16px, 2vw, 22px);
+  flex: 1;
+}
+
+.sic-member-card__name {
+  font-family: var(--display);
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+  line-height: 0.96;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+
+.sic-member-card__body p {
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--muted-dark);
+}
+
+.sic-member-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .sic-triad-board {
@@ -1113,8 +1208,8 @@ button {
   position: absolute;
   width: clamp(92px, 16%, 155px);
   height: auto;
-  left: 25%;
-  top: 44%;
+  left: 53%;
+  top: 48%;
   transform: translate(-50%, -50%);
   pointer-events: none;
   transition: left 260ms ease, top 260ms ease;
@@ -1167,6 +1262,20 @@ button {
 .sic-triad-inspector {
   display: grid;
   gap: 24px;
+}
+
+.sic-stage-callout {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  background: #131110;
+  border: 1px solid #3c3834;
+  border-left: 5px solid var(--signal);
+}
+
+.sic-stage-callout p {
+  font-size: 0.9rem;
+  color: var(--muted-dark);
 }
 
 .sic-polaroid-raw {
@@ -1660,6 +1769,7 @@ button {
   .sic-turntable,
   .sic-head-raw,
   .sic-atelier-bench,
+  .sic-protagonists-grid,
   .sic-triad-board,
   .sic-trace-workspace,
   .sic-ambiguous-layout,
@@ -1720,6 +1830,12 @@ button {
 
   .sic-mode-btn {
     padding: 8px 4px;
+    font-size: 0.625rem;
+  }
+
+  .sic-tool-btn,
+  .sic-btn-raw {
+    padding: 6px 9px;
     font-size: 0.625rem;
   }
 
