@@ -117,8 +117,18 @@
               Colisión
             </button>
           </div>
-          <p class="sic-dock__hint">
-            Arrastra para girar la escultura 3D sobre la escena y desliza el puntero para abrir trazos hasta el directo de la banda.
+          <div class="sic-dock__subbar">
+            <button type="button" class="sic-dock__toggle" id="sic-inspect-btn" aria-pressed="false">
+              Inspeccionar 3D
+            </button>
+            <div class="sic-light-bar" role="group" aria-label="Iluminación de la escultura 3D">
+              <button type="button" class="sic-light-btn" data-light-preset="basalto" aria-pressed="true">Basalto</button>
+              <button type="button" class="sic-light-btn" data-light-preset="bermellon" aria-pressed="false">Bermellón</button>
+              <button type="button" class="sic-light-btn" data-light-preset="tarima" aria-pressed="false">Tarima</button>
+            </div>
+          </div>
+          <p class="sic-dock__status" id="sic-dock-status">
+            Toca la escultura 3D para impactar o arrastra para girar.
           </p>
         </aside>
       </div>
@@ -430,12 +440,18 @@
               <div class="sic-tool-group" aria-label="Modo espacial 3D">
                 <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="pintar" aria-pressed="true">Pintar Relieve</button>
                 <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="orbitar" aria-pressed="false">Girar 3D</button>
+                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="luz" aria-pressed="false">Luz Rasante</button>
                 <button type="button" class="sic-tool-btn sic-tool-btn--gyro" id="sic-atelier-gyro" aria-pressed="false">Sensor Móvil 3D</button>
               </div>
               <div class="sic-tool-group" aria-label="Materia pictórica">
                 <button type="button" class="sic-tool-btn" data-brush-tool="espatula" aria-pressed="true">Espátula Roja</button>
                 <button type="button" class="sic-tool-btn" data-brush-tool="carbon" aria-pressed="false">Carbón y Tiza</button>
                 <button type="button" class="sic-tool-btn" data-brush-tool="rasgar" aria-pressed="false">Rasgar Foto</button>
+              </div>
+              <div class="sic-tool-group" aria-label="Carga de pasta">
+                <button type="button" class="sic-tool-btn" data-brush-load="fino" aria-pressed="false">Fino</button>
+                <button type="button" class="sic-tool-btn" data-brush-load="medio" aria-pressed="true">Medio</button>
+                <button type="button" class="sic-tool-btn" data-brush-load="espeso" aria-pressed="false">Espeso</button>
               </div>
               <div class="sic-tool-group" aria-label="Integrante en bastidor">
                 <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/banda-shuffle-stage.webp" aria-pressed="true">Trío en Vivo</button>
@@ -457,8 +473,11 @@
             <div class="sic-atelier-foot">
               <span class="sic-atelier-status" id="sic-atelier-status">Espátula roja en relieve 3D activa — arrastra sobre el bastidor o pulsa Girar 3D</span>
               <div class="sic-tool-group">
+                <button type="button" class="sic-tool-btn sic-tool-btn--gyro" id="sic-atelier-music-paint" aria-pressed="false">Pintar con Música</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-undo" disabled aria-disabled="true">Deshacer</button>
                 <button type="button" class="sic-btn-raw" id="sic-atelier-burst">Impacto 3D</button>
                 <button type="button" class="sic-btn-raw" id="sic-atelier-center">Centrar 3D</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-expand" aria-pressed="false">Pantalla Completa</button>
                 <button type="button" class="sic-btn-raw" id="sic-atelier-clear">Reiniciar</button>
                 <button type="button" class="sic-btn-raw sic-btn-raw--red" id="sic-atelier-save">Descargar PNG</button>
               </div>

@@ -16,6 +16,7 @@ import {
   LinearFilter,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   Plane,
@@ -23,6 +24,7 @@ import {
   PointLight,
   Raycaster,
   RepeatWrapping,
+  RingGeometry,
   Scene,
   ShaderMaterial,
   Shape,
@@ -42,6 +44,7 @@ const ATELIER_VERT = /* glsl */ `
 uniform sampler2D uHeightMap;
 uniform sampler2D uBristleTex;
 uniform float uAudioLevel;
+uniform float uBassLevel;
 uniform float uTime;
 varying vec2 vUv;
 varying vec3 vWorldPos;
@@ -56,7 +59,8 @@ void main() {
   // Relieve fisico real extruido en Z segun carga de pigmento y grano de espatula
   float paintMask = hSample.b;
   float ridge = hSample.r * (0.76 + 0.36 * grain);
-  float zDisp = ridge * 0.30 * paintMask + sin(uv.x * 9.0 + uTime * 3.0) * 0.018 * uAudioLevel * paintMask;
+  float bassWave = sin(uv.x * 11.0 + uTime * 3.8) * cos(uv.y * 7.0 - uTime * 2.4) * 0.032 * uBassLevel;
+  float zDisp = ridge * (0.30 + uBassLevel * 0.08) * paintMask + (sin(uv.x * 9.0 + uTime * 3.0) * 0.018 * uAudioLevel + bassWave) * paintMask;
   vHeight = ridge * paintMask;
 
   vec3 displaced = position + vec3(0.0, 0.0, zDisp);
@@ -371,13 +375,20 @@ export function initAtelier3D(opts = {}) {
   const canvas = document.getElementById("sic-atelier-canvas");
   if (!host || !canvas) return null;
 
+  const { onStroke, onShardTouch, onMusicPaintToggle } = opts;
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const frameEl = host.closest(".sic-atelier-frame");
   const statusEl = document.getElementById("sic-atelier-status");
   const toolBtns = Array.from(document.querySelectorAll("[data-brush-tool]"));
+  const loadBtns = Array.from(document.querySelectorAll("[data-brush-load]"));
   const viewBtns = Array.from(document.querySelectorAll("[data-atelier-view]"));
   const bgBtns = Array.from(document.querySelectorAll("[data-atelier-bg]"));
   const burstBtn = document.getElementById("sic-atelier-burst");
   const resetViewBtn = document.getElementById("sic-atelier-center");
+  const undoBtn = document.getElementById("sic-atelier-undo");
+  const musicPaintBtn = document.getElementById("sic-atelier-music-paint");
+  const expandBtn = document.getElementById("sic-atelier-expand");
   const clearBtn = document.getElementById("sic-atelier-clear");
   const saveBtn = document.getElementById("sic-atelier-save");
   const gyroBtn = document.getElementById("sic-atelier-gyro");
@@ -386,12 +397,12 @@ export function initAtelier3D(opts = {}) {
   const paintCanvas = document.createElement("canvas");
   paintCanvas.width = MAP_W;
   paintCanvas.height = MAP_H;
-  const paintCtx = paintCanvas.getContext("2d");
+  const paintCtx = paintCanvas.getContext("2d", { willReadFrequently: true });
 
   const heightCanvas = document.createElement("canvas");
   heightCanvas.width = MAP_W;
   heightCanvas.height = MAP_H;
-  const heightCtx = heightCanvas.getContext("2d");
+  const heightCtx = heightCanvas.getContext("2d", { willReadFrequently: true });
 
   const rawStamps = createOrganicBrushStamps();
   const smoothRidge = createSmoothRidgeStamp();
@@ -405,23 +416,79 @@ export function initAtelier3D(opts = {}) {
   const heightWetRidge = tintStamp(smoothRidge, 248, 245, 255, 0.78);
   const heightMatteRidge = tintStamp(smoothRidge, 218, 65, 255, 0.76);
 
+  const LOAD_SCALES = {
+    fino: { size: 0.62, ridgeAlpha: 0.68, label: "Carga fina" },
+    medio: { size: 1.0, ridgeAlpha: 0.95, label: "Carga media" },
+    espeso: { size: 1.46, ridgeAlpha: 1.0, label: "Empaste espeso" },
+  };
+
   let activeTool = "espatula";
-  let interactionMode = "pintar"; // "pintar" | "orbitar"
+  let brushLoad = "medio";
+  let interactionMode = "pintar"; // "pintar" | "orbitar" | "luz"
   let audioLevel = 0;
+  let audioBass = 0;
+  let audioMid = 0;
+  let audioTransient = 0;
   let audioPlaying = false;
+  let musicPaintEnabled = false;
+  let lastMusicPaintAt = 0;
   let strokeCounter = 0;
+  let expanded = false;
+
+  // Historial Undo (hasta 12 pasos)
+  const MAX_UNDO = 12;
+  const undoStack = [];
+
+  const syncUndoButton = () => {
+    if (!undoBtn) return;
+    undoBtn.disabled = undoStack.length === 0;
+    undoBtn.setAttribute("aria-disabled", String(undoStack.length === 0));
+  };
+
+  const pushUndoSnapshot = () => {
+    if (!paintCtx || !heightCtx) return;
+    try {
+      undoStack.push({
+        paint: paintCtx.getImageData(0, 0, MAP_W, MAP_H),
+        height: heightCtx.getImageData(0, 0, MAP_W, MAP_H),
+      });
+      if (undoStack.length > MAX_UNDO) {
+        undoStack.shift();
+      }
+      syncUndoButton();
+    } catch {
+      // Ignorar si la memoria del lienzo no permite captura
+    }
+  };
 
   let paintTex = null;
   let heightTex = null;
   let markDirty = () => {};
 
+  const undo = () => {
+    if (!paintCtx || !heightCtx || undoStack.length === 0) return false;
+    const snap = undoStack.pop();
+    if (!snap) return false;
+    paintCtx.putImageData(snap.paint, 0, 0);
+    heightCtx.putImageData(snap.height, 0, 0);
+    if (paintTex) paintTex.needsUpdate = true;
+    if (heightTex) heightTex.needsUpdate = true;
+    syncUndoButton();
+    if (statusEl) {
+      statusEl.textContent = `Último trazo deshecho (${undoStack.length} paso${undoStack.length === 1 ? "" : "s"} en historial)`;
+    }
+    markDirty();
+    return true;
+  };
+
   const stampImpastoDab = (mx, my, angle, widthScale, tool) => {
     if (!paintCtx || !heightCtx) return;
     strokeCounter += 1;
+    const loadCfg = LOAD_SCALES[brushLoad] || LOAD_SCALES.medio;
     const idx = strokeCounter % rawStamps.length;
-    const jitterAng = angle + (Math.sin(strokeCounter * 1.3) * 0.14);
-    const sizeX = (68 + (strokeCounter % 4) * 9) * widthScale;
-    const sizeY = (40 + (strokeCounter % 3) * 7) * widthScale;
+    const jitterAng = angle + Math.sin(strokeCounter * 1.3) * 0.14;
+    const sizeX = (68 + (strokeCounter % 4) * 9) * widthScale * loadCfg.size;
+    const sizeY = (40 + (strokeCounter % 3) * 7) * widthScale * loadCfg.size;
 
     if (tool === "rasgar") {
       // Rasga y levanta la pintura exponiendo la fotografia en vivo debajo
@@ -449,7 +516,6 @@ export function initAtelier3D(opts = {}) {
     if (tool === "espatula") {
       const baseStamp = strokeCounter % 4 === 0 ? oxbloodStamps[idx] : crimsonStamps[idx];
       paintCtx.drawImage(baseStamp, -sizeX * 0.5, -sizeY * 0.5, sizeX, sizeY);
-      // Veta luminosa bermellon en la cresta de la espatula
       paintCtx.globalAlpha = 0.76;
       paintCtx.drawImage(
         vermilionStamps[(idx + 1) % 4],
@@ -458,7 +524,6 @@ export function initAtelier3D(opts = {}) {
         sizeX * 0.84,
         sizeY * 0.52
       );
-      // Rastro ocasional de tiza arrastrada en la mezcla humeda
       if (strokeCounter % 6 === 0) {
         paintCtx.globalAlpha = 0.48;
         paintCtx.drawImage(
@@ -470,7 +535,6 @@ export function initAtelier3D(opts = {}) {
         );
       }
     } else {
-      // Empaste espeso de carbon negro y pasta de tiza cruda
       paintCtx.drawImage(carbonStamps[idx], -sizeX * 0.52, -sizeY * 0.5, sizeX * 1.04, sizeY);
       if (strokeCounter % 2 === 0) {
         paintCtx.globalAlpha = 0.78;
@@ -489,8 +553,13 @@ export function initAtelier3D(opts = {}) {
     heightCtx.save();
     heightCtx.translate(mx, my);
     heightCtx.rotate(jitterAng);
+    heightCtx.globalAlpha = loadCfg.ridgeAlpha;
     const hStamp = tool === "espatula" ? heightWetRidge : heightMatteRidge;
     heightCtx.drawImage(hStamp, -sizeX * 0.5, -sizeY * 0.5, sizeX, sizeY);
+    if (brushLoad === "espeso") {
+      heightCtx.globalAlpha = 0.65;
+      heightCtx.drawImage(hStamp, -sizeX * 0.42, -sizeY * 0.42, sizeX * 0.84, sizeY * 0.84);
+    }
     heightCtx.restore();
   };
 
@@ -505,12 +574,10 @@ export function initAtelier3D(opts = {}) {
     const dist = Math.hypot(dx, dy);
     const steps = Math.max(1, Math.ceil(dist / 7));
     const baseAngle = Math.atan2(dy, dx);
-    // La velocidad modula el grosor como una espatula real cargada de oleo
     const speedFactor = MathUtils.clamp(1.22 - dist / 190, 0.72, 1.24) * pressure;
 
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      // Leve curvatura organica para evitar rigidez geometrica
       const wobble = Math.sin(t * Math.PI) * (Math.random() - 0.5) * 3.2;
       const px = x0 + dx * t - Math.sin(baseAngle) * wobble;
       const py = y0 + dy * t + Math.cos(baseAngle) * wobble;
@@ -528,15 +595,15 @@ export function initAtelier3D(opts = {}) {
     paintCtx.clearRect(0, 0, MAP_W, MAP_H);
     heightCtx.clearRect(0, 0, MAP_W, MAP_H);
 
-    // Marco expresionista de carbon, tiza y espatula roja en los bordes,
-    // dejando el centro rasgado y despejado sobre los tres integrantes de [SIC]
+    const prevLoad = brushLoad;
+    brushLoad = "medio";
     paintOrganicStroke(0.02, 0.94, 0.38, 0.68, "carbon", 1.25);
     paintOrganicStroke(0.66, 0.96, 0.98, 0.58, "espatula", 1.28);
     paintOrganicStroke(0.03, 0.28, 0.34, 0.04, "espatula", 1.18);
     paintOrganicStroke(0.68, 0.06, 0.97, 0.36, "carbon", 1.2);
     paintOrganicStroke(0.12, 0.88, 0.44, 0.78, "espatula", 0.95);
-    // Rasgado central amplio para que la fotografia del trio respire con nitidez
     paintOrganicStroke(0.22, 0.52, 0.78, 0.48, "rasgar", 1.35);
+    brushLoad = prevLoad;
   };
 
   // ---------- Inicializacion WebGL / Three.js 3D ----------
@@ -602,11 +669,11 @@ export function initAtelier3D(opts = {}) {
     uPhotoAsp: { value: new Vector2(1048, 692) },
     uLightXY: { value: new Vector2(0.55, 0.62) },
     uAudioLevel: { value: 0 },
+    uBassLevel: { value: 0 },
     uTime: { value: 0 },
   };
 
   const rig = new Group();
-  // Inclinacion inicial 3D visible para evidenciar el bastidor fisico y el relieve del oleo
   let targetRotY = -0.19;
   let targetRotX = 0.11;
   rig.rotation.set(targetRotX, targetRotY, 0);
@@ -653,9 +720,39 @@ export function initAtelier3D(opts = {}) {
   );
   rig.add(hitPlaneMesh);
 
+  // Reticula diegetica sutil para el modo Luz Rasante Libre
+  const reticleGeo = new RingGeometry(0.18, 0.21, 40);
+  const reticleMat = new MeshBasicMaterial({
+    color: 0xf3f1eb,
+    transparent: true,
+    opacity: 0,
+    side: DoubleSide,
+    depthWrite: false,
+  });
+  const lightReticle = new Mesh(reticleGeo, reticleMat);
+  lightReticle.position.set(0.6, 0.4, 0.26);
+  rig.add(lightReticle);
+
   // Trazos y esquirlas escultoricas 3D flotando en paralaje alrededor del bastidor
-  const disposables = [frameGeo, frameMat, rimGeo, rimMat, slabGeo, slabMat, hitPlaneMesh.geometry, hitPlaneMesh.material];
+  const disposables = [
+    frameGeo,
+    frameMat,
+    rimGeo,
+    rimMat,
+    slabGeo,
+    slabMat,
+    hitPlaneMesh.geometry,
+    hitPlaneMesh.material,
+    reticleGeo,
+    reticleMat,
+  ];
   const sculptures = buildFloatingSculptureStrokes(disposables);
+  sculptures.items.forEach((item) => {
+    item.userData.pushZ = 0;
+    item.userData.velZ = 0;
+    item.userData.spinVel = 0;
+    item.userData.lastTouch = 0;
+  });
   rig.add(sculptures.group);
 
   let currentPhotoTex = null;
@@ -675,14 +772,15 @@ export function initAtelier3D(opts = {}) {
     });
   };
 
-  // Arranca con el trio completo en escenario para dar protagonismo compartido
   loadPhotoBackdrop("./assets/v17/banda-shuffle-stage.webp");
   seedInitialArtwork();
+  syncUndoButton();
 
   const raycaster = new Raycaster();
   const pointerNdc = new Vector2();
   let pointerDown = false;
   let orbiting = false;
+  let lightingModeDrag = false;
   let lastUv = null;
   let lastClientX = 0;
   let lastClientY = 0;
@@ -700,7 +798,6 @@ export function initAtelier3D(opts = {}) {
     if (hits.length > 0 && hits[0].uv) {
       return hits[0].uv.clone();
     }
-    // Respaldo si el usuario toca ligeramente fuera del borde inclinado en 3D
     const worldPlane = new Plane(new Vector3(0, 0, 1).applyEuler(rig.rotation), 0);
     const pt = new Vector3();
     if (raycaster.ray.intersectPlane(worldPlane, pt)) {
@@ -712,13 +809,60 @@ export function initAtelier3D(opts = {}) {
     return null;
   };
 
+  // Empuje elastico sobre las esquirlas 3D flotantes al tocarlas o rozarlas
+  const pokeFloatingShards = (clientX, clientY, strong = false) => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(sculptures.items, false);
+    if (!hits.length) return false;
+    const mesh = hits[0].object;
+    const now = performance.now();
+    if (!strong && now - (mesh.userData.lastTouch || 0) < 220) return true;
+    mesh.userData.lastTouch = now;
+    mesh.userData.velZ = (mesh.userData.velZ || 0) + (strong ? 2.6 : 1.45);
+    mesh.userData.spinVel = (mesh.userData.spinVel || 0) + (strong ? 5.2 : 2.8) * (Math.random() > 0.5 ? 1 : -1);
+    onShardTouch?.();
+    markDirty();
+    return true;
+  };
+
+  const applyRakingLightFromPointer = (clientX, clientY) => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = MathUtils.clamp(((clientX - rect.left) / rect.width) * 2 - 1, -1.35, 1.35);
+    const ny = MathUtils.clamp(-((clientY - rect.top) / rect.height) * 2 + 1, -1.35, 1.35);
+    uniforms.uLightXY.value.set(nx * 1.55, ny * 1.55);
+    dirLight.position.set(nx * 3.8, ny * 3.2, 3.6);
+    redRim.position.set(-nx * 3.0, -ny * 2.1, 2.7);
+    lightReticle.position.set(nx * (SLAB_W * 0.45), ny * (SLAB_H * 0.45), 0.26);
+    markDirty();
+  };
+
+  const paintMusicReactiveStroke = () => {
+    const u0 = 0.08 + Math.random() * 0.84;
+    const v0 = 0.08 + Math.random() * 0.84;
+    const ang = (Math.random() - 0.5) * Math.PI;
+    const span = 0.14 + audioBass * 0.26;
+    const u1 = MathUtils.clamp(u0 + Math.cos(ang) * span, 0.04, 0.96);
+    const v1 = MathUtils.clamp(v0 + Math.sin(ang) * span, 0.04, 0.96);
+    const roll = Math.random();
+    const chosen = roll < 0.56 ? "espatula" : roll < 0.88 ? "carbon" : "rasgar";
+    paintOrganicStroke(u0, v0, u1, v1, chosen, 0.9 + audioTransient * 0.55);
+    burstImpulse = Math.max(burstImpulse, 0.55 + audioTransient * 0.35);
+  };
+
   const resize = () => {
     const rect = host.getBoundingClientRect();
     const w = Math.max(280, Math.round(rect.width || MAP_W));
-    const h = Math.max(240, Math.round(w * (MAP_H / MAP_W)));
+    const h = expanded
+      ? Math.max(320, Math.round(rect.height || window.innerHeight * 0.72))
+      : Math.max(240, Math.round(w * (MAP_H / MAP_W)));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.position.z = w < 540 ? 6.35 : 5.85;
+    camera.position.z = w < 540 ? 6.35 : expanded ? 5.25 : 5.85;
     camera.updateProjectionMatrix();
     markDirty();
   };
@@ -732,7 +876,15 @@ export function initAtelier3D(opts = {}) {
       uniforms.uTime.value += dt;
     }
     const targetAudio = audioPlaying ? audioLevel : 0;
+    const targetBass = audioPlaying ? audioBass : 0;
     uniforms.uAudioLevel.value += (targetAudio - uniforms.uAudioLevel.value) * Math.min(1, dt * 10);
+    uniforms.uBassLevel.value += (targetBass - uniforms.uBassLevel.value) * Math.min(1, dt * 11);
+
+    // Pintura automatica reactiva al pulso de la cancion cuando el modo esta activo
+    if (musicPaintEnabled && audioPlaying && audioTransient > 0.56 && now - lastMusicPaintAt > 310) {
+      lastMusicPaintAt = now;
+      paintMusicReactiveStroke();
+    }
 
     burstImpulse = Math.max(0, burstImpulse - dt * 1.8);
 
@@ -741,16 +893,37 @@ export function initAtelier3D(opts = {}) {
     rig.rotation.x += dxRot * Math.min(1, dt * 9);
     rig.rotation.y += dyRot * Math.min(1, dt * 9);
 
+    // Reticula diegetica de luz rasante
+    const targetReticleOp = interactionMode === "luz" ? 0.62 : 0;
+    reticleMat.opacity += (targetReticleOp - reticleMat.opacity) * Math.min(1, dt * 10);
+    if (reticleMat.opacity > 0.01) {
+      lightReticle.rotation.z += dt * 1.1;
+    }
+
+    let shardsMoving = false;
     sculptures.items.forEach((mesh, idx) => {
       const ph = mesh.userData.phase + uniforms.uTime.value * 1.3;
-      const pulse = uniforms.uAudioLevel.value * 0.22 + burstImpulse * 0.34;
+      const pulse = uniforms.uBassLevel.value * 0.28 + uniforms.uAudioLevel.value * 0.14 + burstImpulse * 0.34;
+
+      // Resorte elastico en Z y rotacion para las esquirlas empujables
+      mesh.userData.velZ = (mesh.userData.velZ - mesh.userData.pushZ * 26 * dt) * Math.exp(-dt * 6.5);
+      mesh.userData.pushZ += mesh.userData.velZ * dt;
+      mesh.userData.spinVel *= Math.exp(-dt * 4.5);
+      if (Math.abs(mesh.userData.pushZ) > 0.002 || Math.abs(mesh.userData.spinVel) > 0.01) {
+        shardsMoving = true;
+      }
+
       if (!reduced) {
-        mesh.position.z = (mesh.userData.baseZ || 0.3) + Math.sin(ph) * 0.04 + pulse;
-        mesh.rotation.z += (burstImpulse * 1.8 + uniforms.uAudioLevel.value * 0.4) * dt * (idx % 2 === 0 ? 1 : -1);
+        mesh.position.z =
+          (mesh.userData.baseZ || 0.3) + Math.sin(ph) * 0.04 + pulse + mesh.userData.pushZ;
+        mesh.rotation.z +=
+          (burstImpulse * 1.8 + audioMid * 0.55 + mesh.userData.spinVel) *
+          dt *
+          (idx % 2 === 0 ? 1 : -1);
       }
     });
-    sculptures.crimsonMat.emissiveIntensity = 0.4 + uniforms.uAudioLevel.value * 0.85 + burstImpulse * 0.7;
-    redRim.intensity = 13 + uniforms.uAudioLevel.value * 18 + burstImpulse * 16;
+    sculptures.crimsonMat.emissiveIntensity = 0.4 + uniforms.uBassLevel.value * 0.95 + burstImpulse * 0.7;
+    redRim.intensity = 13 + uniforms.uBassLevel.value * 20 + burstImpulse * 16;
 
     renderer.render(scene, camera);
 
@@ -758,6 +931,8 @@ export function initAtelier3D(opts = {}) {
       Math.abs(dxRot) > 0.001 ||
       Math.abs(dyRot) > 0.001 ||
       burstImpulse > 0.01 ||
+      shardsMoving ||
+      reticleMat.opacity > 0.01 ||
       (audioPlaying && !reduced);
 
     if (stillMoving) {
@@ -780,6 +955,7 @@ export function initAtelier3D(opts = {}) {
     lastClientX = e.clientX;
     lastClientY = e.clientY;
     orbiting = interactionMode === "orbitar" || e.button === 2 || e.shiftKey;
+    lightingModeDrag = !orbiting && interactionMode === "luz";
 
     if (orbiting) {
       canvas.style.cursor = "grabbing";
@@ -788,8 +964,21 @@ export function initAtelier3D(opts = {}) {
       return;
     }
 
+    if (lightingModeDrag) {
+      canvas.style.cursor = "move";
+      applyRakingLightFromPointer(e.clientX, e.clientY);
+      if (statusEl) statusEl.textContent = "Luz rasante libre — arrastra sobre el bastidor para esculpir brillos y sombras";
+      return;
+    }
+
+    // Permitir empujar una esquirla 3D flotante si se toca directamente
+    if (pokeFloatingShards(e.clientX, e.clientY, true)) {
+      if (statusEl) statusEl.textContent = "Esquirla 3D impulsada sobre el relieve";
+    }
+
     const uv = projectToSlabUv(e.clientX, e.clientY);
     if (uv) {
+      pushUndoSnapshot();
       lastUv = uv;
       paintOrganicStroke(
         MathUtils.clamp(uv.x - 0.014, 0, 1),
@@ -799,10 +988,11 @@ export function initAtelier3D(opts = {}) {
         activeTool,
         1.12
       );
+      onStroke?.(activeTool);
       if (statusEl) {
         const msg = {
-          espatula: "Espátula roja en relieve 3D aplicada",
-          carbon: "Empaste de carbón y tiza aplicado",
+          espatula: `Espátula roja (${LOAD_SCALES[brushLoad].label.toLowerCase()}) aplicada`,
+          carbon: `Carbón y tiza (${LOAD_SCALES[brushLoad].label.toLowerCase()}) aplicados`,
           rasgar: "Pintura rasgada sobre fotografía en vivo",
         };
         statusEl.textContent = msg[activeTool] || "Trazo en relieve aplicado";
@@ -815,12 +1005,20 @@ export function initAtelier3D(opts = {}) {
     if (rect.width && rect.height) {
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      uniforms.uLightXY.value.set(nx * 1.15, ny * 1.15);
 
-      // En modo pintura la mesa responde con paralaje 3D sutil para revelar el brillo del relieve
-      if (!orbiting && interactionMode === "pintar" && !reduced) {
-        targetRotY = MathUtils.clamp(-0.1 + nx * 0.2, -0.34, 0.34);
-        targetRotX = MathUtils.clamp(0.06 - ny * 0.15, -0.26, 0.26);
+      if (interactionMode === "luz") {
+        if (pointerDown || lightingModeDrag) {
+          applyRakingLightFromPointer(e.clientX, e.clientY);
+        }
+      } else {
+        uniforms.uLightXY.value.set(nx * 1.15, ny * 1.15);
+        if (!orbiting && interactionMode === "pintar" && !reduced) {
+          targetRotY = MathUtils.clamp(-0.1 + nx * 0.2, -0.34, 0.34);
+          targetRotX = MathUtils.clamp(0.06 - ny * 0.15, -0.26, 0.26);
+        }
+      }
+      if (!pointerDown) {
+        pokeFloatingShards(e.clientX, e.clientY, false);
       }
       markDirty();
     }
@@ -838,6 +1036,11 @@ export function initAtelier3D(opts = {}) {
       return;
     }
 
+    if (lightingModeDrag) {
+      applyRakingLightFromPointer(e.clientX, e.clientY);
+      return;
+    }
+
     const uv = projectToSlabUv(e.clientX, e.clientY);
     if (uv && lastUv) {
       paintOrganicStroke(lastUv.x, lastUv.y, uv.x, uv.y, activeTool, 1.0);
@@ -850,8 +1053,10 @@ export function initAtelier3D(opts = {}) {
   const endPointer = () => {
     pointerDown = false;
     orbiting = false;
+    lightingModeDrag = false;
     lastUv = null;
-    canvas.style.cursor = interactionMode === "orbitar" ? "grab" : "crosshair";
+    canvas.style.cursor =
+      interactionMode === "orbitar" ? "grab" : interactionMode === "luz" ? "move" : "crosshair";
   };
 
   canvas.addEventListener("pointerup", endPointer);
@@ -873,20 +1078,41 @@ export function initAtelier3D(opts = {}) {
         };
         statusEl.textContent = `Herramienta activa: ${labels[activeTool] || activeTool}`;
       }
+      markDirty();
     });
   });
 
-  // Selector entre Pintar sobre el relieve 3D y Orbitar / Inclinar el bastidor 3D libremente
+  // Botones de grosor / carga de pasta (Fino / Medio / Espeso)
+  loadBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextLoad = btn.dataset.brushLoad || "medio";
+      if (!LOAD_SCALES[nextLoad]) return;
+      brushLoad = nextLoad;
+      loadBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      if (statusEl) {
+        statusEl.textContent = `Grosor de pasta: ${LOAD_SCALES[brushLoad].label}`;
+      }
+    });
+  });
+
+  // Selector entre Pintar, Girar 3D y Luz Rasante Libre
   viewBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       interactionMode = btn.dataset.atelierView || "pintar";
       viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v === btn)));
-      canvas.style.cursor = interactionMode === "orbitar" ? "grab" : "crosshair";
+      canvas.style.cursor =
+        interactionMode === "orbitar" ? "grab" : interactionMode === "luz" ? "move" : "crosshair";
       if (interactionMode === "orbitar") {
         targetRotY = -0.38;
         targetRotX = 0.22;
         if (statusEl) {
           statusEl.textContent = "Modo 3D activo — arrastra con un dedo o ratón para girar el relieve";
+        }
+      } else if (interactionMode === "luz") {
+        targetRotY = -0.22;
+        targetRotX = 0.14;
+        if (statusEl) {
+          statusEl.textContent = "Luz rasante libre activa — desliza sobre el bastidor para mover el foco y revelar relieves";
         }
       } else {
         targetRotY = -0.12;
@@ -911,6 +1137,7 @@ export function initAtelier3D(opts = {}) {
   });
 
   const triggerBurst = () => {
+    pushUndoSnapshot();
     const u0 = 0.14 + Math.random() * 0.28;
     const v0 = 0.15 + Math.random() * 0.7;
     const u1 = 0.58 + Math.random() * 0.3;
@@ -920,9 +1147,68 @@ export function initAtelier3D(opts = {}) {
     burstImpulse = 1.0;
     targetRotY = (Math.random() - 0.5) * 0.54;
     targetRotX = (Math.random() - 0.5) * 0.34;
+    onStroke?.(chosen);
     if (statusEl) statusEl.textContent = "Impacto 3D de espátula y relieve aplicado";
     markDirty();
   };
+
+  // Pintar con la Musica (trazos automaticos sincronizados a transientes de bateria)
+  musicPaintBtn?.addEventListener("click", () => {
+    musicPaintEnabled = !musicPaintEnabled;
+    musicPaintBtn.setAttribute("aria-pressed", String(musicPaintEnabled));
+    onMusicPaintToggle?.(musicPaintEnabled);
+    if (musicPaintEnabled) {
+      pushUndoSnapshot();
+      if (audioPlaying) {
+        paintMusicReactiveStroke();
+        if (statusEl) statusEl.textContent = "Pintar con la Música activo — el bastidor responde a cada golpe de batería";
+      } else {
+        if (statusEl) statusEl.textContent = "Pintar con la Música armado — iniciando pista o esperando pulso de audio";
+      }
+    } else if (statusEl) {
+      statusEl.textContent = "Pintar con la Música desactivado";
+    }
+    markDirty();
+  });
+
+  // Pantalla completa del Atelier
+  const setExpanded = (next) => {
+    if (!frameEl) return;
+    expanded = Boolean(next);
+    frameEl.classList.toggle("is-expanded", expanded);
+    document.body.classList.toggle("sic-atelier-expanded", expanded);
+    if (expandBtn) {
+      expandBtn.setAttribute("aria-pressed", String(expanded));
+      expandBtn.textContent = expanded ? "Salir Pantalla" : "Pantalla Completa";
+    }
+    if (statusEl) {
+      statusEl.textContent = expanded
+        ? "Bastidor 3D ampliado — pulsa ESC o Salir Pantalla para volver"
+        : "Vista estándar del bastidor 3D restaurada";
+    }
+    requestAnimationFrame(() => resize());
+  };
+
+  expandBtn?.addEventListener("click", () => setExpanded(!expanded));
+
+  undoBtn?.addEventListener("click", () => {
+    undo();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && expanded) {
+      setExpanded(false);
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+      const rect = host.getBoundingClientRect();
+      const visible = expanded || (rect.bottom > 0 && rect.top < window.innerHeight);
+      if (visible && undoStack.length > 0) {
+        e.preventDefault();
+        undo();
+      }
+    }
+  });
 
   // ---------- Acelerometro / Giroscopio Movil (DeviceOrientationEvent) ----------
   let gyroEnabled = false;
@@ -963,11 +1249,9 @@ export function initAtelier3D(opts = {}) {
     const nx = MathUtils.clamp(tiltX / 28, -1.25, 1.25);
     const ny = MathUtils.clamp(-tiltY / 24, -1.25, 1.25);
 
-    // Mueve en tiempo real la luz rasante sobre el relieve de acrilico y el foco 3D del taller
     uniforms.uLightXY.value.set(nx * 1.35, ny * 1.35);
     dirLight.position.set(2.5 + nx * 2.1, 2.9 + ny * 1.8, 4.3);
 
-    // Permite inclinar fisicamente el bastidor 3D con la mano incluso mientras el dedo pinta
     if (!orbiting) {
       targetRotY = MathUtils.clamp(-0.12 + nx * 0.46, -0.74, 0.74);
       targetRotX = MathUtils.clamp(0.08 - ny * 0.36, -0.52, 0.52);
@@ -1004,8 +1288,6 @@ export function initAtelier3D(opts = {}) {
     }
 
     let permissionDenied = false;
-    // iOS 13+ Safari y Chromium movil: solicitar permiso dentro del gesto del usuario,
-    // pero mantener la sonda de 950ms activa por si un WebView Android entrega eventos directamente
     if (typeof window.DeviceOrientationEvent.requestPermission === "function") {
       try {
         const perm = await window.DeviceOrientationEvent.requestPermission();
@@ -1045,16 +1327,19 @@ export function initAtelier3D(opts = {}) {
     gyroCalibrated = false;
     targetRotY = -0.12;
     targetRotX = 0.08;
+    uniforms.uLightXY.value.set(0.55, 0.62);
     dirLight.position.set(2.5, 2.9, 4.3);
+    redRim.position.set(-2.7, 1.45, 2.7);
     if (statusEl) {
       statusEl.textContent = gyroEnabled
         ? "Bastidor y ángulo del sensor móvil recalibrados"
-        : "Bastidor 3D centrado";
+        : "Bastidor 3D y luz rasante centrados";
     }
     markDirty();
   });
 
   clearBtn?.addEventListener("click", () => {
+    pushUndoSnapshot();
     seedInitialArtwork();
     gyroCalibrated = false;
     targetRotY = -0.14;
@@ -1081,16 +1366,55 @@ export function initAtelier3D(opts = {}) {
 
   return {
     triggerBurst,
+    undo,
+    setExpanded,
     isGyroEnabled() {
       return gyroEnabled;
     },
     setAudio(isPlaying, level = 0) {
       audioPlaying = Boolean(isPlaying);
       audioLevel = isPlaying ? MathUtils.clamp(level, 0.12, 1) : 0;
+      if (!isPlaying) {
+        audioBass = 0;
+        audioMid = 0;
+        audioTransient = 0;
+      }
       if (isPlaying) markDirty();
+    },
+    setAudioBands(bands) {
+      audioPlaying = Boolean(bands?.playing);
+      audioLevel = audioPlaying ? MathUtils.clamp(bands.level || 0, 0.12, 1) : 0;
+      audioBass = audioPlaying ? MathUtils.clamp(bands.low || 0, 0, 1) : 0;
+      audioMid = audioPlaying ? MathUtils.clamp(bands.mid || 0, 0, 1) : 0;
+      audioTransient = audioPlaying ? MathUtils.clamp(bands.transient || 0, 0, 1) : 0;
+      if (audioPlaying) markDirty();
     },
     setBackdrop(url) {
       if (url) loadPhotoBackdrop(url);
+    },
+    applySignaturePreset(preset = {}) {
+      if (preset.backdrop) {
+        loadPhotoBackdrop(preset.backdrop);
+        bgBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.atelierBg === preset.backdrop)));
+      }
+      if (typeof preset.rotY === "number") targetRotY = preset.rotY;
+      if (typeof preset.rotX === "number") targetRotX = preset.rotX;
+      if (Array.isArray(preset.lightXY) && preset.lightXY.length === 2) {
+        uniforms.uLightXY.value.set(preset.lightXY[0], preset.lightXY[1]);
+        dirLight.position.set(preset.lightXY[0] * 3.1, preset.lightXY[1] * 2.8, 4.1);
+      }
+      if (typeof preset.rimColor === "number") {
+        redRim.color.setHex(preset.rimColor);
+      }
+      if (preset.tool && ["espatula", "carbon", "rasgar"].includes(preset.tool)) {
+        activeTool = preset.tool;
+        toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.brushTool === activeTool)));
+      }
+      burstImpulse = 0.65;
+      if (statusEl && preset.label) {
+        statusEl.textContent = preset.label;
+      }
+      markDirty();
     },
   };
 }

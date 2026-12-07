@@ -131,7 +131,11 @@ function setupBandStage(callbacks = {}) {
     if (paintBtn) {
       paintBtn.addEventListener("click", () => {
         activateMember(memberKey);
-        callbacks.onSendToAtelier?.(paintBtn.dataset.memberAtelier || "", card.dataset.memberLabel || "");
+        callbacks.onSendToAtelier?.(
+          paintBtn.dataset.memberAtelier || "",
+          card.dataset.memberLabel || "",
+          memberKey
+        );
       });
     }
   });
@@ -166,6 +170,42 @@ function setupCensorBars() {
   });
 }
 
+const MEMBER_ATELIER_PRESETS = {
+  juan: {
+    backdrop: "./assets/v17/live-juan-ataque-760.webp",
+    lightXY: [0.95, 0.72],
+    rimColor: 0xe3120c,
+    rotY: -0.26,
+    rotX: 0.14,
+    tool: "espatula",
+    label: "Juan Pablo Hurtado · batería y ataque de espátula roja",
+  },
+  francisco: {
+    backdrop: "./assets/v17/live-francisco-bajo-960.webp",
+    lightXY: [-0.88, 0.55],
+    rimColor: 0x991b1b,
+    rotY: 0.24,
+    rotX: 0.12,
+    tool: "carbon",
+    label: "Francisco Valencia · bajo y cimiento de carbón y tiza",
+  },
+  daniel: {
+    backdrop: "./assets/v17/live-daniel-4750-760.webp",
+    lightXY: [0.32, 0.92],
+    rimColor: 0xbb0603,
+    rotY: -0.14,
+    rotX: 0.16,
+    tool: "rasgar",
+    label: "Daniel Castañeda · guitarra, voz y rasgado frontal",
+  },
+};
+
+const LIGHT_PRESET_LABELS = {
+  basalto: "Iluminación Basalto · contraste mineral",
+  bermellon: "Iluminación Bermellón · pulso rojo de taller",
+  tarima: "Iluminación Tarima · contra-luz de escenario",
+};
+
 async function initSystem() {
   const root = document.documentElement;
   const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -175,6 +215,8 @@ async function initSystem() {
   let atelier = null;
   let lenis = null;
   let envelopes = {};
+  let analyzer = null;
+  let sfx = null;
 
   try {
     const mod = await import("./audio-envelopes.js");
@@ -183,15 +225,24 @@ async function initSystem() {
     envelopes = {};
   }
 
+  const audio = new Audio();
+  audio.preload = "none";
+
   try {
-    const { initAtelier3D } = await import("./atelier-3d.js");
-    atelier = initAtelier3D();
+    const reactiveMod = await import("./audio-reactive.js");
+    analyzer = reactiveMod.createThreeBandAnalyzer(audio, envelopes);
+    sfx = reactiveMod.createSicSfx();
   } catch {
-    atelier = null;
+    analyzer = null;
+    sfx = null;
   }
 
   const buttons = Array.from(document.querySelectorAll(".sic-track-btn[data-audio]"));
   const modeBtns = Array.from(document.querySelectorAll(".sic-mode-btn[data-scene-mode]"));
+  const lightBtns = Array.from(document.querySelectorAll(".sic-light-btn[data-light-preset]"));
+  const inspectBtn = document.getElementById("sic-inspect-btn");
+  const dockStatus = document.getElementById("sic-dock-status");
+  const heroEl = document.getElementById("hero");
   const scrapeBtn = document.getElementById("sic-scrape-btn");
   const heroTrigger = document.getElementById("sic-hero-signal");
   const fallbackImg = document.getElementById("sic-hero-fallback-img");
@@ -217,12 +268,62 @@ async function initSystem() {
   const waveCtx = waveCanvas ? waveCanvas.getContext("2d") : null;
   const releaseCards = Array.from(document.querySelectorAll(".sic-artifact[data-release-card]"));
 
+  let activeBtn = buttons[0] || null;
+  let activeUrl = activeBtn?.dataset.audio || "";
+  let audioRaf = 0;
+  let lastAudioTick = performance.now();
+
+  const setDockStatus = (msg) => {
+    if (dockStatus && msg) dockStatus.textContent = msg;
+  };
+
+  const setHeroInspect = (on) => {
+    const active = Boolean(on);
+    escena?.setInspect(active);
+    heroEl?.classList.toggle("is-inspecting", active);
+    if (inspectBtn) {
+      inspectBtn.setAttribute("aria-pressed", String(active));
+      inspectBtn.textContent = active ? "Salir 3D" : "Inspeccionar 3D";
+    }
+    setDockStatus(
+      active
+        ? "Inspección 3D activa — arrastra para rotar, rueda para acercar, ESC para salir."
+        : "Toca la escultura 3D para impactar o arrastra para girar."
+    );
+  };
+
+  inspectBtn?.addEventListener("click", () => {
+    const next = !escena?.isInspecting();
+    setHeroInspect(next);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && escena?.isInspecting()) {
+      setHeroInspect(false);
+    }
+  });
+
+  lightBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.dataset.lightPreset || "basalto";
+      lightBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      escena?.setLightPreset(preset);
+      setDockStatus(LIGHT_PRESET_LABELS[preset] || "Iluminación 3D actualizada.");
+    });
+  });
+
   modeBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset.sceneMode || "pintura";
       modeBtns.forEach((m) => m.setAttribute("aria-pressed", String(m === btn)));
       root.dataset.sceneMode = mode;
       escena?.setMode(mode);
+      const labels = {
+        pintura: "Modo Pintura Cruda · materia y monolito de silencio",
+        tarima: "Modo En Vivo · escena de escenario y señal",
+        colision: "Modo Colisión · fractura híbrida en tiempo real",
+      };
+      setDockStatus(labels[mode] || "Modo de escena actualizado.");
       if (fallbackImg) {
         fallbackImg.src =
           mode === "tarima"
@@ -234,15 +335,11 @@ async function initSystem() {
 
   scrapeBtn?.addEventListener("click", () => {
     escena?.triggerSlash();
+    sfx?.playImpact(0.9);
+    setDockStatus("Rasgado sobre el lienzo y descarga sobre la escultura 3D.");
   });
 
-  const audio = new Audio();
-  audio.preload = "none";
-  let activeBtn = buttons[0] || null;
-  let activeUrl = activeBtn?.dataset.audio || "";
-  let audioRaf = 0;
-
-  const sampleEnvelope = () => {
+  const sampleFallbackLevel = () => {
     const env = envelopes[activeUrl];
     if (!env || !env.length) return 0.58;
     const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 220;
@@ -299,10 +396,15 @@ async function initSystem() {
     if (vinylSpotify && card.dataset.releaseSpotify) {
       vinylSpotify.href = card.dataset.releaseSpotify;
     }
+    const cardKey = card.dataset.releaseCard || "";
+    const angleMap = { "mss-white": 0, sol: 1, asi: 2, "al-reves": 3 };
+    escena?.focusSculpture(angleMap[cardKey] ?? 0);
   };
 
   const syncVisualSignal = (isActive) => {
     root.dataset.signal = isActive ? "active" : "silence";
+    // SFX sintetizados estrictamente opt-in: solo activos mientras suena audio de [SIC]
+    sfx?.setEnabled(isActive);
     if (vinylStage) vinylStage.classList.toggle("is-spinning", isActive);
     if (vinylPlayBtn) vinylPlayBtn.textContent = isActive ? "Pausar canción" : "Escuchar ahora";
     if (barPlay) barPlay.textContent = isActive ? "PAUSAR" : "REPRODUCIR";
@@ -343,12 +445,21 @@ async function initSystem() {
     drawWaveform(ratio, !audio.paused);
   };
 
-  const loopAudioVisual = () => {
+  const loopAudioVisual = (now) => {
     audioRaf = 0;
     if (audio.paused) return;
-    const lvl = sampleEnvelope();
-    escena?.setAudio(true, lvl);
-    atelier?.setAudio(true, lvl);
+    const dt = Math.min(0.05, Math.max(0.004, ((now || performance.now()) - lastAudioTick) / 1000));
+    lastAudioTick = now || performance.now();
+
+    if (analyzer) {
+      const bands = analyzer.sample(dt);
+      escena?.setAudioBands(bands);
+      atelier?.setAudioBands(bands);
+    } else {
+      const lvl = sampleFallbackLevel();
+      escena?.setAudio(true, lvl);
+      atelier?.setAudio(true, lvl);
+    }
     updateProgress();
     audioRaf = requestAnimationFrame(loopAudioVisual);
   };
@@ -356,6 +467,7 @@ async function initSystem() {
   const loadTrack = (btn, shouldPlay) => {
     activeBtn = btn;
     activeUrl = btn.dataset.audio || "";
+    analyzer?.setTrack(activeUrl);
     const parentCard = btn.closest(".sic-artifact[data-release-card]");
     if (parentCard) syncTurntableFromCard(parentCard);
 
@@ -366,13 +478,15 @@ async function initSystem() {
     if (audio.src !== activeUrl) audio.src = activeUrl;
 
     if (shouldPlay) {
-      const lvl = sampleEnvelope();
+      const lvl = sampleFallbackLevel();
+      analyzer?.resumeIfNeeded();
       syncVisualSignal(true);
       escena?.setAudio(true, lvl);
       escena?.triggerSlash();
       atelier?.setAudio(true, lvl);
       drawWaveform(0.02, true);
       audio.play().then(() => {
+        lastAudioTick = performance.now();
         if (!audioRaf) audioRaf = requestAnimationFrame(loopAudioVisual);
       }).catch(() => {});
     } else {
@@ -390,12 +504,14 @@ async function initSystem() {
       return;
     }
     if (audio.paused) {
-      const lvl = sampleEnvelope();
+      const lvl = sampleFallbackLevel();
+      analyzer?.resumeIfNeeded();
       syncVisualSignal(true);
       escena?.setAudio(true, lvl);
       escena?.triggerSlash();
       atelier?.setAudio(true, lvl);
       audio.play().then(() => {
+        lastAudioTick = performance.now();
         if (!audioRaf) audioRaf = requestAnimationFrame(loopAudioVisual);
       }).catch(() => {});
     } else {
@@ -410,6 +526,25 @@ async function initSystem() {
       updateProgress();
     }
   };
+
+  try {
+    const { initAtelier3D } = await import("./atelier-3d.js");
+    atelier = initAtelier3D({
+      onStroke() {
+        sfx?.playScrape(0.78);
+      },
+      onShardTouch() {
+        sfx?.playImpact(0.62);
+      },
+      onMusicPaintToggle(enabled) {
+        if (enabled && audio.paused && buttons[0]) {
+          loadTrack(activeBtn || buttons[0], true);
+        }
+      },
+    });
+  } catch {
+    atelier = null;
+  }
 
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -438,14 +573,22 @@ async function initSystem() {
       );
       if (match) loadTrack(match, true);
     },
-    onSendToAtelier(photoUrl, label) {
-      if (!photoUrl) return;
-      atelier?.setBackdrop(photoUrl);
-      document.querySelectorAll("[data-atelier-bg]").forEach((b) => {
-        b.setAttribute("aria-pressed", String(b.dataset.atelierBg === photoUrl));
-      });
-      const st = document.getElementById("sic-atelier-status");
-      if (st && label) st.textContent = `Bastidor 3D cargado con ${label}`;
+    onSendToAtelier(photoUrl, label, memberKey) {
+      const preset = MEMBER_ATELIER_PRESETS[memberKey];
+      if (preset && atelier?.applySignaturePreset) {
+        atelier.applySignaturePreset({
+          ...preset,
+          backdrop: photoUrl || preset.backdrop,
+          label: label ? `Bastidor 3D · ${label}` : preset.label,
+        });
+      } else if (photoUrl) {
+        atelier?.setBackdrop(photoUrl);
+        document.querySelectorAll("[data-atelier-bg]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.atelierBg === photoUrl));
+        });
+        const st = document.getElementById("sic-atelier-status");
+        if (st && label) st.textContent = `Bastidor 3D cargado con ${label}`;
+      }
       const target = document.getElementById("lienzo");
       if (target) {
         if (lenis) lenis.scrollTo(target, { offset: -60 });
@@ -526,6 +669,13 @@ async function initSystem() {
         onLost: () => {
           root.classList.remove("gl-on");
           root.classList.add("gl-off");
+        },
+        onImpact: () => {
+          sfx?.playImpact(1.0);
+          setDockStatus("Impacto 3D registrado · pigmento y retroceso elástico.");
+        },
+        onModeChange: () => {
+          sfx?.playModeShift();
         },
       });
       root.classList.add("gl-on");

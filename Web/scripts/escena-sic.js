@@ -18,6 +18,7 @@ import {
   LinearFilter,
   MathUtils,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   OrthographicCamera,
   PerspectiveCamera,
@@ -25,9 +26,12 @@ import {
   PointLight,
   Points,
   PointsMaterial,
+  Raycaster,
+  RingGeometry,
   Scene,
   ShaderMaterial,
   Shape,
+  Sphere,
   SRGBColorSpace,
   TextureLoader,
   Vector2,
@@ -323,7 +327,7 @@ function normalizeAndCenterModel(obj, targetSize = 2.65, disposables = null) {
 }
 
 export async function createEscenaSic(opts) {
-  const { host, finePointer, onLost } = opts;
+  const { host, finePointer, onLost, onImpact, onModeChange } = opts;
 
   let dead = false;
   let raf = 0;
@@ -334,20 +338,44 @@ export async function createEscenaSic(opts) {
   let audioLevelTarget = 0;
   let smoothLevel = 0;
   let prevLevel = 0;
+  let bandLow = 0;
+  let bandMid = 0;
+  let bandHigh = 0;
+  let bandTransient = 0;
   let pointerTargetX = 0.68;
   let pointerTargetY = 0.48;
   let pointerLiveTarget = 0;
   let lastStampX = -1;
   let lastStampY = -1;
 
-  // Rotacion interactiva 3D del monolito
+  // Estado de interaccion 3D, retroceso fisico e inspeccion
   let yaw = -0.35;
   let pitch = 0.12;
   let yawVel = 0;
+  let pitchVel = 0;
   let dragging = false;
+  let downX = 0;
+  let downY = 0;
+  let downMoved = 0;
+  let downHitPoint = null;
   let lastDragX = 0;
   let lastDragY = 0;
+  let hoverSculpture = false;
+  let inspectMode = false;
+  let inspectZoom = 6.2;
+  let lightPreset = "basalto";
+  let activeSlot = "silence";
+  let activeModeName = "pintura";
   let gltfMixer = null;
+  let transitionPhase = 0;
+  let impactFlash = 0;
+  let cameraShake = 0;
+  let lastTransientSlash = 0;
+
+  const recoilPos = new Vector3();
+  const recoilVel = new Vector3();
+  const anchorTargetPos = new Vector3(1.48, 0.1, 0);
+  let anchorTargetScale = 1.0;
 
   const renderer = new WebGLRenderer({
     alpha: false,
@@ -407,8 +435,9 @@ export async function createEscenaSic(opts) {
   const cam3D = new PerspectiveCamera(38, 1, 0.1, 40);
   cam3D.position.set(0, 0.1, 6.2);
 
-  scene3D.add(new HemisphereLight(0xf3f1eb, 0x0a0908, 0.72));
-  const keyLight = new DirectionalLight(0xf3f1eb, 2.3);
+  const hemiLight = new HemisphereLight(0xf3f1eb, 0x0a0908, 0.72);
+  scene3D.add(hemiLight);
+  const keyLight = new DirectionalLight(0xf3f1eb, 2.35);
   keyLight.position.set(3.2, 4.5, 4.8);
   scene3D.add(keyLight);
 
@@ -428,6 +457,33 @@ export async function createEscenaSic(opts) {
   const disposables3D = [];
   const procedural = buildSculpturalMonolith(disposables3D);
   totemGroup.add(procedural.root);
+
+  // Senales diegeticas sutiles: anillo orbital fino que responde a hover, impacto e inspeccion
+  const haloGeo = new RingGeometry(1.52, 1.565, 64);
+  const haloMat = new MeshBasicMaterial({
+    color: 0xbb0603,
+    transparent: true,
+    opacity: 0.14,
+    side: DoubleSide,
+    depthWrite: false,
+  });
+  const haloRing = new Mesh(haloGeo, haloMat);
+  haloRing.position.z = -0.35;
+  sculptureAnchor.add(haloRing);
+  disposables3D.push(haloGeo, haloMat);
+
+  const outerRingGeo = new RingGeometry(1.66, 1.678, 48);
+  const outerRingMat = new MeshBasicMaterial({
+    color: 0xf3f1eb,
+    transparent: true,
+    opacity: 0.08,
+    side: DoubleSide,
+    depthWrite: false,
+  });
+  const outerRing = new Mesh(outerRingGeo, outerRingMat);
+  outerRing.position.z = -0.4;
+  sculptureAnchor.add(outerRing);
+  disposables3D.push(outerRingGeo, outerRingMat);
 
   // Polvo de ceniza y pigmento bermellon orbital
   const dustCount = finePointer ? 180 : 90;
@@ -459,11 +515,108 @@ export async function createEscenaSic(opts) {
   const dustPoints = new Points(dustGeo, dustMat);
   sculptureAnchor.add(dustPoints);
 
-  // Carga condicional de modelos Meshy desde assets/gesture/manifest.json (cero 404 si son null)
+  // Pool de estallido de particulas 3D de pigmento bermellon y tiza en el punto de impacto
+  const BURST_COUNT = 48;
+  const burstPos = new Float32Array(BURST_COUNT * 3);
+  const burstCol = new Float32Array(BURST_COUNT * 3);
+  const burstVel = new Float32Array(BURST_COUNT * 3);
+  for (let i = 0; i < BURST_COUNT; i++) {
+    const c = i % 3 === 0 ? colorChalk : colorRed;
+    burstCol[i * 3] = c.r;
+    burstCol[i * 3 + 1] = c.g;
+    burstCol[i * 3 + 2] = c.b;
+  }
+  const burstGeo = new BufferGeometry();
+  burstGeo.setAttribute("position", new BufferAttribute(burstPos, 3));
+  burstGeo.setAttribute("color", new BufferAttribute(burstCol, 3));
+  const burstMat = new PointsMaterial({
+    size: 0.075,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const burstPoints = new Points(burstGeo, burstMat);
+  burstPoints.visible = false;
+  sculptureAnchor.add(burstPoints);
+  disposables3D.push(burstGeo, burstMat);
+
+  let burstLife = 0;
+
+  const spawnPigmentBurst = (localOrigin, power = 1.0) => {
+    const ox = localOrigin ? localOrigin.x : 0;
+    const oy = localOrigin ? localOrigin.y : 0;
+    const oz = localOrigin ? localOrigin.z : 0.35;
+    for (let i = 0; i < BURST_COUNT; i++) {
+      burstPos[i * 3] = ox + (Math.random() - 0.5) * 0.2;
+      burstPos[i * 3 + 1] = oy + (Math.random() - 0.5) * 0.2;
+      burstPos[i * 3 + 2] = oz + (Math.random() - 0.5) * 0.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = (Math.random() - 0.5) * Math.PI;
+      const spd = (1.6 + Math.random() * 2.9) * power;
+      burstVel[i * 3] = Math.cos(theta) * Math.cos(phi) * spd;
+      burstVel[i * 3 + 1] = Math.sin(phi) * spd + 0.5;
+      burstVel[i * 3 + 2] = Math.sin(theta) * Math.cos(phi) * spd + 0.4;
+    }
+    burstGeo.attributes.position.needsUpdate = true;
+    burstLife = 1.0;
+    burstPoints.visible = true;
+    burstMat.opacity = 0.95;
+  };
+
+  // Presets de iluminacion dramatica para la escultura 3D
+  const LIGHT_PRESETS = {
+    basalto: {
+      keyColor: 0xf3f1eb,
+      keyInt: 2.35,
+      rimColor: 0xbb0603,
+      rimBase: 20,
+      fillColor: 0xd6d3cd,
+      fillInt: 11,
+      haloColor: 0xbb0603,
+    },
+    bermellon: {
+      keyColor: 0xffd5ca,
+      keyInt: 2.05,
+      rimColor: 0xe3120c,
+      rimBase: 34,
+      fillColor: 0xf59e0b,
+      fillInt: 14,
+      haloColor: 0xe3120c,
+    },
+    tarima: {
+      keyColor: 0xfff5e4,
+      keyInt: 2.65,
+      rimColor: 0xbb0603,
+      rimBase: 24,
+      fillColor: 0x60a5fa,
+      fillInt: 16,
+      haloColor: 0xf3f1eb,
+    },
+  };
+
+  let rimBaseIntensity = LIGHT_PRESETS.basalto.rimBase;
+
+  const applyLightPreset = (presetKey) => {
+    const key = LIGHT_PRESETS[presetKey] ? presetKey : "basalto";
+    lightPreset = key;
+    const cfg = LIGHT_PRESETS[key];
+    keyLight.color.setHex(cfg.keyColor);
+    keyLight.intensity = cfg.keyInt;
+    rimCrimson.color.setHex(cfg.rimColor);
+    rimBaseIntensity = cfg.rimBase;
+    fillChalk.color.setHex(cfg.fillColor);
+    fillChalk.intensity = cfg.fillInt;
+    haloMat.color.setHex(cfg.haloColor);
+    wake();
+  };
+
+  // Carga condicional de modelos Meshy desde assets/gesture/manifest.json
   const glbCache = new Map();
   let manifestData = null;
 
   async function tryLoadManifestModels(slotKey = "signal") {
+    activeSlot = slotKey;
     try {
       if (!manifestData) {
         const res = await fetch("./assets/gesture/manifest.json", { cache: "no-store" });
@@ -511,7 +664,7 @@ export async function createEscenaSic(opts) {
       // Mantiene la escultura procedural en ausencia de GLB externos
     }
   }
-  tryLoadManifestModels("signal");
+  tryLoadManifestModels("silence");
 
   // ---------- Carga de texturas del lienzo ----------
   const loader = new TextureLoader();
@@ -584,7 +737,7 @@ export async function createEscenaSic(opts) {
     trailTex.needsUpdate = true;
   };
 
-  const stampDiagonalSlash = () => {
+  const stampDiagonalSlash = (boostSpin = true) => {
     if (!trailCtx) return;
     trailCtx.save();
     const ox = 85 + Math.random() * 110;
@@ -603,7 +756,55 @@ export async function createEscenaSic(opts) {
     trailCtx.restore();
     trailTex.needsUpdate = true;
     slashBoost = 1.0;
-    yawVel += 1.45;
+    if (boostSpin) yawVel += 1.45;
+    wake();
+  };
+
+  // Raycaster real contra la escultura 3D + esfera de respaldo para respuesta tactil exacta
+  const raycaster = new Raycaster();
+  const ndc = new Vector2();
+  const hitSphere = new Sphere(new Vector3(), 1.55);
+  const sphereHitVec = new Vector3();
+
+  const raycastSculpture = (clientX, clientY) => {
+    const rect = host.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    if (clientY < rect.top || clientY > rect.bottom || clientX < rect.left || clientX > rect.right) {
+      return null;
+    }
+    ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, cam3D);
+    const hits = raycaster.intersectObject(totemGroup, true);
+    if (hits.length > 0) {
+      return hits[0].point.clone();
+    }
+    hitSphere.center.copy(sculptureAnchor.position);
+    hitSphere.radius = 1.48 * sculptureAnchor.scale.x;
+    if (raycaster.ray.intersectSphere(hitSphere, sphereHitVec)) {
+      return sphereHitVec.clone();
+    }
+    return null;
+  };
+
+  const triggerSculptureImpact = (worldHitPoint = null) => {
+    const localHit = worldHitPoint
+      ? sculptureAnchor.worldToLocal(worldHitPoint.clone())
+      : new Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.35, 0.55);
+
+    // Impulso elastico en direccion contraria al toque
+    const pushDir = localHit.clone().normalize().multiplyScalar(-1);
+    recoilVel.x += pushDir.x * 2.6;
+    recoilVel.y += pushDir.y * 2.1;
+    recoilVel.z -= 3.2;
+    yawVel += (localHit.x >= 0 ? -1 : 1) * (2.6 + Math.random() * 1.1);
+    pitchVel += (localHit.y >= 0 ? 1 : -1) * 1.4;
+
+    cameraShake = 0.085;
+    impactFlash = 1.0;
+    spawnPigmentBurst(localHit, 1.18);
+    stampDiagonalSlash(false);
+    onImpact?.({ slot: activeSlot, mode: activeModeName, inspectMode, lightPreset });
     wake();
   };
 
@@ -616,23 +817,34 @@ export async function createEscenaSic(opts) {
     }
   }
 
+  function updateAnchorTargets() {
+    const rect = host.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    const asp = w / h;
+    if (inspectMode) {
+      anchorTargetPos.set(0, 0.06, 0.35);
+      anchorTargetScale = asp > 1.08 ? 1.2 : 0.96;
+    } else if (asp > 1.08) {
+      anchorTargetPos.set(1.48, 0.1, 0);
+      anchorTargetScale = 1.0;
+    } else {
+      anchorTargetPos.set(0.32, 0.62, -0.5);
+      anchorTargetScale = 0.76;
+    }
+  }
+
   function resize() {
     const rect = host.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width || window.innerWidth));
     const h = Math.max(1, Math.round(rect.height || window.innerHeight));
     renderer.setSize(w, h, false);
     uniforms.uRes.value.set(w, h);
-    const asp = w / h;
-    cam3D.aspect = asp;
+    cam3D.aspect = w / h;
     cam3D.updateProjectionMatrix();
-
-    if (asp > 1.08) {
-      sculptureAnchor.position.set(1.48, 0.1, 0);
-      sculptureAnchor.scale.setScalar(1.0);
-    } else {
-      sculptureAnchor.position.set(0.32, 0.62, -0.5);
-      sculptureAnchor.scale.setScalar(0.76);
-    }
+    updateAnchorTargets();
+    sculptureAnchor.position.copy(anchorTargetPos);
+    sculptureAnchor.scale.setScalar(anchorTargetScale);
     wake();
   }
 
@@ -652,14 +864,24 @@ export async function createEscenaSic(opts) {
     uniforms.uModeMix.value += (modeTarget - uniforms.uModeMix.value) * Math.min(1, dt * 6);
     uniforms.uPlaying.value += (playingTarget - uniforms.uPlaying.value) * Math.min(1, dt * 7);
 
-    const beatOsc = playingTarget > 0.5 ? 0.12 * Math.sin(now * 0.015) : 0;
+    const beatOsc = playingTarget > 0.5 ? 0.1 * Math.sin(now * 0.015) : 0;
     const rawTarget = Math.max(0, Math.min(1, audioLevelTarget + beatOsc));
     smoothLevel += (rawTarget - smoothLevel) * Math.min(1, dt * 13);
     const rise = Math.max(0, smoothLevel - prevLevel);
     prevLevel = smoothLevel;
 
+    const effectiveLow = playingTarget > 0.2 ? Math.max(bandLow, smoothLevel * 0.85) : 0;
+    const effectiveMid = playingTarget > 0.2 ? Math.max(bandMid, smoothLevel * 0.78) : 0;
+    const effectiveHigh = playingTarget > 0.2 ? Math.max(bandHigh, smoothLevel * 0.65) : 0;
+    const effectiveTrans = Math.max(bandTransient, Math.min(1, rise * 8.5));
+
+    if (playingTarget > 0.5 && effectiveTrans > 0.78 && now - lastTransientSlash > 650) {
+      lastTransientSlash = now;
+      slashBoost = Math.max(slashBoost, 0.52);
+    }
+
     uniforms.uLevel.value = smoothLevel;
-    uniforms.uTransient.value = Math.max(uniforms.uTransient.value * Math.exp(-dt * 7), Math.min(1, rise * 8.5));
+    uniforms.uTransient.value = Math.max(uniforms.uTransient.value * Math.exp(-dt * 7), effectiveTrans);
     slashBoost = Math.max(0, slashBoost - dt * 1.45);
     uniforms.uSlash.value = slashBoost;
 
@@ -667,23 +889,76 @@ export async function createEscenaSic(opts) {
     uniforms.uPointer.value.y += (pointerTargetY - uniforms.uPointer.value.y) * Math.min(1, dt * 10);
     uniforms.uPointerLive.value += (pointerLiveTarget - uniforms.uPointerLive.value) * Math.min(1, dt * 6);
 
+    // Transicion suave de posicion/escala del ancla (normal <-> inspeccion 3D)
+    sculptureAnchor.position.lerp(anchorTargetPos, Math.min(1, dt * 7));
+    const curScale = sculptureAnchor.scale.x;
+    sculptureAnchor.scale.setScalar(curScale + (anchorTargetScale - curScale) * Math.min(1, dt * 7));
+
+    // Camara 3D con zoom en modo inspeccion y sacudida sutil de impacto
+    const targetCamZ = inspectMode ? inspectZoom : 6.2;
+    cam3D.position.z += (targetCamZ - cam3D.position.z) * Math.min(1, dt * 8);
+    cameraShake = Math.max(0, cameraShake - dt * 0.42);
+    cam3D.position.x = cameraShake > 0.001 ? (Math.random() - 0.5) * cameraShake : 0;
+    cam3D.position.y = 0.1 + (cameraShake > 0.001 ? (Math.random() - 0.5) * cameraShake : 0);
+
+    // Fisica de retroceso con resorte amortiguado tras impacto
+    const springK = 36;
+    const damp = Math.exp(-dt * 8.2);
+    recoilVel.x = (recoilVel.x - recoilPos.x * springK * dt) * damp;
+    recoilVel.y = (recoilVel.y - recoilPos.y * springK * dt) * damp;
+    recoilVel.z = (recoilVel.z - recoilPos.z * springK * dt) * damp;
+    recoilPos.addScaledVector(recoilVel, dt);
+
+    // Transicion explosiva entre esculturas/modos (320ms)
+    if (transitionPhase > 0) {
+      transitionPhase = Math.max(0, transitionPhase - dt * 3.1);
+    }
+    const transitionScale = 1 - Math.sin(transitionPhase * Math.PI) * 0.24;
+    impactFlash = Math.max(0, impactFlash - dt * 2.6);
+
     // Dinamica 3D de la escultura y luces
     if (!dragging) {
-      yaw += (0.22 + yawVel + smoothLevel * 0.48) * dt;
-      yawVel *= Math.exp(-dt * 4.5);
+      const idleSpin = inspectMode ? 0.12 : 0.22;
+      yaw += (idleSpin + yawVel + effectiveMid * 0.58) * dt;
+      yawVel *= Math.exp(-dt * 4.2);
+      pitch += pitchVel * dt;
+      pitchVel *= Math.exp(-dt * 5.2);
+      const targetPitch = inspectMode ? pitch : 0.12 + (uniforms.uPointer.value.y - 0.5) * 0.35;
+      pitch += (targetPitch - pitch) * Math.min(1, dt * 4);
     }
-    const targetPitch = 0.12 + (uniforms.uPointer.value.y - 0.5) * 0.35;
-    pitch += (targetPitch - pitch) * Math.min(1, dt * 4);
-    totemGroup.rotation.y += (yaw - totemGroup.rotation.y) * Math.min(1, dt * 8);
-    totemGroup.rotation.x += (pitch - totemGroup.rotation.x) * Math.min(1, dt * 8);
-    totemGroup.position.y = Math.sin(uniforms.uTime.value * 1.15) * 0.09;
+    pitch = MathUtils.clamp(pitch, -0.82, 0.82);
 
-    const audioPulse = 1 + smoothLevel * 0.12 + slashBoost * 0.08;
+    totemGroup.rotation.y += (yaw - totemGroup.rotation.y) * Math.min(1, dt * 9);
+    totemGroup.rotation.x += (pitch - totemGroup.rotation.x) * Math.min(1, dt * 9);
+    totemGroup.position.set(
+      recoilPos.x,
+      Math.sin(uniforms.uTime.value * 1.15) * 0.08 + recoilPos.y,
+      recoilPos.z
+    );
+
+    const audioPulse = (1 + effectiveLow * 0.15 + slashBoost * 0.07 + impactFlash * 0.06) * transitionScale;
     totemGroup.scale.setScalar(audioPulse);
-    rimCrimson.intensity = 18 + smoothLevel * 28 + slashBoost * 22;
+    rimCrimson.intensity =
+      rimBaseIntensity + effectiveLow * 30 + effectiveTrans * 18 + slashBoost * 20 + impactFlash * 26;
+
+    // Anillo orbital diegetico sutil que brilla en hover, impacto o inspeccion
+    const targetHaloOp = inspectMode
+      ? 0.5
+      : hoverSculpture
+        ? 0.56
+        : 0.13 + effectiveLow * 0.18 + impactFlash * 0.42;
+    haloMat.opacity += (targetHaloOp - haloMat.opacity) * Math.min(1, dt * 10);
+    outerRingMat.opacity +=
+      ((inspectMode || hoverSculpture ? 0.28 : 0.08 + effectiveHigh * 0.14) - outerRingMat.opacity) *
+      Math.min(1, dt * 10);
+    haloRing.rotation.z += dt * (0.28 + effectiveMid * 0.65 + impactFlash * 1.8);
+    haloRing.rotation.x = 0.22 + Math.sin(uniforms.uTime.value * 0.7) * 0.08;
+    outerRing.rotation.z -= dt * (0.18 + effectiveHigh * 0.5);
+    const haloScale = 1 + effectiveLow * 0.08 + impactFlash * 0.14;
+    haloRing.scale.setScalar(haloScale);
 
     if (procedural.root.visible) {
-      const expand = smoothLevel * 0.24 + slashBoost * 0.32;
+      const expand = effectiveMid * 0.26 + slashBoost * 0.3 + impactFlash * 0.36;
       for (const s of procedural.shards) {
         const bp = s.userData.basePos;
         const dir = s.userData.dir;
@@ -693,11 +968,29 @@ export async function createEscenaSic(opts) {
           bp.z + dir.z * expand
         );
       }
-      procedural.crimsonMat.emissiveIntensity = 0.45 + smoothLevel * 0.9 + slashBoost * 0.65;
+      procedural.crimsonMat.emissiveIntensity = 0.45 + effectiveLow * 0.95 + impactFlash * 0.85;
     }
 
-    dustPoints.rotation.y += dt * (0.14 + smoothLevel * 0.35);
+    // Actualizacion de estallido de particulas 3D de pigmento
+    if (burstLife > 0) {
+      burstLife = Math.max(0, burstLife - dt * 1.45);
+      const drag = Math.exp(-dt * 3.1);
+      for (let i = 0; i < BURST_COUNT; i++) {
+        burstVel[i * 3] *= drag;
+        burstVel[i * 3 + 1] = burstVel[i * 3 + 1] * drag - dt * 1.8;
+        burstVel[i * 3 + 2] *= drag;
+        burstPos[i * 3] += burstVel[i * 3] * dt;
+        burstPos[i * 3 + 1] += burstVel[i * 3 + 1] * dt;
+        burstPos[i * 3 + 2] += burstVel[i * 3 + 2] * dt;
+      }
+      burstGeo.attributes.position.needsUpdate = true;
+      burstMat.opacity = Math.min(0.95, burstLife * 1.15);
+      if (burstLife <= 0.01) burstPoints.visible = false;
+    }
+
+    dustPoints.rotation.y += dt * (0.14 + effectiveHigh * 0.55 + effectiveLow * 0.2);
     dustPoints.rotation.z = Math.sin(uniforms.uTime.value * 0.35) * 0.08;
+    dustMat.opacity = 0.54 + effectiveHigh * 0.34;
     if (gltfMixer) gltfMixer.update(dt);
 
     renderer.clear();
@@ -705,7 +998,16 @@ export async function createEscenaSic(opts) {
     renderer.clearDepth();
     renderer.render(scene3D, cam3D);
 
-    if (inView && (uniforms.uLoaded.value > 0.5 || playingTarget > 0.05 || slashBoost > 0.02)) {
+    if (
+      inView &&
+      (uniforms.uLoaded.value > 0.5 ||
+        playingTarget > 0.05 ||
+        slashBoost > 0.02 ||
+        burstLife > 0.01 ||
+        impactFlash > 0.01 ||
+        transitionPhase > 0.01 ||
+        inspectMode)
+    ) {
       raf = requestAnimationFrame(render);
     }
   }
@@ -716,12 +1018,20 @@ export async function createEscenaSic(opts) {
     if (dragging) {
       const dx = e.clientX - lastDragX;
       const dy = e.clientY - lastDragY;
-      yaw += dx * 0.0085;
-      pitch = MathUtils.clamp(pitch + dy * 0.005, -0.55, 0.55);
+      downMoved += Math.hypot(dx, dy);
+      yaw += dx * (inspectMode ? 0.011 : 0.0085);
+      pitch = MathUtils.clamp(pitch + dy * (inspectMode ? 0.008 : 0.005), -0.78, 0.78);
       lastDragX = e.clientX;
       lastDragY = e.clientY;
     }
-    if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+    if (e.clientY < rect.top || e.clientY > rect.bottom) {
+      hoverSculpture = false;
+      return;
+    }
+    const overInteractiveUi = Boolean(e.target?.closest?.("button, a, input, aside"));
+    hoverSculpture = !overInteractiveUi && Boolean(raycastSculpture(e.clientX, e.clientY));
+    host.style.cursor = dragging ? "grabbing" : hoverSculpture ? "pointer" : "";
+
     const ux = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const uy = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
     pointerTargetX = ux;
@@ -737,8 +1047,13 @@ export async function createEscenaSic(opts) {
     if (e.clientY < rect.top || e.clientY > rect.bottom) return;
     if (e.target.closest?.("button, a, input")) return;
     dragging = true;
+    downX = e.clientX;
+    downY = e.clientY;
+    downMoved = 0;
     lastDragX = e.clientX;
     lastDragY = e.clientY;
+    downHitPoint = raycastSculpture(e.clientX, e.clientY);
+
     const ux = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const uy = Math.max(0, Math.min(1, 1 - (e.clientY - rect.top) / rect.height));
     stampBrush(ux, uy, 0.95);
@@ -746,15 +1061,35 @@ export async function createEscenaSic(opts) {
     wake();
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e) => {
+    if (dragging) {
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (downMoved < 14 && dist < 14 && downHitPoint) {
+        triggerSculptureImpact(downHitPoint);
+      }
+    }
     dragging = false;
+    downHitPoint = null;
+    host.style.cursor = hoverSculpture ? "pointer" : "";
   };
 
   const onPointerLeave = () => {
     dragging = false;
+    downHitPoint = null;
+    hoverSculpture = false;
     pointerLiveTarget = 0;
     lastStampX = -1;
     lastStampY = -1;
+    host.style.cursor = "";
+  };
+
+  const onWheel = (e) => {
+    if (!inspectMode || dead || !inView) return;
+    const rect = host.getBoundingClientRect();
+    if (e.clientY < rect.top || e.clientY > rect.bottom) return;
+    e.preventDefault();
+    inspectZoom = MathUtils.clamp(inspectZoom + Math.sign(e.deltaY) * 0.42, 3.7, 7.6);
+    wake();
   };
 
   const onVisibility = () => {
@@ -835,6 +1170,7 @@ export async function createEscenaSic(opts) {
   window.addEventListener("pointerdown", onPointerDown, { passive: true });
   window.addEventListener("pointerup", onPointerUp, { passive: true });
   window.addEventListener("mouseleave", onPointerLeave, { passive: true });
+  window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("sic:gyro-change", onGyroToggle);
   document.addEventListener("visibilitychange", onVisibility);
   glCanvas.addEventListener("webglcontextlost", onContextLost);
@@ -845,9 +1181,26 @@ export async function createEscenaSic(opts) {
     setAudio(playing, level = 0) {
       playingTarget = playing ? 1 : 0;
       audioLevelTarget = playing ? Math.max(0.15, Math.min(1, level)) : 0;
+      if (!playing) {
+        bandLow = 0;
+        bandMid = 0;
+        bandHigh = 0;
+        bandTransient = 0;
+      }
+      if (playing) wake();
+    },
+    setAudioBands(bands) {
+      const playing = Boolean(bands?.playing);
+      playingTarget = playing ? 1 : 0;
+      bandLow = playing ? MathUtils.clamp(bands.low || 0, 0, 1) : 0;
+      bandMid = playing ? MathUtils.clamp(bands.mid || 0, 0, 1) : 0;
+      bandHigh = playing ? MathUtils.clamp(bands.high || 0, 0, 1) : 0;
+      bandTransient = playing ? MathUtils.clamp(bands.transient || 0, 0, 1) : 0;
+      audioLevelTarget = playing ? MathUtils.clamp(bands.level || bandLow, 0.14, 1) : 0;
       if (playing) wake();
     },
     setMode(mode) {
+      activeModeName = mode || "pintura";
       if (mode === "tarima") {
         modeTarget = 0.92;
         tryLoadManifestModels("signal");
@@ -858,11 +1211,33 @@ export async function createEscenaSic(opts) {
         modeTarget = 0.0;
         tryLoadManifestModels("silence");
       }
-      stampDiagonalSlash();
+      transitionPhase = 1.0;
+      impactFlash = 0.85;
+      spawnPigmentBurst(new Vector3(0, 0, 0.25), 0.95);
+      stampDiagonalSlash(true);
+      onModeChange?.(activeModeName);
       wake();
     },
+    setInspect(on) {
+      inspectMode = Boolean(on);
+      if (inspectMode) inspectZoom = 5.1;
+      updateAnchorTargets();
+      wake();
+      return inspectMode;
+    },
+    isInspecting() {
+      return inspectMode;
+    },
+    setLightPreset(preset) {
+      applyLightPreset(preset);
+    },
     triggerSlash() {
-      stampDiagonalSlash();
+      stampDiagonalSlash(true);
+      spawnPigmentBurst(new Vector3(0, 0, 0.4), 0.9);
+      impactFlash = 0.72;
+    },
+    triggerImpact() {
+      triggerSculptureImpact(null);
     },
     focusSculpture(angleIdx = 0) {
       yaw += 0.65 + (angleIdx % 3) * 0.25;
@@ -878,6 +1253,7 @@ export async function createEscenaSic(opts) {
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("sic:gyro-change", onGyroToggle);
       window.removeEventListener("deviceorientation", onHeroDeviceOrientation);
       document.removeEventListener("visibilitychange", onVisibility);
