@@ -380,6 +380,7 @@ export function initAtelier3D(opts = {}) {
   const resetViewBtn = document.getElementById("sic-atelier-center");
   const clearBtn = document.getElementById("sic-atelier-clear");
   const saveBtn = document.getElementById("sic-atelier-save");
+  const gyroBtn = document.getElementById("sic-atelier-gyro");
 
   // Capas de pintura y relieve fisico
   const paintCanvas = document.createElement("canvas");
@@ -923,17 +924,139 @@ export function initAtelier3D(opts = {}) {
     markDirty();
   };
 
+  // ---------- Acelerometro / Giroscopio Movil (DeviceOrientationEvent) ----------
+  let gyroEnabled = false;
+  let gyroCalibrated = false;
+  let gyroBaseBeta = 45;
+  let gyroBaseGamma = 0;
+  let gyroReceivedSample = false;
+  let gyroProbeTimer = 0;
+
+  const onDeviceOrientation = (ev) => {
+    if (!gyroEnabled || reduced) return;
+    if (ev.beta === null && ev.gamma === null) return;
+    const beta = Number(ev.beta);
+    const gamma = Number(ev.gamma);
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+
+    gyroReceivedSample = true;
+    if (!gyroCalibrated) {
+      gyroBaseBeta = beta;
+      gyroBaseGamma = gamma;
+      gyroCalibrated = true;
+    }
+
+    const rawDeltaBeta = beta - gyroBaseBeta;
+    const rawDeltaGamma = gamma - gyroBaseGamma;
+    const screenAngle = Number(window.screen?.orientation?.angle || window.orientation || 0);
+
+    let tiltX = rawDeltaGamma;
+    let tiltY = rawDeltaBeta;
+    if (screenAngle === 90) {
+      tiltX = rawDeltaBeta;
+      tiltY = -rawDeltaGamma;
+    } else if (screenAngle === -90 || screenAngle === 270) {
+      tiltX = -rawDeltaBeta;
+      tiltY = rawDeltaGamma;
+    }
+
+    const nx = MathUtils.clamp(tiltX / 28, -1.25, 1.25);
+    const ny = MathUtils.clamp(-tiltY / 24, -1.25, 1.25);
+
+    // Mueve en tiempo real la luz rasante sobre el relieve de acrilico y el foco 3D del taller
+    uniforms.uLightXY.value.set(nx * 1.35, ny * 1.35);
+    dirLight.position.set(2.5 + nx * 2.1, 2.9 + ny * 1.8, 4.3);
+
+    // Permite inclinar fisicamente el bastidor 3D con la mano incluso mientras el dedo pinta
+    if (!orbiting) {
+      targetRotY = MathUtils.clamp(-0.12 + nx * 0.46, -0.74, 0.74);
+      targetRotX = MathUtils.clamp(0.08 - ny * 0.36, -0.52, 0.52);
+    }
+    markDirty();
+  };
+
+  const disableGyro = (msg) => {
+    gyroEnabled = false;
+    gyroCalibrated = false;
+    if (gyroProbeTimer) {
+      window.clearTimeout(gyroProbeTimer);
+      gyroProbeTimer = 0;
+    }
+    window.removeEventListener("deviceorientation", onDeviceOrientation);
+    gyroBtn?.setAttribute("aria-pressed", "false");
+    dirLight.position.set(2.5, 2.9, 4.3);
+    window.dispatchEvent(new CustomEvent("sic:gyro-change", { detail: { enabled: false } }));
+    if (statusEl && msg) statusEl.textContent = msg;
+    markDirty();
+  };
+
+  gyroBtn?.addEventListener("click", async () => {
+    if (gyroEnabled) {
+      disableGyro("Sensor móvil 3D desactivado");
+      return;
+    }
+
+    if (typeof window.DeviceOrientationEvent === "undefined") {
+      if (statusEl) {
+        statusEl.textContent = "Este navegador no expone giroscopio — usa Girar 3D con el dedo o ratón";
+      }
+      return;
+    }
+
+    let permissionDenied = false;
+    // iOS 13+ Safari y Chromium movil: solicitar permiso dentro del gesto del usuario,
+    // pero mantener la sonda de 950ms activa por si un WebView Android entrega eventos directamente
+    if (typeof window.DeviceOrientationEvent.requestPermission === "function") {
+      try {
+        const perm = await window.DeviceOrientationEvent.requestPermission();
+        if (perm !== "granted") {
+          permissionDenied = true;
+        }
+      } catch {
+        permissionDenied = true;
+      }
+    }
+
+    gyroEnabled = true;
+    gyroCalibrated = false;
+    gyroReceivedSample = false;
+    gyroBtn.setAttribute("aria-pressed", "true");
+    window.addEventListener("deviceorientation", onDeviceOrientation, { passive: true });
+    window.dispatchEvent(new CustomEvent("sic:gyro-change", { detail: { enabled: true } }));
+
+    if (statusEl) {
+      statusEl.textContent = "Sensor móvil 3D activo — inclina tu celular para mover la luz y el relieve";
+    }
+
+    gyroProbeTimer = window.setTimeout(() => {
+      if (gyroEnabled && !gyroReceivedSample) {
+        disableGyro(
+          permissionDenied
+            ? "Sensor físico o permiso no disponible aquí — en celular concede acceso o usa Girar 3D"
+            : "Sensor físico disponible en celular o tableta — en escritorio usa Girar 3D"
+        );
+      }
+    }, 950);
+  });
+
   burstBtn?.addEventListener("click", triggerBurst);
 
   resetViewBtn?.addEventListener("click", () => {
+    gyroCalibrated = false;
     targetRotY = -0.12;
     targetRotX = 0.08;
-    if (statusEl) statusEl.textContent = "Bastidor 3D centrado";
+    dirLight.position.set(2.5, 2.9, 4.3);
+    if (statusEl) {
+      statusEl.textContent = gyroEnabled
+        ? "Bastidor y ángulo del sensor móvil recalibrados"
+        : "Bastidor 3D centrado";
+    }
     markDirty();
   });
 
   clearBtn?.addEventListener("click", () => {
     seedInitialArtwork();
+    gyroCalibrated = false;
     targetRotY = -0.14;
     targetRotX = 0.08;
     if (statusEl) statusEl.textContent = "Bastidor reiniciado con relieve limpio";
@@ -958,6 +1081,9 @@ export function initAtelier3D(opts = {}) {
 
   return {
     triggerBurst,
+    isGyroEnabled() {
+      return gyroEnabled;
+    },
     setAudio(isPlaying, level = 0) {
       audioPlaying = Boolean(isPlaying);
       audioLevel = isPlaying ? MathUtils.clamp(level, 0.12, 1) : 0;

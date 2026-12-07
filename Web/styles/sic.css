@@ -988,6 +988,17 @@ button {
   border-color: var(--chalk);
 }
 
+.sic-tool-btn--gyro {
+  border-color: var(--signal);
+}
+
+.sic-tool-btn--gyro[aria-pressed="true"] {
+  background: var(--signal);
+  color: var(--chalk);
+  border-color: var(--chalk);
+  box-shadow: 0 0 14px rgba(187, 6, 3, 0.45);
+}
+
 .sic-btn-raw--red {
   background: var(--signal);
   border-color: var(--signal);

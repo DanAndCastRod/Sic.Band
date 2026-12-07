@@ -779,11 +779,50 @@ export async function createEscenaSic(opts) {
     io.observe(host);
   }
 
+  let gyroHeroEnabled = false;
+  let gyroHeroBaseBeta = null;
+  let gyroHeroBaseGamma = null;
+
+  const onHeroDeviceOrientation = (ev) => {
+    if (!gyroHeroEnabled || dead || !inView || dragging) return;
+    if (ev.beta === null || ev.gamma === null) return;
+    const beta = Number(ev.beta);
+    const gamma = Number(ev.gamma);
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+
+    if (gyroHeroBaseBeta === null || gyroHeroBaseGamma === null) {
+      gyroHeroBaseBeta = beta;
+      gyroHeroBaseGamma = gamma;
+    }
+
+    const dGamma = MathUtils.clamp(gamma - gyroHeroBaseGamma, -34, 34);
+    const dBeta = MathUtils.clamp(beta - gyroHeroBaseBeta, -28, 28);
+    pointerTargetX = MathUtils.clamp(0.5 + dGamma / 68, 0.05, 0.95);
+    pointerTargetY = MathUtils.clamp(0.5 - dBeta / 56, 0.05, 0.95);
+    pointerLiveTarget = 0.85;
+    yawVel = (dGamma / 34) * 0.55;
+    wake();
+  };
+
+  const onGyroToggle = (ev) => {
+    const active = Boolean(ev.detail?.enabled);
+    gyroHeroEnabled = active;
+    gyroHeroBaseBeta = null;
+    gyroHeroBaseGamma = null;
+    if (active) {
+      window.addEventListener("deviceorientation", onHeroDeviceOrientation, { passive: true });
+    } else {
+      window.removeEventListener("deviceorientation", onHeroDeviceOrientation);
+      pointerLiveTarget = 0;
+    }
+  };
+
   window.addEventListener("resize", resize, { passive: true });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerDown, { passive: true });
   window.addEventListener("pointerup", onPointerUp, { passive: true });
   window.addEventListener("mouseleave", onPointerLeave, { passive: true });
+  window.addEventListener("sic:gyro-change", onGyroToggle);
   document.addEventListener("visibilitychange", onVisibility);
   glCanvas.addEventListener("webglcontextlost", onContextLost);
 
@@ -826,6 +865,8 @@ export async function createEscenaSic(opts) {
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("mouseleave", onPointerLeave);
+      window.removeEventListener("sic:gyro-change", onGyroToggle);
+      window.removeEventListener("deviceorientation", onHeroDeviceOrientation);
       document.removeEventListener("visibilitychange", onVisibility);
       glCanvas.removeEventListener("webglcontextlost", onContextLost);
       bgGeo.dispose();
