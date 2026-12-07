@@ -1,2014 +1,988 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" data-signal="silence" data-scene-mode="pintura">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[SIC] | Sentence In Conflict</title>
-    <meta name="description" content="[SIC] convierte ideas, ambigüedad y tensión en materia sonora.">
-    <meta name="theme-color" content="#0a0a0a">
-    <link rel="canonical" href="https://danandcastrod.github.io/Sic.Band/Web/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="[SIC] | Sentence In Conflict">
-    <meta property="og:title" content="[SIC] | Sentence In Conflict">
-    <meta property="og:description" content="[SIC] convierte ideas, ambigüedad y tensión en materia sonora. Rock alternativo, grunge y fusión desde Pereira, Colombia.">
-    <meta property="og:url" content="https://danandcastrod.github.io/Sic.Band/Web/">
-    <meta property="og:image" content="https://danandcastrod.github.io/Sic.Band/Web/assets/sic_phase_iv_ambiguity.png">
-    <meta property="og:locale" content="es_CO">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="[SIC] | Sentence In Conflict">
-    <meta name="twitter:description" content="[SIC] convierte ideas, ambigüedad y tensión en materia sonora.">
-    <meta name="twitter:image" content="https://danandcastrod.github.io/Sic.Band/Web/assets/sic_phase_iv_ambiguity.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Audiowide&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "MusicGroup",
-        "name": "[SIC]",
-        "alternateName": "Sentence In Conflict",
-        "genre": ["Rock alternativo", "Grunge", "Fusión"],
-        "foundingDate": "2017",
-        "foundingLocation": {
-            "@type": "Place",
-            "name": "Pereira, Colombia"
-        },
-        "email": "sic.rockband@gmail.com",
-        "url": "https://danandcastrod.github.io/Sic.Band/Web/",
-        "image": "https://danandcastrod.github.io/Sic.Band/Web/assets/sic_phase_iv_ambiguity.png",
-        "sameAs": [
-            "https://www.instagram.com/sic.band/",
-            "https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA",
-            "https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0"
-        ],
-        "member": [
-            { "@type": "Person", "name": "Daniel Castañeda", "roleName": "Voz y guitarra" },
-            { "@type": "Person", "name": "Juan Pablo Hurtado", "roleName": "Batería" },
-            { "@type": "Person", "name": "Francisco Valencia", "roleName": "Bajo" }
-        ]
-    }
-    </script>
-    <style>
-        :root {
-            --void: #0a0a0a;
-            --paper: #f5f5f5;
-            --visceral: #d21f3c;
-            --line: rgba(245, 245, 245, 0.16);
-            --line-dark: rgba(10, 10, 10, 0.16);
-            --muted: rgba(245, 245, 245, 0.60);
-            --muted-dark: rgba(10, 10, 10, 0.58);
-            --max: 1240px;
-        }
-
-        * { box-sizing: border-box; margin: 0; }
-
-        html { scroll-behavior: smooth; }
-
-        body {
-            color: var(--paper);
-            background:
-                radial-gradient(circle at top center, rgba(210, 31, 60, 0.12), transparent 26rem),
-                linear-gradient(180deg, #070707 0%, #0b0b0b 38%, #050505 100%);
-            font-family: "Orbitron", sans-serif;
-            overflow-x: hidden;
-        }
-
-        .home-void-scene,
-        .home-ambient-glow {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-        }
-
-        .home-void-scene {
-            z-index: 0;
-            opacity: 0.54;
-            mix-blend-mode: screen;
-        }
-
-        .home-ambient-glow {
-            z-index: 0;
-            opacity: 0.58;
-            background:
-                radial-gradient(circle at 18% 18%, rgba(210, 31, 60, 0.1), transparent 28rem),
-                radial-gradient(circle at 84% 20%, rgba(245, 245, 245, 0.06), transparent 24rem),
-                radial-gradient(circle at 50% 72%, rgba(210, 31, 60, 0.08), transparent 32rem);
-        }
-
-        .home-ambient-readout {
-            position: fixed;
-            left: 1rem;
-            bottom: 1rem;
-            z-index: 2;
-            display: grid;
-            gap: 0.32rem;
-            width: min(20rem, calc(100vw - 2rem));
-            padding: 0.95rem 1rem;
-            border: 1px solid rgba(245, 245, 245, 0.14);
-            background:
-                linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
-                rgba(10, 10, 10, 0.52);
-            box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, 0.22);
-            backdrop-filter: blur(16px);
-            pointer-events: none;
-        }
-
-        .home-ambient-readout strong {
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.8rem;
-            line-height: 1.55;
-            text-transform: uppercase;
-        }
-
-        .home-ambient-readout span:last-child {
-            color: var(--muted);
-            font-size: 0.7rem;
-            line-height: 1.7;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-        }
-
-        /* ── NOISE OVERLAY ── */
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 999;
-            opacity: 0.04;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            background-size: 256px 256px;
-            mix-blend-mode: overlay;
-        }
-
-        /* ── SCANLINES ── */
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 998;
-            opacity: 0.03;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 2px,
-                rgba(245, 245, 245, 0.08) 2px,
-                rgba(245, 245, 245, 0.08) 4px
-            );
-        }
-
-        img { display: block; max-width: 100%; }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; }
-
-        main, header, footer {
-            position: relative;
-            z-index: 3;
-        }
-
-        .container {
-            width: min(calc(100% - 2rem), var(--max));
-            margin: 0 auto;
-        }
-
-        /* ── GLITCH KEYFRAMES ── */
-        @keyframes glitch-shift {
-            0%, 100% { transform: translate(0); }
-            20% { transform: translate(-2px, 1px); }
-            40% { transform: translate(2px, -1px); }
-            60% { transform: translate(-1px, -1px); }
-            80% { transform: translate(1px, 2px); }
-        }
-
-        @keyframes glitch-clip {
-            0% { clip-path: inset(40% 0 61% 0); }
-            20% { clip-path: inset(92% 0 1% 0); }
-            40% { clip-path: inset(43% 0 1% 0); }
-            60% { clip-path: inset(25% 0 58% 0); }
-            80% { clip-path: inset(54% 0 7% 0); }
-            100% { clip-path: inset(58% 0 43% 0); }
-        }
-
-        @keyframes redline-pulse {
-            0%, 100% { opacity: 0; }
-            50% { opacity: 1; }
-        }
-
-        @keyframes fade-in-up {
-            from { opacity: 0; transform: translateY(1.5rem); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── HEADER ── */
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            backdrop-filter: blur(14px);
-            background: rgba(10, 10, 10, 0.92);
-            border-bottom: 1px solid var(--line);
-        }
-
-        .site-header .container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            min-height: 72px;
-        }
-
-        .brand-mark {
-            font-family: "Syncopate", sans-serif;
-            font-size: 1.1rem;
-            letter-spacing: 0.22em;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .brand-mark span { color: var(--visceral); }
-
-        .menu-toggle {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            min-width: 48px;
-            min-height: 48px;
-            border: 1px solid var(--line);
-            border-radius: 0;
-            background: transparent;
-            color: var(--paper);
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.62rem;
-            text-transform: uppercase;
-            letter-spacing: 0.18em;
-            cursor: pointer;
-        }
-
-        .site-nav {
-            display: flex;
-            align-items: center;
-            gap: 1.2rem;
-        }
-
-        .site-nav a {
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.62rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: rgba(245, 245, 245, 0.6);
-            transition: color 180ms ease;
-        }
-
-        .site-nav a:hover,
-        .site-nav a:focus-visible {
-            color: var(--visceral);
-        }
-
-        section {
-            position: relative;
-            overflow: clip;
-            scroll-margin-top: 5rem;
-        }
-
-        .section > .container {
-            position: relative;
-            z-index: 1;
-        }
-
-        .section { padding: 6rem 0; }
-
-        /* ── EYEBROW ── */
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.62rem;
-            letter-spacing: 0.24em;
-            text-transform: uppercase;
-            color: var(--visceral);
-        }
-
-        .eyebrow::before {
-            content: "";
-            width: 2.8rem;
-            height: 1px;
-            background: currentColor;
-        }
-
-        .section-heading {
-            display: grid;
-            gap: 0.7rem;
-            margin-bottom: 2.5rem;
-        }
-
-        .section-heading h2 {
-            font-family: "Syncopate", sans-serif;
-            font-weight: 700;
-            font-size: clamp(2rem, 5vw, 4rem);
-            line-height: 0.95;
-            letter-spacing: -0.03em;
-            text-transform: uppercase;
-            max-width: 14ch;
-        }
-
-        .section-heading p,
-        .panel p,
-        .timeline-item p,
-        .member-copy p,
-        .signal-copy p,
-        .lab-intro p {
-            line-height: 1.7;
-            font-size: 0.92rem;
-        }
-
-        /* ── HERO ── */
-        .hero {
-            position: relative;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            padding: 6rem 0 4rem;
-            overflow: hidden;
-        }
-
-        .hero::before {
-            content: "";
-            position: absolute;
-            top: -10%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 120%;
-            height: 60%;
-            background: radial-gradient(ellipse, rgba(210, 31, 60, 0.12), transparent 65%);
-            pointer-events: none;
-        }
-
-        .hero::after {
-            content: "";
-            position: absolute;
-            top: 8%;
-            right: -10%;
-            width: min(58vw, 54rem);
-            height: 82%;
-            background: url("./assets/sic_universe_map.png") center/contain no-repeat;
-            opacity: 0.11;
-            mix-blend-mode: screen;
-            pointer-events: none;
-        }
-
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 3rem;
-            align-items: center;
-        }
-
-        .hero-copy {
-            display: grid;
-            gap: 1.8rem;
-            animation: fade-in-up 0.8s ease both;
-        }
-
-        .hero-copy h1 {
-            font-family: "Syncopate", sans-serif;
-            font-weight: 700;
-            font-size: clamp(3rem, 9vw, 7.5rem);
-            line-height: 0.9;
-            letter-spacing: -0.04em;
-            text-transform: uppercase;
-        }
-
-        .hero-copy h1 span {
-            color: var(--visceral);
-            position: relative;
-        }
-
-        /* Glitch layer on hero accent */
-        .hero-copy h1 span::after {
-            content: attr(data-text);
-            position: absolute;
-            left: 2px;
-            top: 0;
-            color: var(--visceral);
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .hero-copy h1:hover span::after {
-            animation: glitch-shift 0.3s ease infinite, glitch-clip 0.3s steps(2) infinite;
-            opacity: 0.7;
-        }
-
-        .hero-lead {
-            max-width: 52ch;
-            color: var(--muted);
-            font-size: 0.95rem;
-            line-height: 1.75;
-        }
-
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.9rem;
-        }
-
-        .hero-ledger {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.8rem;
-            max-width: 62rem;
-        }
-
-        .ledger-card {
-            position: relative;
-            padding: 0.95rem 1rem 1rem;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .ledger-card::before {
-            content: "";
-            position: absolute;
-            inset: 0 0 auto;
-            height: 1px;
-            background: var(--visceral);
-            opacity: 0.72;
-        }
-
-        .ledger-label {
-            display: block;
-            margin-bottom: 0.55rem;
-            font-family: "Audiowide", cursive;
-            font-size: 0.68rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--visceral);
-        }
-
-        .ledger-value {
-            display: block;
-            margin-bottom: 0.45rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.76rem;
-            line-height: 1.45;
-            text-transform: uppercase;
-        }
-
-        .ledger-line {
-            font-size: 0.76rem;
-            line-height: 1.65;
-            color: var(--muted);
-        }
-
-        .button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 3rem;
-            padding: 0.75rem 1.4rem;
-            border: 1px solid currentColor;
-            background: transparent;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.68rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            cursor: pointer;
-            transition: transform 140ms ease, background-color 140ms ease, color 140ms ease;
-        }
-
-        .button:hover,
-        .button:focus-visible {
-            transform: translate(-3px, -3px);
-        }
-
-        .button-primary {
-            color: var(--paper);
-            background: var(--visceral);
-            border-color: var(--visceral);
-        }
-
-        .button-primary:hover {
-            background: #b8192f;
-        }
-
-        .button-secondary {
-            color: var(--paper);
-        }
-
-        .hero-visual {
-            display: grid;
-            gap: 1rem;
-            animation: fade-in-up 0.8s ease 0.15s both;
-        }
-
-        .hero-poster {
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(245, 245, 245, 0.18);
-            min-height: 36rem;
-            background: #0e0e0e;
-        }
-
-        .hero-poster img {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: grayscale(1) contrast(1.25);
-            opacity: 0.72;
-            transition: filter 0.6s ease;
-        }
-
-        .hero-poster:hover img {
-            filter: grayscale(0.6) contrast(1.3);
-        }
-
-        .hero-poster::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(180deg, rgba(10, 10, 10, 0.05), rgba(10, 10, 10, 0.88)),
-                linear-gradient(135deg, rgba(210, 31, 60, 0.18), transparent 40%);
-        }
-
-        .poster-stamp {
-            position: absolute;
-            z-index: 1;
-            top: 1rem;
-            right: 1rem;
-            padding: 0.5rem 0.7rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.58rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--void);
-            background: var(--paper);
-        }
-
-        .poster-caption {
-            position: absolute;
-            z-index: 1;
-            left: 1.2rem;
-            right: 1.2rem;
-            bottom: 1.5rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: clamp(1rem, 2vw, 1.5rem);
-            line-height: 1.4;
-            text-transform: uppercase;
-        }
-
-        /* ── REDLINE DIVIDER ── */
-        .redline {
-            width: 100%;
-            height: 1px;
-            background: var(--visceral);
-            opacity: 0.4;
-        }
-
-        /* ── MANIFIESTO (light section) ── */
-        .section-light {
-            color: var(--void);
-            background: var(--paper);
-        }
-
-        .section-light::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                linear-gradient(120deg, rgba(255, 255, 255, 0.88), rgba(245, 245, 245, 0.96)),
-                url("./assets/sic_sentence_conflict_texture.png") center/cover no-repeat;
-            opacity: 0.16;
-            mix-blend-mode: multiply;
-            pointer-events: none;
-        }
-
-        .manifesto-layout {
-            display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 3rem;
-            align-items: start;
-        }
-
-        .manifesto-copy {
-            display: grid;
-            gap: 1.5rem;
-        }
-
-        .manifesto-quote {
-            padding-left: 1.2rem;
-            border-left: 3px solid var(--visceral);
-            font-family: "Syncopate", sans-serif;
-            font-size: clamp(1.3rem, 3vw, 2.2rem);
-            line-height: 1.35;
-            text-transform: uppercase;
-            letter-spacing: -0.02em;
-        }
-
-        .tension-strip {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-
-        .tension-item {
-            padding: 1rem;
-            border-top: 2px solid var(--visceral);
-            background: rgba(10, 10, 10, 0.04);
-        }
-
-        .tension-item strong {
-            display: block;
-            margin-bottom: 0.4rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.82rem;
-            text-transform: uppercase;
-        }
-
-        .tension-item span {
-            font-size: 0.85rem;
-            color: var(--muted-dark);
-        }
-
-        /* Dossier sidebar */
-        .dossier-card {
-            display: grid;
-            gap: 1rem;
-            padding: 1.3rem;
-            border: 1px solid var(--line-dark);
-            background: rgba(10, 10, 10, 0.04);
-        }
-
-        .dossier-card img {
-            width: 100%;
-            aspect-ratio: 4 / 5;
-            object-fit: cover;
-            filter: grayscale(1) contrast(1.25);
-        }
-
-        .dossier-data {
-            display: grid;
-            gap: 0.7rem;
-        }
-
-        .dossier-row {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 1rem;
-            padding-top: 0.7rem;
-            border-top: 1px solid var(--line-dark);
-        }
-
-        .dossier-row span:first-child {
-            font-family: "Audiowide", cursive;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            color: rgba(10, 10, 10, 0.5);
-        }
-
-        .dossier-row span:last-child {
-            text-align: right;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.68rem;
-            text-transform: uppercase;
-        }
-
-        /* ── LABELS ── */
-        .panel-label,
-        .timeline-year,
-        .member-role,
-        .release-meta,
-        .phase-label {
-            display: block;
-            font-family: "Audiowide", cursive;
-            font-size: 0.7rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .panel-label,
-        .release-meta,
-        .phase-label {
-            color: var(--visceral);
-        }
-
-        /* ── PILARES ── */
-        .pillar-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1rem;
-        }
-
-        .identity-grid {
-            display: grid;
-            grid-template-columns: 1.05fr 1fr 1fr;
-            gap: 1rem;
-        }
-
-        .identity-card {
-            position: relative;
-            overflow: hidden;
-            padding: 1.25rem;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-            min-height: 100%;
-        }
-
-        .identity-card-feature::after {
-            content: "";
-            position: absolute;
-            right: -12%;
-            bottom: -18%;
-            width: 14rem;
-            height: 14rem;
-            background: url("./assets/sic_symbol_daniel.png") center/contain no-repeat;
-            opacity: 0.08;
-            pointer-events: none;
-        }
-
-        .identity-card h3 {
-            margin: 0 0 0.75rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.92rem;
-            line-height: 1.45;
-            text-transform: uppercase;
-        }
-
-        .identity-card p,
-        .identity-card li {
-            font-size: 0.88rem;
-            line-height: 1.7;
-            color: var(--muted);
-        }
-
-        .identity-list {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            display: grid;
-            gap: 0.8rem;
-        }
-
-        .identity-list li {
-            padding-top: 0.8rem;
-            border-top: 1px solid rgba(245, 245, 245, 0.12);
-        }
-
-        .swatch-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.65rem;
-            margin-top: 1rem;
-        }
-
-        .swatch-block {
-            display: grid;
-            gap: 0.45rem;
-        }
-
-        .swatch-color {
-            min-height: 3.75rem;
-            border: 1px solid rgba(245, 245, 245, 0.16);
-        }
-
-        .swatch-block span,
-        .font-chip {
-            font-size: 0.7rem;
-            line-height: 1.5;
-            text-transform: uppercase;
-            color: rgba(245, 245, 245, 0.72);
-        }
-
-        .font-stack {
-            display: grid;
-            gap: 0.45rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px solid rgba(245, 245, 245, 0.12);
-        }
-
-        .font-chip.syncopate { font-family: "Syncopate", sans-serif; }
-        .font-chip.audiowide { font-family: "Audiowide", cursive; }
-
-        .exclusion-grid,
-        .tension-formula {
-            margin-top: 1rem;
-            display: grid;
-            gap: 0.85rem;
-        }
-
-        .exclusion-grid {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
-        }
-
-        .tension-formula {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-
-        .exclusion-card,
-        .formula-card {
-            padding: 1rem;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.02);
-            min-height: 100%;
-        }
-
-        .exclusion-card strong,
-        .formula-card strong {
-            display: block;
-            margin-bottom: 0.45rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.74rem;
-            line-height: 1.45;
-            text-transform: uppercase;
-        }
-
-        .exclusion-card span,
-        .formula-card p {
-            font-size: 0.78rem;
-            line-height: 1.65;
-            color: var(--muted);
-        }
-
-        .pillar-card {
-            padding: 1.2rem;
-            border: 1px solid var(--line-dark);
-            background: rgba(10, 10, 10, 0.04);
-            min-height: 100%;
-        }
-
-        .pillar-card h3 {
-            margin: 0 0 0.7rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.92rem;
-            line-height: 1.4;
-            text-transform: uppercase;
-        }
-
-        .pillar-card p {
-            font-size: 0.88rem;
-            line-height: 1.65;
-            color: var(--muted-dark);
-        }
-
-        /* ── ARCHIVO ── */
-        .archive-layout {
-            display: grid;
-            grid-template-columns: minmax(16rem, 0.6fr) minmax(0, 1.4fr);
-            gap: 1.5rem;
-            align-items: start;
-        }
-
-        .timeline {
-            padding: 1.25rem;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .timeline-list {
-            padding: 0;
-            list-style: none;
-            display: grid;
-            gap: 1rem;
-        }
-
-        .timeline-item {
-            position: relative;
-            padding-left: 1.15rem;
-        }
-
-        .timeline-item::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 0.65rem;
-            width: 0.4rem;
-            height: 0.4rem;
-            background: var(--visceral);
-        }
-
-        .timeline-year {
-            margin-bottom: 0.35rem;
-        }
-
-        .timeline-item p {
-            color: var(--muted);
-            font-size: 0.88rem;
-        }
-
-        .release-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
-        }
-
-        .release-card {
-            position: relative;
-            overflow: hidden;
-            min-height: 100%;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-            transition: transform 180ms ease, border-color 180ms ease;
-        }
-
-        .release-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--visceral);
-        }
-
-        .release-card img {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            object-fit: cover;
-            filter: grayscale(1) contrast(1.1);
-            transition: filter 300ms ease, transform 300ms ease;
-        }
-
-        .release-card:hover img {
-            filter: grayscale(0.1) contrast(1.1);
-            transform: scale(1.04);
-        }
-
-        .release-copy {
-            display: grid;
-            gap: 0.5rem;
-            padding: 0.85rem;
-        }
-
-        .release-copy h3 {
-            margin: 0;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.85rem;
-            line-height: 1.35;
-            text-transform: uppercase;
-        }
-
-        .release-copy p {
-            margin: 0;
-            font-size: 0.8rem;
-            line-height: 1.55;
-            color: var(--muted);
-        }
-
-        .release-card-feature {
-            display: grid;
-            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-            grid-column: span 2;
-        }
-
-        .release-card-feature img {
-            height: 100%;
-            aspect-ratio: auto;
-        }
-
-        .release-card-feature .release-copy {
-            align-content: start;
-            padding: 1.1rem;
-        }
-
-        .release-flag {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            margin-bottom: 0.35rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.6rem;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--paper);
-        }
-
-        .release-flag::before {
-            content: "";
-            width: 2rem;
-            height: 1px;
-            background: var(--visceral);
-        }
-
-        .release-note {
-            padding-top: 0.75rem;
-            border-top: 1px solid rgba(245, 245, 245, 0.12);
-            font-size: 0.78rem;
-            line-height: 1.7;
-            color: var(--muted);
-        }
-
-        /* ── TRIADA ── */
-        .triad-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.2rem;
-        }
-
-        .member-card {
-            border: 1px solid var(--line-dark);
-            background: rgba(10, 10, 10, 0.04);
-            min-height: 100%;
-            overflow: hidden;
-        }
-
-        .member-media {
-            position: relative;
-            overflow: hidden;
-            aspect-ratio: 1 / 1;
-            background: #050505;
-        }
-
-        /* Main geometric icon */
-        .member-media img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.6s ease, filter 0.6s ease;
-        }
-
-        .member-card:hover .member-media img {
-            transform: scale(1.06);
-            filter: brightness(1.15);
-        }
-
-        /* Scanlines per card */
-        .member-media::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            pointer-events: none;
-            opacity: 0.06;
-            background: repeating-linear-gradient(
-                0deg,
-                transparent,
-                transparent 3px,
-                rgba(245, 245, 245, 0.12) 3px,
-                rgba(245, 245, 245, 0.12) 6px
-            );
-        }
-
-        /* Red duotone vignette overlay */
-        .member-media::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: 3;
-            pointer-events: none;
-            background:
-                radial-gradient(ellipse at center, transparent 40%, rgba(10, 10, 10, 0.7) 100%),
-                linear-gradient(180deg, transparent 60%, rgba(210, 31, 60, 0.12) 100%);
-            transition: opacity 0.4s ease;
-        }
-
-        .member-card:hover .member-media::after {
-            opacity: 0.6;
-        }
-
-        /* Classification stamp */
-        .member-stamp {
-            position: absolute;
-            z-index: 4;
-            top: 0.8rem;
-            left: 0.8rem;
-            padding: 0.35rem 0.55rem;
-            font-family: "Audiowide", cursive;
-            font-size: 0.55rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--paper);
-            background: rgba(10, 10, 10, 0.75);
-            border: 1px solid rgba(245, 245, 245, 0.18);
-            backdrop-filter: blur(4px);
-        }
-
-        .member-copy {
-            padding: 1.2rem;
-        }
-
-        .member-copy h3 {
-            margin: 0 0 0.6rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.92rem;
-            line-height: 1.4;
-            text-transform: uppercase;
-        }
-
-        .member-role {
-            margin-bottom: 0.5rem;
-        }
-
-        .member-copy p {
-            color: var(--muted-dark);
-            font-size: 0.88rem;
-            line-height: 1.65;
-        }
-
-        /* Designation code under image */
-        .member-designation {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.55rem 0.8rem;
-            border-top: 1px solid rgba(245, 245, 245, 0.08);
-            border-bottom: 1px solid var(--line-dark);
-            background: rgba(10, 10, 10, 0.85);
-            font-family: "Audiowide", cursive;
-            font-size: 0.6rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        .member-designation span:last-child {
-            color: var(--visceral);
-        }
-
-        /* ── LABORATORIO ── */
-        .lab-layout {
-            display: grid;
-            grid-template-columns: 0.85fr 1.15fr;
-            gap: 1.5rem;
-            align-items: start;
-        }
-
-        .lab-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-        }
-
-        .lab-card {
-            padding: 1.2rem;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-            min-height: 100%;
-        }
-
-        .lab-card::after {
-            content: "";
-            position: absolute;
-            inset: auto -15% -35% auto;
-            width: 8rem;
-            height: 8rem;
-            background: radial-gradient(circle, rgba(210, 31, 60, 0.18), transparent 70%);
-            pointer-events: none;
-        }
-
-        .lab-card h3 {
-            margin: 0 0 0.6rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.88rem;
-            line-height: 1.4;
-            text-transform: uppercase;
-        }
-
-        .lab-card p {
-            color: var(--muted);
-            font-size: 0.88rem;
-            line-height: 1.6;
-        }
-
-        /* ── SEÑAL ── */
-        .signal-layout {
-            display: grid;
-            grid-template-columns: 0.85fr 1.15fr;
-            gap: 1.5rem;
-            align-items: start;
-        }
-
-        .signal-copy {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .signal-preface {
-            max-width: 28rem;
-            font-size: 0.88rem;
-            line-height: 1.75;
-            color: var(--muted-dark);
-        }
-
-        .signal-card {
-            padding: 1.3rem;
-            border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .signal-list {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            display: grid;
-            gap: 0.8rem;
-        }
-
-        .signal-list li {
-            padding-top: 0.8rem;
-            border-top: 1px solid var(--line);
-            font-size: 0.9rem;
-        }
-
-        .signal-list a {
-            color: inherit;
-            word-break: break-word;
-            transition: color 180ms ease;
-        }
-
-        .signal-list a:hover { color: var(--visceral); }
-
-        /* ── FOOTER ── */
-        .footer {
-            padding: 1.5rem 0 2.5rem;
-            border-top: 1px solid var(--line);
-        }
-
-        .footer .container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        .footer p,
-        .footer a {
-            font-size: 0.72rem;
-            color: rgba(245, 245, 245, 0.45);
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-        }
-
-        .footer a:hover { color: var(--visceral); }
-
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        /* ── REDACTED TEXT EFFECT ── */
-        .redacted {
-            background: var(--void);
-            color: var(--void);
-            padding: 0 0.3em;
-            transition: color 0.3s ease;
-            cursor: default;
-        }
-
-        .section-light .redacted {
-            background: var(--void);
-            color: var(--void);
-        }
-
-        .redacted:hover {
-            color: var(--visceral);
-        }
-
-        /* ── SKIP LINK ── */
-        .skip-link {
-            position: fixed;
-            top: -100%;
-            left: 1rem;
-            z-index: 100;
-            padding: 0.7rem 1rem;
-            font-family: "Syncopate", sans-serif;
-            font-size: 0.68rem;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--void);
-            background: var(--paper);
-            transition: top 160ms ease;
-        }
-
-        .skip-link:focus-visible {
-            top: 1rem;
-        }
-
-        /* ── REDUCED MOTION ── */
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-
-            *,
-            *::before,
-            *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-
-        /* ── RESPONSIVE ── */
-        @media (max-width: 1240px) {
-            .hero-ledger,
-            .identity-grid,
-            .release-grid,
-            .tension-formula {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .exclusion-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 1080px) {
-            .hero-grid,
-            .manifesto-layout,
-            .archive-layout,
-            .lab-layout,
-            .signal-layout {
-                grid-template-columns: 1fr;
-            }
-
-            .pillar-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .hero-ledger,
-            .tension-formula {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .exclusion-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .tension-strip {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .triad-grid,
-            .release-grid,
-            .identity-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .hero-poster {
-                min-height: 28rem;
-            }
-        }
-
-        @media (max-width: 760px) {
-            .site-header .container {
-                min-height: 64px;
-            }
-
-            .menu-toggle {
-                display: inline-flex;
-            }
-
-            .site-nav {
-                position: absolute;
-                top: calc(100% + 1px);
-                left: 0;
-                right: 0;
-                display: none;
-                padding: 1rem;
-                border-bottom: 1px solid var(--line);
-                background: rgba(10, 10, 10, 0.98);
-            }
-
-            .site-nav.is-open {
-                display: grid;
-            }
-
-            .site-nav a {
-                padding: 0.5rem 0;
-            }
-
-            .section {
-                padding: 4rem 0;
-            }
-
-            .hero {
-                padding-top: 3rem;
-                min-height: auto;
-            }
-
-            .tension-strip,
-            .pillar-grid,
-            .triad-grid,
-            .lab-grid,
-            .release-grid,
-            .identity-grid,
-            .hero-ledger,
-            .exclusion-grid,
-            .tension-formula {
-                grid-template-columns: 1fr;
-            }
-
-            .release-card-feature {
-                grid-column: span 1;
-                grid-template-columns: 1fr;
-            }
-
-            .hero-poster {
-                min-height: 22rem;
-            }
-
-            .dossier-row {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .footer .container {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .home-ambient-readout {
-                left: 0.75rem;
-                bottom: 0.75rem;
-                width: min(18rem, calc(100vw - 1.5rem));
-                padding: 0.82rem 0.85rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[ S I C ] — Sentence In Conflict | Rock Alternativo desde Pereira</title>
+  <meta name="description" content="[SIC] (Sentence In Conflict): banda de rock alternativo y grunge nacida en Pereira, Colombia. Escucha su discografia completa, explora el lienzo sonoro y recorre su historia en vivo.">
+  <meta name="theme-color" content="#0A0908">
+  <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
+
+  <script>
+    (() => {
+      const d = document.documentElement;
+      d.classList.add("js");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("mov");
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/sic.css">
 </head>
-<body data-home-section="hero">
-    <a class="skip-link" href="#top">Saltar al contenido</a>
-    <canvas id="home-void-scene" class="home-void-scene" aria-hidden="true"></canvas>
-    <div class="home-ambient-glow" aria-hidden="true"></div>
-    <div class="home-ambient-readout" aria-hidden="true">
-        <span class="panel-label">SIC / Releven node</span>
-        <strong id="home-ambient-title">Hero pulse</strong>
-        <span id="home-ambient-copy">origin signal / sentence under pressure</span>
+<body>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+
+  <nav class="sic-nav" aria-label="Navegación principal">
+    <a class="sic-brand" href="#hero">
+      <span>[SIC]</span>
+      <small>PEREIRA · ROCK</small>
+    </a>
+
+    <div class="sic-nav__links">
+      <a href="#musica">Música</a>
+      <a href="#lienzo">Lienzo</a>
+      <a href="#banda">La Banda</a>
+      <a href="#historia">En Vivo</a>
+      <a href="#mundos">Ambiguous</a>
+      <a href="laboratory.html">Laboratorio</a>
+      <a href="universe.html">Universo 3D</a>
     </div>
-    <header class="site-header">
-        <div class="container">
-            <a class="brand-mark" href="#top">[<span>SIC</span>]</a>
-            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
-            <nav id="site-nav" class="site-nav" aria-label="Navegación principal">
-                <a href="#manifiesto">Manifiesto</a>
-                <a href="#nucleo">Núcleo</a>
-                <a href="#sistema">Sistema</a>
-                <a href="#archivo">Archivo</a>
-                <a href="#triada">Triada</a>
-                <a href="#lab">Laboratorio</a>
-                <a href="universe.html">Universo 3D</a>
-                <a href="#senal">Señal</a>
-            </nav>
+
+    <button type="button" class="sic-state-pill" id="sic-nav-state" title="Reproducir o pausar música de [SIC]">
+      <span class="sic-state-dot" aria-hidden="true"></span>
+      <span id="sic-nav-state-label">Escuchar [SIC]</span>
+    </button>
+
+    <button type="button" class="sic-menu-btn" aria-expanded="false" aria-controls="sic-mobile-drawer">
+      Indice
+    </button>
+  </nav>
+
+  <div id="sic-mobile-drawer" class="sic-mobile-drawer" aria-label="Menú móvil">
+    <a href="#musica">Música y Discografía</a>
+    <a href="#lienzo">Lienzo Sonoro Interactivo</a>
+    <a href="#banda">La Banda · Integrantes</a>
+    <a href="#historia">En Vivo e Historia</a>
+    <a href="#mundos">Próxima Etapa: Ambiguous</a>
+    <a href="laboratory.html">The Mental Laboratory</a>
+    <a href="universe.html">Universo 3D</a>
+  </div>
+
+  <main id="contenido">
+    <!-- 01. ESCENA PRINCIPAL: Escultura 3D + pintura impasto viva -->
+    <header class="sic-hero" id="hero">
+      <div class="sic-gl" id="sic-canvas-stage" aria-hidden="true"></div>
+      <img
+        id="sic-hero-fallback-img"
+        class="sic-hero__fallback"
+        src="./assets/v17/kvs17-altb-impasto.webp"
+        width="845"
+        height="665"
+        alt="Pintura expresionista en carbón, tiza y trazo rojo de [SIC]"
+        loading="eager"
+        decoding="async"
+      >
+      <div class="sic-hero__scrim" aria-hidden="true"></div>
+
+      <div class="sic-wrap sic-hero__layout">
+        <div class="sic-hero__slab">
+          <p class="sic-stamp">
+            <span>[ S I C ] · SENTENCE IN CONFLICT</span>
+            <span class="sic-stamp__red">PEREIRA, COLOMBIA</span>
+          </p>
+
+          <h1 class="sic-display-xl">
+            <span class="sic-line">ROCK EN</span>
+            <span class="sic-line">TENSIÓN.</span>
+            <span class="sic-line sic-line--torn">SIN FILTRO.</span>
+          </h1>
+
+          <p class="sic-hero__motto">
+            <strong>Sentence In Conflict.</strong> Trío de rock alternativo y grunge nacido en Pereira. Guitarras densas, batería frontal y un universo pictórico en tiempo real que se rasga al pulso de cada canción.
+          </p>
+
+          <div class="sic-hero__primary">
+            <button type="button" class="sic-btn sic-btn--crimson" id="sic-hero-signal">
+              Escuchar · Mss White
+            </button>
+            <button type="button" class="sic-btn sic-btn--chalk" id="sic-scrape-btn">
+              Rasgar escena
+            </button>
+            <a class="sic-link sic-link--light" href="#musica">Ver discografía</a>
+          </div>
         </div>
+
+        <aside class="sic-hero__dock" aria-label="Control de escena interactiva">
+          <div class="sic-dock__label">ESCENA VIVA · 3D Y PINTURA</div>
+          <div class="sic-mode-bar" role="group" aria-label="Modos visuales del escenario">
+            <button type="button" class="sic-mode-btn" data-scene-mode="pintura" aria-pressed="true">
+              Pintura Cruda
+            </button>
+            <button type="button" class="sic-mode-btn" data-scene-mode="tarima" aria-pressed="false">
+              En Vivo
+            </button>
+            <button type="button" class="sic-mode-btn" data-scene-mode="colision" aria-pressed="false">
+              Colisión
+            </button>
+          </div>
+          <p class="sic-dock__hint">
+            Arrastra para girar la escultura 3D sobre la escena y desliza el puntero para abrir trazos hasta el directo de la banda.
+          </p>
+        </aside>
+      </div>
     </header>
 
-    <main id="top">
+    <!-- 02. DISCOGRAFIA & TOCADISCOS INTERACTIVO -->
+    <section class="sic-wall" id="musica" aria-labelledby="musica-t">
+      <div class="sic-wrap">
+        <div class="sic-collage-manifesto">
+          <figure class="sic-portrait-tear">
+            <div class="sic-tape sic-tape--top" aria-hidden="true"></div>
+            <img
+              src="./assets/v17/trace-dmp06423-960.webp"
+              width="960"
+              height="640"
+              alt="Juan Pablo Hurtado, Daniel Castañeda y Francisco Valencia, integrantes de [SIC]"
+              loading="eager"
+              decoding="async"
+            >
+            <figcaption>JUAN PABLO · DANIEL · FRANCISCO — [SIC]</figcaption>
+          </figure>
 
-        <!-- ════ HERO ════ -->
-        <section id="hero" class="hero section">
-            <div class="container hero-grid">
-                <div class="hero-copy">
-                    <p class="eyebrow">Sentence In Conflict</p>
-                    <h1>Así fue escrito. <span data-text="Así se quiebra.">Así se quiebra.</span></h1>
-                    <p class="hero-lead">
-                        Rock alternativo, grunge y fusión desde la tensión entre idea y materia. No ilustramos conceptos. Los sometemos a fricción hasta que se vuelven sonido.
-                    </p>
-                    <div class="hero-actions">
-                        <a class="button button-primary" href="#archivo">Entrar al archivo</a>
-                        <a class="button button-secondary" href="laboratory.html">Abrir laboratorio</a>
-                        <a class="button button-secondary" href="universe.html">Abrir universo 3D</a>
-                    </div>
-                    <div class="hero-ledger">
-                        <article class="ledger-card">
-                            <span class="ledger-label">Brand Core</span>
-                            <strong class="ledger-value">Idea / materia / contradicción</strong>
-                            <span class="ledger-line">El conflicto semántico no se decora. Se vuelve peso físico, ruido y forma.</span>
-                        </article>
-                        <article class="ledger-card">
-                            <span class="ledger-label">Brand Voice</span>
-                            <strong class="ledger-value">Enigmática / cerebral / contundente</strong>
-                            <span class="ledger-line">Frases densas, economía verbal y tensión constante entre claridad y herida.</span>
-                        </article>
-                        <article class="ledger-card">
-                            <span class="ledger-label">Brand Aesthetic</span>
-                            <strong class="ledger-value">Alto contraste editorial</strong>
-                            <span class="ledger-line">Negro y blanco dominantes. Rojo visceral como única señal táctica.</span>
-                        </article>
-                    </div>
-                </div>
-
-                <div class="hero-visual">
-                    <figure class="hero-poster">
-                        <img src="./assets/sic_phase_iv_ambiguity.png" alt="[SIC] — La verdad en lo ambiguo" fetchpriority="high" decoding="async">
-                        <p class="poster-stamp">Pereira / 2017 →</p>
-                        <figcaption class="poster-caption">La ambigüedad no corrige la verdad. La expone.</figcaption>
-                    </figure>
-                </div>
-            </div>
-        </section>
-
-        <div class="redline"></div>
-
-        <!-- ════ MANIFIESTO ════ -->
-        <section id="manifiesto" class="section section-light">
-            <div class="container manifesto-layout">
-                <div class="manifesto-copy">
-                    <div class="section-heading">
-                        <p class="eyebrow">Manifiesto</p>
-                        <h2>No simplificamos la contradicción. La habitamos.</h2>
-                        <p>
-                            [SIC] proviene de <em>sic erat scriptum</em> — "así fue escrito" — y se lee también como <em>Sentence In Conflict</em>. La banda habita lo indeterminado, lo abstracto y lo visceral. No cuenta historias: abre preguntas, expone grietas y convierte conceptos en impacto <span class="redacted">clasificado</span> sonoro.
-                        </p>
-                    </div>
-                    <p class="manifesto-quote">
-                        "La música es pensamiento encarnado: cerebral en intención, física en ejecución."
-                    </p>
-                    <p style="font-size:0.92rem; line-height:1.7; color:var(--muted-dark);">
-                        Cada punto de contacto con [SIC] debe sentirse intenso, reflexivo e inquietante. Más cerca de un manifiesto que de una pieza promocional.
-                    </p>
-
-                    <div class="tension-strip">
-                        <div class="tension-item">
-                            <strong>Idea / Materia</strong>
-                            <span>Lo conceptual toma peso físico.</span>
-                        </div>
-                        <div class="tension-item">
-                            <strong>Razón / Emoción</strong>
-                            <span>La claridad entra en disputa con la herida.</span>
-                        </div>
-                        <div class="tension-item">
-                            <strong>Orden / Caos</strong>
-                            <span>La estructura existe para soportar el quiebre.</span>
-                        </div>
-                        <div class="tension-item">
-                            <strong>Luz / Sombra</strong>
-                            <span>La verdad aparece en el borde.</span>
-                        </div>
-                    </div>
-                </div>
-
-                <aside class="dossier-card">
-                    <img loading="lazy" decoding="async" src="./assets/sic_bio_scene.png" alt="[SIC] en vivo">
-                    <div class="dossier-data">
-                        <span class="panel-label">Dossier</span>
-                        <div class="dossier-row">
-                            <span>Género</span>
-                            <span>Rock alternativo / Grunge / Fusión</span>
-                        </div>
-                        <div class="dossier-row">
-                            <span>Territorio</span>
-                            <span>Ideas, conflicto, sombra, forma</span>
-                        </div>
-                        <div class="dossier-row">
-                            <span>Arquetipo</span>
-                            <span>El filósofo abstracto</span>
-                        </div>
-                        <div class="dossier-row">
-                            <span>Principio</span>
-                            <span>Sugerir más de lo que se explica</span>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-
-            <div class="container" style="margin-top: 2.5rem;">
-                <div class="pillar-grid">
-                    <article class="pillar-card">
-                        <span class="panel-label">Pilar I</span>
-                        <h3>Indeterminación</h3>
-                        <p>No hay verdades absolutas. Lo importante no es cerrar el sentido, sino sostener la pregunta.</p>
-                    </article>
-                    <article class="pillar-card">
-                        <span class="panel-label">Pilar II</span>
-                        <h3>Ambigüedad</h3>
-                        <p>Las cosas significan varias cosas al mismo tiempo. La ambigüedad no debilita: densifica.</p>
-                    </article>
-                    <article class="pillar-card">
-                        <span class="panel-label">Pilar III</span>
-                        <h3>Ideas</h3>
-                        <p>La canción no es fondo. Es postura, conflicto y materia pensante.</p>
-                    </article>
-                    <article class="pillar-card">
-                        <span class="panel-label">Pilar IV</span>
-                        <h3>Tensión</h3>
-                        <p>La identidad no opera desde neutralidad. Necesita contraste duro y cortes bruscos.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <div class="redline"></div>
-
-        <section id="nucleo" class="section">
-            <div class="container">
-                <div class="section-heading">
-                    <p class="eyebrow">Núcleo</p>
-                    <h2>El conflicto no es un tema. Es la forma.</h2>
-                    <p>
-                        El territorio conceptual de [SIC] es el mundo de las ideas y el conflicto semántico. La banda opera desde contrastes fuertes y convierte lo abstracto en impacto físico sin sacrificar ambigüedad.
-                    </p>
-                </div>
-
-                <div class="identity-grid">
-                    <article class="identity-card identity-card-feature">
-                        <span class="panel-label">Esencia</span>
-                        <h3><em>sic erat scriptum</em> / Sentence In Conflict</h3>
-                        <p>
-                            [SIC] habita la tensión entre idea y materia, razón y emoción, orden y caos, claridad y ambigüedad. No busca cerrar una verdad única; sostiene la pregunta.
-                        </p>
-                    </article>
-                    <article class="identity-card">
-                        <span class="panel-label">Arquetipo</span>
-                        <h3>El filósofo abstracto</h3>
-                        <ul class="identity-list">
-                            <li>Piensa en lo intangible y lo vuelve materia sonora.</li>
-                            <li>No simplifica la contradicción; la habita.</li>
-                            <li>Encuentra belleza en lo no resuelto.</li>
-                        </ul>
-                    </article>
-                    <article class="identity-card">
-                        <span class="panel-label">Promesa</span>
-                        <h3>Intenso. Reflexivo. Deliberado.</h3>
-                        <ul class="identity-list">
-                            <li>Cada pieza debe sentirse inquietante y contundente.</li>
-                            <li>La identidad evita neutralidad tibia y ornamento gratuito.</li>
-                            <li>La música funciona como pensamiento encarnado.</li>
-                        </ul>
-                    </article>
-                </div>
-
-                <div class="exclusion-grid">
-                    <article class="exclusion-card">
-                        <strong>No decorativa</strong>
-                        <span>La forma nunca es adorno sin concepto.</span>
-                    </article>
-                    <article class="exclusion-card">
-                        <strong>No complaciente</strong>
-                        <span>La marca evita cercanía blanda o nostalgia cómoda.</span>
-                    </article>
-                    <article class="exclusion-card">
-                        <strong>No colorista</strong>
-                        <span>La restricción manda sobre el gesto ecléctico.</span>
-                    </article>
-                    <article class="exclusion-card">
-                        <strong>No explicativa</strong>
-                        <span>Sugiere más de lo que resuelve o traduce.</span>
-                    </article>
-                    <article class="exclusion-card">
-                        <strong>No neutral</strong>
-                        <span>Opera desde contraste duro, nunca desde tibieza.</span>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <div class="redline"></div>
-
-        <section id="sistema" class="section">
-            <div class="container">
-                <div class="section-heading">
-                    <p class="eyebrow">Sistema</p>
-                    <h2>Cómo piensa. Cómo habla. Cómo se ve.</h2>
-                    <p>
-                        La identidad de [SIC] no vive solo en el sonido. También se reconoce en una voz editorial precisa y en un sistema visual de alto contraste, hostil y contenido.
-                    </p>
-                </div>
-
-                <div class="identity-grid">
-                    <article class="identity-card">
-                        <span class="panel-label">Brand Voice</span>
-                        <h3>Enigmática, cerebral, contundente.</h3>
-                        <ul class="identity-list">
-                            <li>Sugiere más de lo que explica y evita el tono promocional genérico.</li>
-                            <li>Usa frases densas, imágenes abstractas y contradicciones deliberadas.</li>
-                            <li>Campos semánticos: idea, conflicto, forma, ruido, herida, verdad, sombra, pulso, grieta.</li>
-                        </ul>
-                    </article>
-                    <article class="identity-card">
-                        <span class="panel-label">Brand Aesthetic</span>
-                        <h3>Alto contraste editorial.</h3>
-                        <ul class="identity-list">
-                            <li>Negro y blanco como base dominante. Rojo visceral como acento escaso y táctico.</li>
-                            <li>Bordes rectos, retículas rígidas, espacio negativo y cortes bruscos.</li>
-                            <li>Texturas controladas, ruido fino y tratamiento de imagen bitonal o en escala de grises.</li>
-                        </ul>
-                    </article>
-                    <article class="identity-card">
-                        <span class="panel-label">Paleta + tipografía</span>
-                        <h3>Restricción antes que ornamento.</h3>
-                        <div class="swatch-row">
-                            <div class="swatch-block">
-                                <div class="swatch-color" style="background:#0A0A0A;"></div>
-                                <span>Negro absoluto<br>#0A0A0A</span>
-                            </div>
-                            <div class="swatch-block">
-                                <div class="swatch-color" style="background:#F5F5F5;"></div>
-                                <span>Blanco crudo<br>#F5F5F5</span>
-                            </div>
-                            <div class="swatch-block">
-                                <div class="swatch-color" style="background:#D21F3C;"></div>
-                                <span>Rojo visceral<br>#D21F3C</span>
-                            </div>
-                        </div>
-                        <div class="font-stack">
-                            <span class="font-chip syncopate">Syncopate / titulares y frases de alto impacto</span>
-                            <span class="font-chip audiowide">Audiowide / labels técnicos y tono de laboratorio</span>
-                            <span class="font-chip">Orbitron / cuerpo, navegación e interfaz</span>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="tension-formula">
-                    <article class="formula-card">
-                        <strong>Claridad / sombra</strong>
-                        <p>Cuando el texto se vuelve obvio, la sombra devuelve densidad y resonancia.</p>
-                    </article>
-                    <article class="formula-card">
-                        <strong>Control / quiebre</strong>
-                        <p>La estructura existe, pero su valor aparece cuando soporta la fractura.</p>
-                    </article>
-                    <article class="formula-card">
-                        <strong>Razón / herida</strong>
-                        <p>La idea no se presenta limpia: entra en contacto con lo físico y deja marca.</p>
-                    </article>
-                    <article class="formula-card">
-                        <strong>Definición / ambigüedad</strong>
-                        <p>La lectura debe ser clara en postura, pero no cerrada en significado.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <div class="redline"></div>
-
-        <!-- ════ ARCHIVO ════ -->
-        <section id="archivo" class="section">
-            <div class="container archive-layout">
-                <aside class="timeline">
-                    <div class="section-heading" style="margin-bottom: 1.2rem;">
-                        <p class="eyebrow">Archivo</p>
-                        <h2>Origen y rastro.</h2>
-                    </div>
-                    <ul class="timeline-list">
-                        <li class="timeline-item">
-                            <span class="timeline-year">2017</span>
-                            <p>Formación en Pereira. Núcleo inicial.</p>
-                        </li>
-                        <li class="timeline-item">
-                            <span class="timeline-year">2018</span>
-                            <p>Eje Rock Festival. "Abre tus oídos" en Manizales. "No + Silencio" en Roldanillo.</p>
-                        </li>
-                        <li class="timeline-item">
-                            <span class="timeline-year">2021</span>
-                            <p>Telecafé / Area 53. Top 12 en Eje Rock.</p>
-                        </li>
-                        <li class="timeline-item">
-                            <span class="timeline-year">2022 → 2026</span>
-                            <p>De "Desde que el sol brilla" a una fase marcada por ambigüedad, sombra y quiebre.</p>
-                        </li>
-                    </ul>
-                </aside>
-
-                <div>
-                    <div class="section-heading" style="margin-bottom: 1.2rem;">
-                        <p class="eyebrow">Discografía</p>
-                        <h2>Fases del conflicto.</h2>
-                    </div>
-                    <div class="release-grid">
-                        <a class="release-card" href="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA" target="_blank" rel="noreferrer">
-                            <img loading="lazy" decoding="async" src="./assets/sic_album_al_reves.png" alt="Al Revés">
-                            <div class="release-copy">
-                                <span class="release-meta">2018 / Phase I</span>
-                                <h3>Al Revés</h3>
-                                <p>Primer gesto de inversión.</p>
-                            </div>
-                        </a>
-                        <a class="release-card" href="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ" target="_blank" rel="noreferrer">
-                            <img loading="lazy" decoding="async" src="./assets/sic_album_desde_que_el_sol.jpg" alt="Desde que el sol brilla">
-                            <div class="release-copy">
-                                <span class="release-meta">2022 / Phase II</span>
-                                <h3>Desde que el sol brilla</h3>
-                                <p>Claridad atravesada por herida.</p>
-                            </div>
-                        </a>
-                        <a class="release-card" href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA" target="_blank" rel="noreferrer">
-                            <img loading="lazy" decoding="async" src="./assets/sic_album_mss_white.png" alt="MSS WHITE">
-                            <div class="release-copy">
-                                <span class="release-meta">2025 / Phase III</span>
-                                <h3>MSS WHITE</h3>
-                                <p>La sombra se vuelve archivo.</p>
-                            </div>
-                        </a>
-                        <a class="release-card" href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">
-                            <img loading="lazy" decoding="async" src="./assets/sic_album_asi.jpg" alt="Así">
-                            <div class="release-copy">
-                                <span class="release-meta">2025 / Phase III</span>
-                                <h3>Así</h3>
-                                <p>Golpe directo. Sin anestesia.</p>
-                            </div>
-                        </a>
-                        <article class="release-card release-card-feature">
-                            <img loading="lazy" decoding="async" src="./assets/sic_album_ambiguous.png" alt="Ambiguous">
-                            <div class="release-copy">
-                                <span class="release-flag">Foco actual</span>
-                                <span class="release-meta">2026 / Phase IV</span>
-                                <h3>Ambiguous</h3>
-                                <p>Verdad en disputa.</p>
-                                <p class="release-note">La fase que condensa el núcleo actual de [SIC]: archivo intervenido, conflicto semántico y pulso al borde del quiebre.</p>
-                            </div>
-                        </article>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <div class="redline"></div>
-
-        <!-- ════ TRIADA ════ -->
-        <section id="triada" class="section section-light">
-            <div class="container">
-                <div class="section-heading">
-                    <p class="eyebrow">La triada</p>
-                    <h2>Tres funciones. Un mismo pulso.</h2>
-                </div>
-
-                <div class="triad-grid">
-                    <article class="member-card">
-                        <div class="member-media">
-                            <img loading="lazy" decoding="async" src="./assets/sic_icon_daniel.png" alt="Daniel Castañeda — Estructura geométrica">
-                            <span class="member-stamp">SIC-01 / Voz + Guitarra</span>
-                        </div>
-                        <div class="member-designation">
-                            <span>Daniel Castañeda</span>
-                            <span>Activo</span>
-                        </div>
-                        <div class="member-copy">
-                            <h3>El arquitecto</h3>
-                            <p>Construye la forma antes del golpe. Lleva las ideas al borde donde empiezan a sonar como una herida precisa.</p>
-                        </div>
-                    </article>
-
-                    <article class="member-card">
-                        <div class="member-media">
-                            <img loading="lazy" decoding="async" src="./assets/sic_icon_juan_refined.png" alt="Juan Pablo Hurtado — Vórtice cinético">
-                            <span class="member-stamp">SIC-02 / Batería</span>
-                        </div>
-                        <div class="member-designation">
-                            <span>Juan Pablo Hurtado</span>
-                            <span>Activo</span>
-                        </div>
-                        <div class="member-copy">
-                            <h3>El motor</h3>
-                            <p>Convierte la tensión en pulso. La fricción adquiere velocidad, peso y amenaza en su terreno.</p>
-                        </div>
-                    </article>
-
-                    <article class="member-card">
-                        <div class="member-media">
-                            <img loading="lazy" decoding="async" src="./assets/sic_icon_francisco.png" alt="Francisco Valencia — Geometría sagrada">
-                            <span class="member-stamp">SIC-03 / Bajo</span>
-                        </div>
-                        <div class="member-designation">
-                            <span>Francisco Valencia</span>
-                            <span>Activo</span>
-                        </div>
-                        <div class="member-copy">
-                            <h3>La base</h3>
-                            <p>Le da masa a lo abstracto. La superficie donde el concepto deja de ser idea y se vuelve impacto físico.</p>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <!-- ════ LABORATORIO ════ -->
-        <section id="lab" class="section">
-            <div class="container lab-layout">
-                <div class="lab-intro">
-                    <div class="section-heading">
-                        <p class="eyebrow">The Mental Laboratory</p>
-                        <h2>Otra capa del mismo conflicto.</h2>
-                        <p>
-                            El universo [SIC] se extiende a un espacio experimental: física, audio, lógica y confrontación con la propia imagen. No es una página aparte. Es el laboratorio mental.
-                        </p>
-                    </div>
-                    <div class="hero-actions">
-                        <a class="button button-secondary" href="laboratory.html">Entrar al laboratorio</a>
-                        <a class="button button-secondary" href="universe.html">Recorrer plataforma 3</a>
-                    </div>
-                </div>
-
-                <div class="lab-grid">
-                    <article class="lab-card">
-                        <span class="phase-label">Phase 1 / The Container</span>
-                        <h3>Visuales y física</h3>
-                        <p>Las palabras se comportan como materia. Colisión, textura, scanlines y distorsión.</p>
-                    </article>
-                    <article class="lab-card">
-                        <span class="phase-label">Phase 2 / The Ether</span>
-                        <h3>Audio y sintonía</h3>
-                        <p>Radio de onda corta. Ruido, señal y manifiesto se cruzan según la frecuencia.</p>
-                    </article>
-                    <article class="lab-card">
-                        <span class="phase-label">Phase 3 / The Subconscious</span>
-                        <h3>Lógica e interacción</h3>
-                        <p>Terminal y filtros de verdad. La máquina contesta sin entregar una salida limpia.</p>
-                    </article>
-                    <article class="lab-card">
-                        <span class="phase-label">Phase 4 / The Mirror</span>
-                        <h3>Hardware y realidad</h3>
-                        <p>La cámara como espejo de dualidad. Alto contraste, rastro fantasma, presencia intervenida.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <div class="redline"></div>
-
-        <!-- ════ SEÑAL ════ -->
-        <section id="senal" class="section section-light">
-            <div class="container signal-layout">
-                <div class="signal-copy">
-                    <div class="section-heading">
-                        <p class="eyebrow">Señal</p>
-                        <h2>Si la conversación vale la pena, la señal se abre.</h2>
-                    </div>
-                    <p class="signal-preface">
-                        Prensa, booking, colaboraciones editoriales y apariciones en vivo. La entrada no se plantea como promoción genérica, sino como una extensión del mismo sistema conceptual.
-                    </p>
-                </div>
-
-                <div class="signal-card" style="border-color: var(--line-dark);">
-                    <ul class="signal-list">
-                        <li style="border-color: rgba(10,10,10,0.12);">
-                            <span class="panel-label">Email</span><br>
-                            <a href="mailto:sic.rockband@gmail.com">sic.rockband@gmail.com</a>
-                        </li>
-                        <li style="border-color: rgba(10,10,10,0.12);">
-                            <span class="panel-label">Teléfono</span><br>
-                            <a href="tel:+573168228662">+57 316 822 8662</a>
-                        </li>
-                        <li style="border-color: rgba(10,10,10,0.12);">
-                            <span class="panel-label">Instagram</span><br>
-                            <a href="https://www.instagram.com/sic.band/?hl=es-la" target="_blank" rel="noreferrer">@sic.band</a>
-                        </li>
-                        <li style="border-color: rgba(10,10,10,0.12);">
-                            <span class="panel-label">YouTube</span><br>
-                            <a href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">Canal oficial</a>
-                        </li>
-                        <li style="border-color: rgba(10,10,10,0.12);">
-                            <span class="panel-label">Escucha</span><br>
-                            <a href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">Último lanzamiento en Spotify</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <p>[SIC] / Sentence In Conflict / Releven node / Pereira, Colombia</p>
-            <div class="footer-links">
-                <a href="#top">Volver arriba</a>
-                <a href="laboratory.html">Laboratorio</a>
-                <a href="universe.html">Universo 3D</a>
-            </div>
+          <div class="sic-collage-manifesto__copy">
+            <p class="sic-index-tag">01 / <em>DISCOGRAFÍA OFICIAL</em> · 2018 – 2025</p>
+            <h2 id="musica-t" class="sic-h2">
+              UNA IDEA NO PESA
+              <span>HASTA QUE TOCA ALGO.</span>
+            </h2>
+            <p class="sic-lead-dark">
+              Desde su primer EP en 2018 hasta sus lanzamientos más recientes, cada disco traduce la contradicción en electricidad. Selecciona un álbum para montar el vinilo o reproduce cualquier tema de estudio aquí mismo.
+            </p>
+          </div>
         </div>
-    </footer>
 
-    <script>
-        /* ── Mobile menu ── */
-        const toggle = document.querySelector(".menu-toggle");
-        const nav = document.querySelector(".site-nav");
+        <!-- Tocadiscos y visualizador de onda -->
+        <div class="sic-turntable" id="sic-vinyl-stage" aria-label="Reproductor visual de disco">
+          <div class="sic-vinyl-deck">
+            <div class="sic-vinyl-disc" aria-hidden="true">
+              <div class="sic-vinyl-disc__grooves"></div>
+              <div class="sic-vinyl-disc__label"></div>
+            </div>
+            <div class="sic-vinyl-sleeve">
+              <img
+                id="sic-vinyl-cover"
+                src="./assets/v17/cover-mss-white-360.webp"
+                width="360"
+                height="360"
+                alt="Portada de Mss White"
+                loading="eager"
+                decoding="async"
+              >
+            </div>
+          </div>
 
-        if (toggle && nav) {
-            toggle.addEventListener("click", () => {
-                const isOpen = nav.classList.toggle("is-open");
-                toggle.setAttribute("aria-expanded", String(isOpen));
-            });
+          <div class="sic-vinyl-info">
+            <span class="sic-meta-red" id="sic-vinyl-year">2025 · SINGLE RECIENTE</span>
+            <h3 class="sic-h3" id="sic-vinyl-title">Mss White</h3>
+            <p class="sic-vinyl-track" id="sic-vinyl-track">Pista lista: Mss White</p>
+            <p class="sic-vinyl-desc" id="sic-vinyl-desc">
+              Verdad cruda, sombra y pulso contenido llevado del estudio a la tarima sin artificios.
+            </p>
 
-            nav.querySelectorAll("a").forEach((link) => {
-                link.addEventListener("click", () => {
-                    nav.classList.remove("is-open");
-                    toggle.setAttribute("aria-expanded", "false");
-                });
-            });
-        }
+            <div class="sic-wave-wrap">
+              <canvas id="sic-wave-canvas" width="640" height="72" aria-label="Visualizador de forma de onda de la canción"></canvas>
+            </div>
 
-        /* ── Fade-in on scroll ── */
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = "1";
-                    entry.target.style.transform = "translateY(0)";
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.12 });
+            <div class="sic-vinyl-actions">
+              <button type="button" class="sic-btn sic-btn--crimson" id="sic-vinyl-play">
+                Escuchar ahora
+              </button>
+              <a
+                class="sic-link sic-link--light"
+                id="sic-vinyl-spotify"
+                href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA"
+                target="_blank"
+                rel="noreferrer"
+              >Abrir en Spotify</a>
+            </div>
+          </div>
+        </div>
 
-        document.querySelectorAll(".section-heading, .pillar-card, .release-card, .member-card, .lab-card, .tension-item, .timeline-item").forEach((el) => {
-            el.style.opacity = "0";
-            el.style.transform = "translateY(1.2rem)";
-            el.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-            observer.observe(el);
-        });
-    </script>
-    <script type="module" src="./scripts/index-immersive.js"></script>
+        <!-- Lanzamientos -->
+        <div class="sic-artifacts-field">
+          <!-- 01: Mss White -->
+          <article
+            class="sic-artifact sic-artifact--tilt-a is-selected"
+            data-release-card="mss-white"
+            data-release-cover="./assets/v17/cover-mss-white-360.webp"
+            data-release-meta="2025 · SINGLE RECIENTE"
+            data-release-title="Mss White"
+            data-release-desc="Verdad cruda, sombra y pulso contenido llevado del estudio a la tarima sin artificios."
+            data-release-spotify="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA"
+          >
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-03-signal-static.webp"
+              data-art-w="324"
+              data-art-h="511"
+              data-art-title="MSS WHITE — EN ESCENA"
+              data-art-desc="Afiche de presentación de Mss White: fotografía en vivo cruzada por trazo bermellón."
+            >
+              <img src="./assets/v17/plate-03-signal-static.webp" width="324" height="511" alt="Afiche artístico de Mss White" loading="eager" decoding="async">
+              <span>AMPLIAR AFICHE</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-mss-white-360.webp" width="360" height="360" alt="Portada Mss White" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2025 · SINGLE</span>
+                  <h3 class="sic-h3">Mss White</h3>
+                  <p>Verdad, sombra y pulso contenido en directo.</p>
+                </div>
+              </div>
+
+              <div class="sic-track-list">
+                <button
+                  type="button"
+                  class="sic-track-btn"
+                  aria-pressed="false"
+                  data-audio="https://media.releven.cc/bands/sic/audio/2026/10/d59f1567730375188b8f497875b6c5b6.wav"
+                  data-title="Mss White"
+                  data-release="Mss White · Single 2025"
+                  data-duration="03:46"
+                >
+                  <span>01. Mss White</span>
+                  <span>03:46</span>
+                  <span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+              </div>
+              <div class="sic-artifact__links">
+                <button type="button" class="sic-btn-mini sic-artifact__focus">Montar vinilo</button>
+                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA" target="_blank" rel="noreferrer">Spotify</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02: Desde que el sol brilla (LP 2024) -->
+          <article
+            class="sic-artifact sic-artifact--tilt-b"
+            data-release-card="sol"
+            data-release-cover="./assets/v17/cover-desde-sol-360.webp"
+            data-release-meta="2024 · ÁLBUM DE ESTUDIO · 6 TEMAS"
+            data-release-title="Desde que el sol brilla"
+            data-release-desc="Obra central del trío: guitarras afiladas, dinámicas de silencio a estallido y seis capítulos interconectados."
+            data-release-spotify="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ"
+          >
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-02-trace-remains.webp"
+              data-art-w="419"
+              data-art-h="511"
+              data-art-title="DESDE QUE EL SOL BRILLA — ARTE DEL DISCO"
+              data-art-desc="Composición visual con guitarra en vivo intervenida en acrílico rojo y trazos secos."
+            >
+              <img src="./assets/v17/plate-02-trace-remains.webp" width="419" height="511" alt="Arte de Desde que el sol brilla" loading="eager" decoding="async">
+              <span>AMPLIAR AFICHE</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-desde-sol-360.webp" width="360" height="360" alt="Portada Desde que el sol brilla" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2024 · ÁLBUM LP · 6 CANCIONES</span>
+                  <h3 class="sic-h3">Desde que el sol brilla</h3>
+                  <p>Claridad expuesta, guitarra densa y fricción rítmica.</p>
+                </div>
+              </div>
+
+              <div class="sic-track-list">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/69e1f89d1eb2dbc236866450723243a3.wav" data-title="Desde que el sol brilla" data-release="Desde que el sol brilla · LP 2024" data-duration="05:42">
+                  <span>01. Desde que el sol brilla</span><span>05:42</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/3e4bcbf49346fba93a08144a5b50729a.wav" data-title="Animal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:08">
+                  <span>02. Animal</span><span>04:08</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/054fd2b1eee36e7b89503333799e5a91.wav" data-title="La indicada" data-release="Desde que el sol brilla · LP 2024" data-duration="02:49">
+                  <span>03. La indicada</span><span>02:49</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/163f37f62531b1c22f0c6e636d6e0245.wav" data-title="Irreal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:28">
+                  <span>04. Irreal</span><span>04:28</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/19dc7c526da578d978e26c4d5ca0c137.wav" data-title="Sabes Bien!" data-release="Desde que el sol brilla · LP 2024" data-duration="04:17">
+                  <span>05. Sabes Bien!</span><span>04:17</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/8e8cfe02bba540d6fc35ed88c6e782a6.wav" data-title="Uroboros" data-release="Desde que el sol brilla · LP 2024" data-duration="04:10">
+                  <span>06. Uroboros</span><span>04:10</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+              </div>
+              <div class="sic-artifact__links">
+                <button type="button" class="sic-btn-mini sic-artifact__focus">Montar vinilo</button>
+                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ" target="_blank" rel="noreferrer">Spotify</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03: Asi -->
+          <article
+            class="sic-artifact sic-artifact--tilt-c"
+            data-release-card="asi"
+            data-release-cover="./assets/v17/cover-asi-360.webp"
+            data-release-meta="2025 · SINGLE · DECLARACIÓN"
+            data-release-title="Así"
+            data-release-desc="Del latín sic erat scriptum: una afirmación sin maquillaje sobre lo que permanece intacto."
+            data-release-spotify="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw"
+          >
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/plate-01-silence-speaks.webp"
+              data-art-w="336"
+              data-art-h="511"
+              data-art-title="ASÍ — SILENCE STILL SPEAKS"
+              data-art-desc="Cartel oficial en papel claro fracturado por una cruz de carbón y rojo bermellón."
+            >
+              <img src="./assets/v17/plate-01-silence-speaks.webp" width="336" height="511" alt="Afiche artístico de Así" loading="eager" decoding="async">
+              <span>AMPLIAR AFICHE</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-asi-360.webp" width="360" height="360" alt="Portada Así" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2025 · SINGLE</span>
+                  <h3 class="sic-h3">Así</h3>
+                  <p>Del latín sic erat scriptum: la frase citada al pie de la letra antes del impacto.</p>
+                </div>
+              </div>
+              <div class="sic-artifact__links">
+                <button type="button" class="sic-btn-mini sic-artifact__focus">Ver ficha</button>
+                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">Spotify</a>
+                <a class="sic-link sic-link--light" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04: Al Reves (EP 2018) -->
+          <article
+            class="sic-artifact sic-artifact--tilt-d"
+            data-release-card="al-reves"
+            data-release-cover="./assets/v17/cover-al-reves-360.webp"
+            data-release-meta="2018 · EP DEBUT · 3 CANCIONES"
+            data-release-title="Al Revés"
+            data-release-desc="Primera placa grabada por la banda en Risaralda: crudeza grunge, distorsión áspera e inversión de sentido."
+            data-release-spotify="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA"
+          >
+            <button
+              type="button"
+              class="sic-plate-trigger"
+              data-art-zoom="./assets/v17/live-francisco-bajo-960.webp"
+              data-art-w="960"
+              data-art-h="640"
+              data-art-title="AL REVÉS — BAJO Y PULSO EN DIRECTO"
+              data-art-desc="Francisco Valencia al frente de las cinco cuerdas durante el directo de [SIC]."
+            >
+              <img src="./assets/v17/live-francisco-bajo-960.webp" width="960" height="640" alt="Francisco Valencia ejecutando el bajo eléctrico en vivo con [SIC]" loading="eager" decoding="async">
+              <span>AMPLIAR TOMA</span>
+            </button>
+
+            <div class="sic-artifact__panel">
+              <div class="sic-artifact__top">
+                <img class="sic-artifact__cover" src="./assets/v17/cover-al-reves-360.webp" width="360" height="360" alt="Portada EP Al Revés" loading="eager" decoding="async">
+                <div>
+                  <span class="sic-meta-red">2018 · EP DEBUT · 3 TEMAS</span>
+                  <h3 class="sic-h3">Al Revés</h3>
+                  <p>El primer registro de la banda: dureza grunge e inversión semántica.</p>
+                </div>
+              </div>
+
+              <div class="sic-track-list">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/f5861271d3ae05b0fe652758f5f0866b.wav" data-title="Al revés" data-release="Al revés · EP 2018" data-duration="04:27">
+                  <span>01. Al revés</span><span>04:27</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/48f91f541bc8b245c330d41992985de1.wav" data-title="Nuevo Corazón" data-release="Al revés · EP 2018" data-duration="04:56">
+                  <span>02. Nuevo Corazón</span><span>04:56</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/d6c3fecf34e78d46038d462dfef4a50b.wav" data-title="El juego" data-release="Al revés · EP 2018" data-duration="04:13">
+                  <span>03. El juego</span><span>04:13</span><span class="sic-track-btn__tag">ESCUCHAR</span>
+                </button>
+              </div>
+              <div class="sic-artifact__links">
+                <button type="button" class="sic-btn-mini sic-artifact__focus">Montar vinilo</button>
+                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA" target="_blank" rel="noreferrer">Spotify</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. BASTIDOR 3D E IMPASTO INTERACTIVO: Pintura real con relieve y giro espacial -->
+    <section class="sic-atelier" id="lienzo" aria-labelledby="lienzo-t">
+      <div class="sic-wrap">
+        <div class="sic-head-raw">
+          <div>
+            <p class="sic-index-tag">02 / <em>BASTIDOR 3D</em> · PINTURA EN RELIEVE</p>
+            <h2 id="lienzo-t" class="sic-h2">EL GESTO NO DECORA.<br>ROMPE EL SILENCIO.</h2>
+          </div>
+          <p class="sic-note-raw">
+            Pinta con espátula húmeda o carbón real sobre el bastidor 3D, rasga la capa de acrílico hasta descubrir a cada integrante y usa <strong>Girar 3D</strong> o <strong>Sensor Móvil 3D</strong> para mover la luz rasante y el relieve inclinando tu celular.
+          </p>
+        </div>
+
+        <div class="sic-atelier-bench">
+          <div class="sic-atelier-frame">
+            <div class="sic-atelier-toolbar" role="toolbar" aria-label="Herramientas del bastidor 3D">
+              <div class="sic-tool-group" aria-label="Modo espacial 3D">
+                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="pintar" aria-pressed="true">Pintar Relieve</button>
+                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="orbitar" aria-pressed="false">Girar 3D</button>
+                <button type="button" class="sic-tool-btn sic-tool-btn--gyro" id="sic-atelier-gyro" aria-pressed="false">Sensor Móvil 3D</button>
+              </div>
+              <div class="sic-tool-group" aria-label="Materia pictórica">
+                <button type="button" class="sic-tool-btn" data-brush-tool="espatula" aria-pressed="true">Espátula Roja</button>
+                <button type="button" class="sic-tool-btn" data-brush-tool="carbon" aria-pressed="false">Carbón y Tiza</button>
+                <button type="button" class="sic-tool-btn" data-brush-tool="rasgar" aria-pressed="false">Rasgar Foto</button>
+              </div>
+              <div class="sic-tool-group" aria-label="Integrante en bastidor">
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/banda-shuffle-stage.webp" aria-pressed="true">Trío en Vivo</button>
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-juan-ataque-760.webp" aria-pressed="false">Juan Pablo · Batería</button>
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-francisco-bajo-960.webp" aria-pressed="false">Francisco · Bajo</button>
+                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-daniel-4750-760.webp" aria-pressed="false">Daniel · Voz y Guitarra</button>
+              </div>
+            </div>
+
+            <div class="sic-atelier-canvas-wrap" id="sic-atelier-stage">
+              <canvas
+                id="sic-atelier-canvas"
+                width="768"
+                height="496"
+                aria-label="Bastidor 3D interactivo para pintar en relieve o rasgar fotografías de los integrantes de [SIC]"
+              ></canvas>
+            </div>
+
+            <div class="sic-atelier-foot">
+              <span class="sic-atelier-status" id="sic-atelier-status">Espátula roja en relieve 3D activa — arrastra sobre el bastidor o pulsa Girar 3D</span>
+              <div class="sic-tool-group">
+                <button type="button" class="sic-btn-raw" id="sic-atelier-burst">Impacto 3D</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-center">Centrar 3D</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-clear">Reiniciar</button>
+                <button type="button" class="sic-btn-raw sic-btn-raw--red" id="sic-atelier-save">Descargar PNG</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sic-atelier-dossier">
+            <div class="sic-matter-readout">
+              <span class="sic-meta-red">VOLUMEN ESCULTÓRICO Y EMPASTE</span>
+              <h3 class="sic-h3">PINTURA VIVA EN TRES DIMENSIONES</h3>
+              <p>
+                Cada golpe deposita acrílico bermellón, carbón mate o tiza con crestas físicas que reaccionan a la luz rasante y al pulso de las canciones. Inclina el bastidor para explorar las sombras del empaste sobre la banda.
+              </p>
+            </div>
+
+            <figure class="sic-macro-study">
+              <div class="sic-tape sic-tape--corner" aria-hidden="true"></div>
+              <img
+                src="./assets/v17/kvs17-matter-macro.webp"
+                width="353"
+                height="244"
+                alt="Detalle de textura real en tiza, carbón negro y bermellón"
+                loading="eager"
+                decoding="async"
+              >
+              <figcaption>PIGMENTO FÍSICO · TIZA, CARBÓN Y BERMELLÓN</figcaption>
+            </figure>
+
+            <div class="sic-pigments" aria-label="Paleta del trío">
+              <div class="sic-swatch-static">
+                <img src="./assets/v17/swatch-carbon.webp" width="63" height="63" alt="Carbón oscuro" loading="eager" decoding="async">
+                <strong>CARBÓN</strong>
+                <span>Distorsión</span>
+              </div>
+              <div class="sic-swatch-static">
+                <img src="./assets/v17/swatch-chalk.webp" width="63" height="63" alt="Papel tiza" loading="eager" decoding="async">
+                <strong>TIZA</strong>
+                <span>Respiro</span>
+              </div>
+              <div class="sic-swatch-static">
+                <img src="./assets/v17/swatch-signal.webp" width="63" height="63" alt="Rojo bermellón" loading="eager" decoding="async">
+                <strong>BERMELLÓN</strong>
+                <span>Señal</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. LA BANDA: Protagonismo compartido de los tres integrantes -->
+    <section class="sic-triad" id="banda" aria-labelledby="banda-t">
+      <div class="sic-wrap">
+        <div class="sic-head-raw">
+          <div>
+            <p class="sic-index-tag">03 / <em>LA BANDA</em> · TRES FUERZAS EN ESCENA</p>
+            <h2 id="banda-t" class="sic-h2">TRES INTEGRANTES.<br>UN MISMO CONFLICTO.</h2>
+          </div>
+          <p class="sic-note-raw">
+            En [SIC] no existe relleno: la batería de Juan Pablo Hurtado, el bajo de cinco cuerdas de Francisco Valencia y la guitarra y voz de Daniel Castañeda sostienen el mismo peso escénico y compositivo.
+          </p>
+        </div>
+
+        <!-- Tres monolitos visibles en simultaneo con igual protagonismo -->
+        <div class="sic-protagonists-grid" aria-label="Integrantes de [SIC]">
+          <article
+            class="sic-member-card is-active"
+            data-member-id="juan"
+            data-member-label="Juan Pablo Hurtado · Batería"
+          >
+            <div class="sic-member-card__media">
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/live-juan-ataque-760.webp"
+                data-primary-src="./assets/v17/live-juan-ataque-760.webp"
+                width="507"
+                height="760"
+                alt="Juan Pablo Hurtado golpeando la batería en directo con [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">01 // PULSO Y RUPTURA</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">BATERÍA · MOTOR DINÁMICO</span>
+              <h3 class="sic-member-card__name">Juan Pablo Hurtado</h3>
+              <p>
+                Ataque seco de tarola, quiebres abruptos de métrica y la descarga física que empuja al trío desde los pasajes contenidos hasta el estallido en vivo.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Animal">Escuchar en Animal</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-juan-4839-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-juan-ataque-760.webp">Pintar en 3D</button>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="sic-member-card"
+            data-member-id="francisco"
+            data-member-label="Francisco Valencia · Bajo Eléctrico"
+          >
+            <div class="sic-member-card__media">
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/live-francisco-vertical-760.webp"
+                data-primary-src="./assets/v17/live-francisco-vertical-760.webp"
+                width="507"
+                height="760"
+                alt="Francisco Valencia ejecutando bajo eléctrico de cinco cuerdas con [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">02 // CIMIENTO GRAVE</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">BAJO DE 5 CUERDAS · MASA ARMÓNICA</span>
+              <h3 class="sic-member-card__name">Francisco Valencia</h3>
+              <p>
+                Graves profundos con grano saturado, contramelodías oscuras y el anclaje sísmico que abre espacio cuando la guitarra se fractura sobre el escenario.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Uroboros">Escuchar en Uroboros</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-francisco-4818-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-francisco-bajo-960.webp">Pintar en 3D</button>
+              </div>
+            </div>
+          </article>
+
+          <article
+            class="sic-member-card"
+            data-member-id="daniel"
+            data-member-label="Daniel Castañeda · Voz y Guitarra"
+          >
+            <div class="sic-member-card__media">
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/kvs17-silence-portrait.webp"
+                data-primary-src="./assets/v17/kvs17-silence-portrait.webp"
+                width="575"
+                height="901"
+                alt="Daniel Castañeda, guitarra eléctrica y voz principal de [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">03 // FILO Y VOZ</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">VOZ Y GUITARRA · TENSIÓN MELÓDICA</span>
+              <h3 class="sic-member-card__name">Daniel Castañeda</h3>
+              <p>
+                Riffs de distorsión cruda, dinámicas al filo del acople y la interpretación vocal que articula las contradicciones líricas de cada canción.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Mss White">Escuchar en Mss White</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-daniel-4750-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-daniel-4750-760.webp">Pintar en 3D</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="sic-triad-board">
+          <div class="sic-triad-canvas" id="sic-band-stage" data-focus="juan">
+            <img
+              src="./assets/v17/banda-shuffle-stage.webp"
+              width="1048"
+              height="692"
+              alt="Daniel Castañeda, Juan Pablo Hurtado y Francisco Valencia tocando juntos en directo"
+              loading="eager"
+              decoding="async"
+            >
+
+            <svg class="sic-triad-marker" id="sic-band-marker" viewBox="0 0 120 120" aria-hidden="true" style="left: 53%; top: 48%;">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#BB0603" stroke-width="5" stroke-dasharray="14 6 42 5" />
+              <path d="M20 96 L102 22" stroke="#BB0603" stroke-width="3.5" opacity="0.72" />
+            </svg>
+
+            <div class="sic-triad-tabs" role="group" aria-label="Ubicar integrante sobre la tarima">
+              <button
+                type="button"
+                class="sic-triad-tab"
+                data-band-member="daniel"
+                aria-pressed="false"
+                data-role="VOZ Y GUITARRA · IZQUIERDA DE TARIMA"
+                data-name="Daniel Castañeda"
+                data-pos-x="25"
+                data-pos-y="44"
+              >
+                <span>TARIMA IZQ // DANIEL</span>
+                <small>Voz y Guitarra</small>
+              </button>
+
+              <button
+                type="button"
+                class="sic-triad-tab"
+                data-band-member="juan"
+                aria-pressed="true"
+                data-role="BATERÍA · CENTRO DE TARIMA"
+                data-name="Juan Pablo Hurtado"
+                data-pos-x="53"
+                data-pos-y="48"
+              >
+                <span>CENTRO // JUAN PABLO</span>
+                <small>Batería</small>
+              </button>
+
+              <button
+                type="button"
+                class="sic-triad-tab"
+                data-band-member="francisco"
+                aria-pressed="false"
+                data-role="BAJO ELÉCTRICO · DERECHA DE TARIMA"
+                data-name="Francisco Valencia"
+                data-pos-x="79"
+                data-pos-y="42"
+              >
+                <span>TARIMA DER // FRANCISCO</span>
+                <small>Bajo de 5 Cuerdas</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="sic-triad-inspector">
+            <div class="sic-stage-callout">
+              <span class="sic-meta-red" id="sic-band-role">BATERÍA · CENTRO DE TARIMA</span>
+              <strong class="sic-h3" id="sic-band-name">Juan Pablo Hurtado</strong>
+              <p>
+                Pulsa sobre cualquiera de las tres posiciones del escenario o pasa por las tarjetas superiores para localizar la arquitectura real del trío en directo.
+              </p>
+            </div>
+
+            <figure class="sic-polaroid-raw sic-polaroid-raw--wide">
+              <img
+                src="./assets/v17/triad-dsc06220-1280.webp"
+                width="1280"
+                height="640"
+                alt="Retrato de estudio de los tres integrantes de [SIC]: Francisco Valencia, Daniel Castañeda y Juan Pablo Hurtado"
+                loading="eager"
+                decoding="async"
+              >
+              <figcaption>
+                <strong>FORMACIÓN COMPLETA EN ESTUDIO</strong>
+                <span>Izquierda a derecha: Francisco Valencia · Daniel Castañeda · Juan Pablo Hurtado</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. CARRETE DE 35MM E HISTORIA EN VIVO -->
+    <section class="sic-trace" id="historia" aria-labelledby="historia-t">
+      <div class="sic-wrap">
+        <div class="sic-head-raw">
+          <div>
+            <p class="sic-index-tag">04 / <em>EN VIVO Y TRAYECTORIA</em> · 35 MM</p>
+            <h2 id="historia-t" class="sic-h2">EL RASTRO PERMANECE<br>DESPUÉS DEL TOQUE.</h2>
+          </div>
+          <p class="sic-note-raw">
+            Fotogramas reales en blanco y negro de conciertos, festivales del Eje Cafetero y sesiones de estudio. Elige cualquier cuadro del carrete para ampliarlo.
+          </p>
+        </div>
+
+        <!-- Tira perforada 35mm construida en HTML/CSS puro -->
+        <div class="sic-filmstrip" aria-label="Carrete fotográfico de conciertos en vivo">
+          <div class="sic-sprockets" aria-hidden="true"></div>
+          <div class="sic-filmstrip__frames">
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="true"
+              data-photo="./assets/v17/live-shuffle-4766-960.webp"
+              data-w="960"
+              data-h="640"
+              data-moment="Concierto en Shuffle · Pereira"
+              data-desc="Toma abierta del trío sobre tarima con luces duras, amplificadores cargados y respuesta directa del público."
+              data-alt="La banda completa tocando en directo en Shuffle"
+            >
+              <img src="./assets/v17/live-shuffle-4766-960.webp" width="960" height="640" alt="" loading="eager" decoding="async">
+              <span>01A · SHUFFLE PEREIRA</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="false"
+              data-photo="./assets/v17/signal-cuanzas113-960.webp"
+              data-w="640"
+              data-h="960"
+              data-moment="Festival Cuanzas · Bajo y Batería"
+              data-desc="Francisco Valencia al frente del bajo eléctrico con la batería golpeando al fondo durante la presentación nocturna."
+              data-alt="Presentación en vivo en Festival Cuanzas"
+            >
+              <img src="./assets/v17/signal-cuanzas113-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>02A · FESTIVAL CUANZAS</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="false"
+              data-photo="./assets/v17/live-juan-ataque-760.webp"
+              data-w="507"
+              data-h="760"
+              data-moment="Tarima Shuffle · Batería en Ataque"
+              data-desc="Juan Pablo Hurtado marcando el quiebre rítmico desde el centro de la tarima en directo."
+              data-alt="Juan Pablo Hurtado tocando batería en vivo con [SIC]"
+            >
+              <img src="./assets/v17/live-juan-ataque-760.webp" width="507" height="760" alt="" loading="eager" decoding="async">
+              <span>03A · PULSO DE BATERÍA</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="false"
+              data-photo="./assets/v17/trace-dmp06423-960.webp"
+              data-w="960"
+              data-h="640"
+              data-moment="Ensayo General del Trío"
+              data-desc="Retrato documental de Juan Pablo, Daniel y Francisco preparando el repertorio antes de salir a escena."
+              data-alt="Los tres integrantes de [SIC] en sesión documental"
+            >
+              <img src="./assets/v17/trace-dmp06423-960.webp" width="960" height="640" alt="" loading="eager" decoding="async">
+              <span>04A · ENCUENTRO EN ESTUDIO</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="false"
+              data-photo="./assets/v17/matter-dmp06450-960.webp"
+              data-w="640"
+              data-h="960"
+              data-moment="Sesión Previa a Grabación"
+              data-desc="Toma vertical previa a las jornadas de captura de estudio del LP."
+              data-alt="Retrato de la banda en sesión de grabación"
+            >
+              <img src="./assets/v17/matter-dmp06450-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>05A · SESIÓN ESTUDIO</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="false"
+              data-photo="./assets/v17/signal-cuanzas94-960.webp"
+              data-w="640"
+              data-h="960"
+              data-moment="Escenario Abierto · Noche Cuanzas"
+              data-desc="El sonido crudo del trío en circuito regional frente a audiencias de rock independiente."
+              data-alt="Escenario abierto durante presentación nocturna"
+            >
+              <img src="./assets/v17/signal-cuanzas94-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>06A · TARIMA REGIONAL</span>
+            </button>
+
+            <button
+              type="button"
+              class="sic-film-frame"
+              aria-pressed="false"
+              data-photo="./assets/v17/trace-desmintiendo68-960.webp"
+              data-w="640"
+              data-h="960"
+              data-moment="Primeros Escenarios · Archivo de Banda"
+              data-desc="Memoria fotográfica de las primeras presentaciones de [SIC] en salas del Eje Cafetero."
+              data-alt="Memoria de primeras presentaciones de la banda"
+            >
+              <img src="./assets/v17/trace-desmintiendo68-960.webp" width="640" height="960" alt="" loading="eager" decoding="async">
+              <span>07A · ORÍGENES EN VIVO</span>
+            </button>
+          </div>
+          <div class="sic-sprockets" aria-hidden="true"></div>
+        </div>
+
+        <div class="sic-trace-workspace">
+          <div class="sic-darkroom-desk">
+            <div class="sic-lightbox__stage">
+              <div class="sic-tape sic-tape--corner" aria-hidden="true"></div>
+              <img
+                id="sic-lightbox-img"
+                src="./assets/v17/live-shuffle-4766-960.webp"
+                width="960"
+                height="640"
+                alt="La banda completa tocando en directo en Shuffle"
+                loading="eager"
+                decoding="async"
+              >
+            </div>
+            <div class="sic-lightbox__meta">
+              <span class="sic-meta-red" id="sic-lightbox-title">Concierto en Shuffle · Pereira</span>
+              <p id="sic-lightbox-desc">
+                Toma abierta del trío sobre tarima con luces duras, amplificadores cargados y respuesta directa del público.
+              </p>
+            </div>
+          </div>
+
+          <ul class="sic-chronology" aria-label="Hitos de trayectoria de [SIC]">
+            <li><time datetime="2017">2017</time><span>Nace [SIC] en Pereira a partir de ensayos crudos de rock alternativo y grunge.</span></li>
+            <li><time datetime="2018-06-11">2018</time><span>Publican su primer EP, <em>Al Revés</em>, girando entre Pereira, Manizales y Roldanillo.</span></li>
+            <li><time datetime="2021">2021</time><span>Graban sesión en vivo para Área 53 en Telecafé y alcanzan el Top 12 del Festival Eje Rock.</span></li>
+            <li><time datetime="2024-02-12">2024</time><span>Lanzan su álbum de estudio <em>Desde que el sol brilla</em> (6 cortes).</span></li>
+            <li><time datetime="2025">2025 – 2026</time><span>Presentan <em>Mss White</em> y <em>Así</em> mientras preparan el repertorio en camino hacia <em>Ambiguous</em>.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. PROXIMA ETAPA AMBIGUOUS Y EXPERIENCIAS INTERACTIVAS -->
+    <section class="sic-ambiguous" id="mundos" aria-labelledby="mundos-t">
+      <div class="sic-wrap">
+        <div class="sic-ambiguous-layout">
+          <div class="sic-dossier-black">
+            <p class="sic-index-tag">05 / <em>PRÓXIMA ETAPA</em> · EN PROCESO</p>
+            <h2 id="mundos-t" class="sic-h2">AMBIGUOUS:<br>LO QUE ESTÁ POR ESTALLAR.</h2>
+            <div class="sic-ambiguous-card">
+              <img src="./assets/v17/cover-ambiguous-360.webp" width="360" height="360" alt="Arte conceptual del próximo capítulo Ambiguous" loading="eager" decoding="async">
+              <div>
+                <p>Tres piezas en gestación antes de salir al escenario. Toca cada franja cubierta para descubrir los títulos que vienen en camino.</p>
+                <ul class="sic-censor-list">
+                  <li>
+                    <button type="button" class="sic-censor-btn" aria-pressed="false">
+                      <span class="sic-censor-bar">Desnudos al aire</span>
+                      <small>TOCAR PARA REVELAR</small>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="sic-censor-btn" aria-pressed="false">
+                      <span class="sic-censor-bar">Where is my love</span>
+                      <small>TOCAR PARA REVELAR</small>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="sic-censor-btn" aria-pressed="true">
+                      <span class="sic-censor-bar">La herida</span>
+                      <small>ACTIVO EN ENSAYO</small>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="sic-portals-stack">
+            <a class="sic-portal-slab" href="laboratory.html">
+              <span class="sic-meta-red">EXPERIENCIA INTERACTIVA 01</span>
+              <strong>The Mental Laboratory</strong>
+              <p>Sintoniza transmisiones de onda corta, frecuencias ocultas y piezas interactivas de [SIC].</p>
+              <span class="sic-portal-go">Entrar al Laboratorio</span>
+            </a>
+
+            <a class="sic-portal-slab" href="universe.html">
+              <span class="sic-meta-red">EXPERIENCIA INTERACTIVA 02</span>
+              <strong>Plataforma 3 · Universo 3D</strong>
+              <p>Camina por el andén ferroviario, explora afiches, cassettes e instrumentos sonoros en 3D.</p>
+              <span class="sic-portal-go">Recorrer Universo 3D</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sic-colophon" id="contacto">
+    <div class="sic-wrap">
+      <div class="sic-colophon__grid">
+        <div>
+          <h2>[ S I C ] · Sentence In Conflict</h2>
+          <p>Rock alternativo desde Pereira, Colombia.</p>
+          <p>Una idea no pesa hasta que toca algo.</p>
+        </div>
+        <div>
+          <h2>Contrataciones y prensa</h2>
+          <p><a class="sic-link sic-link--light" href="mailto:sic.rockband@gmail.com">sic.rockband@gmail.com</a></p>
+          <p><a class="sic-link sic-link--light" href="tel:+573168228662">+57 316 822 8662</a></p>
+          <p><a class="sic-link sic-link--light" href="https://instagram.com/sic.band" target="_blank" rel="noreferrer">@sic.band</a></p>
+        </div>
+        <div>
+          <h2>Escucha y explora</h2>
+          <p><a class="sic-link sic-link--light" href="https://open.spotify.com/artist/6hX08X6i2vY5Z10rK5pL3e" target="_blank" rel="noreferrer">Spotify oficial</a></p>
+          <p><a class="sic-link sic-link--light" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube oficial</a></p>
+          <p><a class="sic-link sic-link--light" href="universe.html">Universo 3D</a></p>
+        </div>
+      </div>
+
+      <div class="sic-colophon__base">
+        <strong>[ S I C ] · SENTENCE IN CONFLICT</strong>
+        <span><a class="sic-link sic-link--light" href="https://releven.cc" target="_blank" rel="noreferrer">Casa de Releven</a> · 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Visor ampliado de afiches y tomas -->
+  <div class="sic-art-modal" id="sic-art-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="sic-art-modal-title" hidden>
+    <div class="sic-art-modal__backdrop" data-art-close></div>
+    <div class="sic-art-modal__box">
+      <div class="sic-art-modal__bar">
+        <span id="sic-art-modal-title" class="sic-meta-red">ARTE VISUAL DE [SIC]</span>
+        <button type="button" class="sic-btn sic-btn--chalk" id="sic-art-close-btn" data-art-close>Cerrar [ESC]</button>
+      </div>
+      <div class="sic-art-modal__frame">
+        <img id="sic-art-modal-img" src="./assets/v17/plate-03-signal-static.webp" width="324" height="511" alt="Afiche ampliado de [SIC]" loading="eager" decoding="async">
+      </div>
+      <p id="sic-art-modal-desc" class="sic-art-modal__desc"></p>
+    </div>
+  </div>
+
+  <!-- Regleta fija del reproductor -->
+  <div class="sic-signal-bar" role="region" aria-label="Reproductor de [SIC]">
+    <button type="button" class="sic-signal-bar__play" id="sic-bar-play">REPRODUCIR</button>
+    <div class="sic-signal-bar__track">
+      <div class="sic-signal-bar__title">
+        <strong id="sic-bar-title">Mss White</strong>
+        <span id="sic-bar-meta">Mss White · Single 2025</span>
+      </div>
+      <div class="sic-signal-bar__rail" id="sic-bar-rail" title="Adelantar o retroceder canción">
+        <div class="sic-signal-bar__fill" id="sic-bar-fill"></div>
+      </div>
+    </div>
+    <span class="sic-signal-bar__time" id="sic-bar-time">00:00 / 03:46</span>
+    <a class="sic-signal-bar__ext" href="#musica">Discografía</a>
+  </div>
+
+  <script type="module" src="./scripts/motor-sic.js"></script>
 </body>
 </html>
