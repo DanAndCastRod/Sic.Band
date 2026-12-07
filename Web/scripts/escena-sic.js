@@ -390,6 +390,17 @@ export async function createEscenaSic(opts) {
   const glCanvas = renderer.domElement;
   host.appendChild(glCanvas);
 
+  let isSoftwareGpu = false;
+  let softTimer = 0;
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const rName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+    isSoftwareGpu = /swiftshader|llvmpipe|software/i.test(rName);
+  } catch {
+    isSoftwareGpu = false;
+  }
+
   // ---------- Pass 1: Fondo pictorico reactivo ----------
   const trailCanvas = makeBrushCanvas();
   const trailCtx = trailCanvas.getContext("2d");
@@ -1008,7 +1019,18 @@ export async function createEscenaSic(opts) {
         transitionPhase > 0.01 ||
         inspectMode)
     ) {
-      raf = requestAnimationFrame(render);
+      if (isSoftwareGpu) {
+        if (!softTimer) {
+          softTimer = window.setTimeout(() => {
+            softTimer = 0;
+            if (!dead && inView && !document.hidden && !raf) {
+              raf = requestAnimationFrame(render);
+            }
+          }, 36);
+        }
+      } else {
+        raf = requestAnimationFrame(render);
+      }
     }
   }
 
@@ -1045,7 +1067,7 @@ export async function createEscenaSic(opts) {
     const rect = host.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     if (e.clientY < rect.top || e.clientY > rect.bottom) return;
-    if (e.target.closest?.("button, a, input")) return;
+    if (e.target.closest?.("button, a, input, aside")) return;
     dragging = true;
     downX = e.clientX;
     downY = e.clientY;
@@ -1246,6 +1268,7 @@ export async function createEscenaSic(opts) {
     },
     destroy() {
       dead = true;
+      if (softTimer) window.clearTimeout(softTimer);
       if (raf) cancelAnimationFrame(raf);
       io?.disconnect();
       window.removeEventListener("resize", resize);
