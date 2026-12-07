@@ -297,7 +297,20 @@ function buildSculpturalMonolith(disposables) {
   return { root, shards, crimsonMat };
 }
 
-function normalizeAndCenterModel(obj, targetSize = 2.65) {
+function normalizeAndCenterModel(obj, targetSize = 2.65, disposables = null) {
+  obj.traverse((child) => {
+    if (child.isMesh) {
+      if (disposables && child.geometry) disposables.push(child.geometry);
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      for (const m of mats) {
+        if (!m) continue;
+        if (disposables) disposables.push(m);
+        if (typeof m.metalness === "number") m.metalness = Math.min(m.metalness, 0.24);
+        if (typeof m.roughness === "number") m.roughness = MathUtils.clamp(m.roughness, 0.28, 0.78);
+        m.needsUpdate = true;
+      }
+    }
+  });
   const box = new Box3().setFromObject(obj);
   const size = new Vector3();
   const center = new Vector3();
@@ -476,7 +489,7 @@ export async function createEscenaSic(opts) {
           if (dead) return;
           const wrap = new Group();
           wrap.name = "sic-meshy-active";
-          normalizeAndCenterModel(gltf.scene, 2.75);
+          normalizeAndCenterModel(gltf.scene, 2.75, disposables3D);
           wrap.add(gltf.scene);
           glbCache.set(url, wrap);
 

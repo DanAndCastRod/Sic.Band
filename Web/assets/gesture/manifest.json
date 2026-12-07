@@ -1,5 +1,5 @@
 {
-  "signal": null,
-  "silence": null,
-  "trace": null
+  "signal": "./assets/gesture/gesture-signal.glb",
+  "silence": "./assets/gesture/gesture-silence.glb",
+  "trace": "./assets/gesture/gesture-trace.glb"
 }
