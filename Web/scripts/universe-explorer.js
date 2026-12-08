@@ -1397,14 +1397,24 @@ function render(now) {
   stormFlash = Math.max(0, stormFlash - dt * 11);
   stormFlashLight.intensity = stormFlash;
 
+  const renderStart = performance.now();
   renderer.render(scene, camera);
+  const renderMs = performance.now() - renderStart;
 
-  if (isSoftwareGpu) {
+  if (renderMs > 24 && !isSoftwareGpu) {
+    isSoftwareGpu = true;
+    renderer.shadowMap.enabled = false;
+    renderer.setPixelRatio(0.72);
+    renderer.setSize(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight), false);
+  }
+
+  if (isSoftwareGpu || renderMs > 24) {
+    const yieldMs = Math.max(95, Math.min(220, Math.round(renderMs * 1.6)));
     if (!softTimer) {
       softTimer = window.setTimeout(() => {
         softTimer = 0;
         if (!document.hidden && !raf) raf = requestAnimationFrame(render);
-      }, 125);
+      }, yieldMs);
     }
   } else {
     raf = requestAnimationFrame(render);
