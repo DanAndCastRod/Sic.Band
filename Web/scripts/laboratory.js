@@ -754,15 +754,27 @@ function initShortwaveRadio() {
 
   dial.addEventListener("input", () => updateTuning(false));
 
-  // Osciloscopio + barras espectrales en vivo
+  // Osciloscopio + barras espectrales en vivo (pausado fuera de viewport)
   const scopeCtx = scopeCanvas.getContext("2d");
   const SW = scopeCanvas.width;
   const SH = scopeCanvas.height;
   let lastScopeT = performance.now();
+  let scopeInView = false;
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      (entries) => {
+        scopeInView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    ).observe(scopeCanvas);
+  } else {
+    scopeInView = true;
+  }
 
   const drawScope = (now) => {
     requestAnimationFrame(drawScope);
-    if (document.hidden) return;
+    if (document.hidden || (!scopeInView && !radioOn)) return;
     const dt = Math.min(0.05, Math.max(0.008, (now - lastScopeT) / 1000));
     lastScopeT = now;
 
@@ -774,6 +786,7 @@ function initShortwaveRadio() {
         timeEl.textContent = `${formatTime(audio.currentTime || 0)} / ${dur ? formatTime(dur) : "LIVE"}`;
       }
     }
+    if (!scopeInView) return;
 
     scopeCtx.fillStyle = "#080706";
     scopeCtx.fillRect(0, 0, SW, SH);

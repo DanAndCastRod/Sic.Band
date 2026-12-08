@@ -221,19 +221,25 @@ textarea {
   border-color: var(--chalk);
 }
 
-/* Telemetria 3D discreta */
+/* Telemetria 3D discreta (solo en monitores ultra-anchos sin solapar contenido) */
 .lab-telemetry {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  left: 16px;
+  bottom: 16px;
   z-index: 40;
-  display: grid;
+  display: none;
   gap: 2px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   background: rgba(10, 9, 8, 0.86);
   border: 1px solid var(--line-strong);
   border-left: 3px solid var(--signal);
   pointer-events: none;
+}
+
+@media (min-width: 1520px) {
+  .lab-telemetry {
+    display: grid;
+  }
 }
 
 .lab-telemetry__tag {

@@ -554,9 +554,10 @@ signBoard.position.set(-8.6, 4.4, -0.4);
 scene.add(signBoard);
 registerPickable(signBoard, "estacion");
 
-// 5 luminarias industriales colgantes
+// 5 luminarias industriales colgantes (conos volumetricos de luz + 2 PointLights eficientes)
 const stationLamps = [];
 const lampXs = [-11, -5.5, 0, 5.5, 11];
+const coneGeo = new ConeGeometry(2.3, 4.4, 16, 1, true);
 lampXs.forEach((lx) => {
   const shade = new Mesh(new CylinderGeometry(0.18, 0.45, 0.28, 16), steelMat);
   shade.position.set(lx, 5.05, 0.6);
@@ -567,18 +568,30 @@ lampXs.forEach((lx) => {
   bulb.position.set(lx, 4.88, 0.6);
   scene.add(bulb);
 
-  const pt = new PointLight(0xffd7a8, 14, 15, 1.75);
-  pt.position.set(lx, 4.6, 0.6);
-  scene.add(pt);
-  stationLamps.push({ light: pt, bulbMat });
+  const coneMat = new MeshBasicMaterial({
+    color: 0xffd7a8,
+    transparent: true,
+    opacity: 0.055,
+    side: DoubleSide,
+    depthWrite: false,
+  });
+  const cone = new Mesh(coneGeo, coneMat);
+  cone.position.set(lx, 2.7, 0.6);
+  scene.add(cone);
+  stationLamps.push({ bulbMat, coneMat });
 });
+
+const platformLightL = new PointLight(0xffd7a8, 22, 24, 1.6);
+platformLightL.position.set(-6.5, 4.6, 1.2);
+const platformLightR = new PointLight(0xffd7a8, 22, 24, 1.6);
+platformLightR.position.set(6.5, 4.6, 1.2);
+scene.add(platformLightL, platformLightR);
 
 // 2. Fortaleza de Cristal central (audio-reactiva)
 const crystalGroup = new Group();
 crystalGroup.position.set(0, 0, 0.35);
 scene.add(crystalGroup);
 
-// Crater de basalto
 const crater = new Mesh(
   new CylinderGeometry(1.75, 2.25, 0.32, 9),
   new MeshStandardMaterial({ color: 0x141210, roughness: 0.9, metalness: 0.12 })
@@ -588,30 +601,28 @@ crystalGroup.add(crater);
 
 const crystalSpireMaterials = [];
 const crystalSpecs = [
-  { h: 4.3, r: 0.42, x: 0, z: 0, rx: 0.04, rz: -0.05, col: 0xdbeafe, em: 0x60a5fa, int: 0.36 },
-  { h: 3.4, r: 0.32, x: 0.72, z: 0.38, rx: 0.18, rz: -0.24, col: 0xf3f1eb, em: 0xbb0603, int: 0.45 },
-  { h: 3.0, r: 0.28, x: -0.68, z: 0.56, rx: -0.14, rz: 0.22, col: 0xe2e8f0, em: 0x38bdf8, int: 0.32 },
-  { h: 2.7, r: 0.26, x: 0.34, z: -0.78, rx: 0.22, rz: 0.12, col: 0xffd5cf, em: 0xe3120c, int: 0.42 },
-  { h: 2.3, r: 0.22, x: -0.95, z: -0.35, rx: -0.2, rz: -0.16, col: 0xbfdbfe, em: 0x60a5fa, int: 0.3 },
-  { h: 1.9, r: 0.2, x: 1.12, z: -0.45, rx: 0.12, rz: 0.28, col: 0x6b0b09, em: 0xbb0603, int: 0.52 },
-  { h: 2.5, r: 0.24, x: -0.22, z: -1.05, rx: -0.1, rz: -0.22, col: 0xe0f2fe, em: 0x93c5fd, int: 0.34 },
-  { h: 1.7, r: 0.18, x: 0.86, z: 0.96, rx: 0.24, rz: -0.1, col: 0xf3f1eb, em: 0xbb0603, int: 0.38 },
-  { h: 2.1, r: 0.22, x: -1.12, z: 0.46, rx: -0.18, rz: 0.16, col: 0xdbeafe, em: 0x60a5fa, int: 0.34 },
-  { h: 1.5, r: 0.16, x: 0.45, z: 1.15, rx: 0.1, rz: 0.32, col: 0x8a0907, em: 0xe3120c, int: 0.48 },
+  { h: 4.3, r: 0.42, x: 0, z: 0, rx: 0.04, rz: -0.05, col: 0xdbeafe, em: 0x60a5fa, int: 0.42 },
+  { h: 3.4, r: 0.32, x: 0.72, z: 0.38, rx: 0.18, rz: -0.24, col: 0xf3f1eb, em: 0xbb0603, int: 0.5 },
+  { h: 3.0, r: 0.28, x: -0.68, z: 0.56, rx: -0.14, rz: 0.22, col: 0xe2e8f0, em: 0x38bdf8, int: 0.36 },
+  { h: 2.7, r: 0.26, x: 0.34, z: -0.78, rx: 0.22, rz: 0.12, col: 0xffd5cf, em: 0xe3120c, int: 0.48 },
+  { h: 2.3, r: 0.22, x: -0.95, z: -0.35, rx: -0.2, rz: -0.16, col: 0xbfdbfe, em: 0x60a5fa, int: 0.34 },
+  { h: 1.9, r: 0.2, x: 1.12, z: -0.45, rx: 0.12, rz: 0.28, col: 0x6b0b09, em: 0xbb0603, int: 0.56 },
+  { h: 2.5, r: 0.24, x: -0.22, z: -1.05, rx: -0.1, rz: -0.22, col: 0xe0f2fe, em: 0x93c5fd, int: 0.38 },
+  { h: 1.7, r: 0.18, x: 0.86, z: 0.96, rx: 0.24, rz: -0.1, col: 0xf3f1eb, em: 0xbb0603, int: 0.42 },
+  { h: 2.1, r: 0.22, x: -1.12, z: 0.46, rx: -0.18, rz: 0.16, col: 0xdbeafe, em: 0x60a5fa, int: 0.36 },
+  { h: 1.5, r: 0.16, x: 0.45, z: 1.15, rx: 0.1, rz: 0.32, col: 0x8a0907, em: 0xe3120c, int: 0.52 },
 ];
 
 crystalSpecs.forEach((cfg) => {
   const geo = new ConeGeometry(cfg.r, cfg.h, 6);
-  const mat = new MeshPhysicalMaterial({
+  const mat = new MeshStandardMaterial({
     color: cfg.col,
     emissive: cfg.em,
     emissiveIntensity: cfg.int,
-    roughness: 0.08,
-    metalness: 0.06,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
+    roughness: 0.14,
+    metalness: 0.32,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.88,
   });
   mat.userData.baseEmissive = cfg.int;
   crystalSpireMaterials.push(mat);
@@ -621,11 +632,9 @@ crystalSpecs.forEach((cfg) => {
   crystalGroup.add(spire);
 });
 
-const crystalCoreLight = new PointLight(0x88bbff, 12, 12, 1.8);
+const crystalCoreLight = new PointLight(0x88bbff, 14, 13, 1.75);
 crystalCoreLight.position.set(0, 2.8, 0);
-const crystalRedLight = new PointLight(0xbb0603, 9, 9, 1.8);
-crystalRedLight.position.set(0.4, 1.4, 0.3);
-crystalGroup.add(crystalCoreLight, crystalRedLight);
+crystalGroup.add(crystalCoreLight);
 registerPickable(crystalGroup, "cristal");
 
 // 3. Monolito escultorico Meshy (pedestal + gesture-signal.glb + impacto fisico)
@@ -645,13 +654,20 @@ const totemPivot = new Group();
 totemPivot.position.set(0, 2.25, 0);
 totemPedestal.add(totemPivot);
 
+// Volumen invisible de colision para seleccion precisa al clic sobre el Totem
+const totemHitMesh = new Mesh(
+  new IcosahedronGeometry(1.55, 1),
+  new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+);
+totemPivot.add(totemHitMesh);
+
 const totemFallback = new Mesh(
   new IcosahedronGeometry(0.85, 2),
   new MeshStandardMaterial({ color: 0x1c1917, roughness: 0.45, metalness: 0.25, flatShading: true })
 );
 totemPivot.add(totemFallback);
 
-const totemSpot = new PointLight(0xbb0603, 16, 10, 1.7);
+const totemSpot = new PointLight(0xbb0603, 18, 11, 1.7);
 totemSpot.position.set(7.6, 3.8, 1.9);
 scene.add(totemSpot);
 
@@ -750,24 +766,31 @@ cassetteColors.forEach((col, i) => {
     new BoxGeometry(0.46, 0.08, 0.3),
     new MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.2 })
   );
-  cas.position.set(-0.95 + i * 0.64, 0.87, (i % 2 === 0 ? -0.1 : 0.12));
+  cas.position.set(-0.95 + i * 0.64, 0.87, i % 2 === 0 ? -0.1 : 0.12);
   cas.rotation.y = (i - 1.5) * 0.22;
   cassetteBench.add(cas);
 });
 registerPickable(cassetteBench, "cassettes");
 
-// 6. El Tren 3D real (./assets/sic_rodin_train.glb) + focos + vapor
+// 6. El Tren 3D real (./assets/sic_rodin_train.glb) + haz volumetrico de faros
 const trainAnchor = new Group();
 trainAnchor.position.set(-1.4, -0.92, -5.75);
 scene.add(trainAnchor);
 
-const trainHeadlightL = new PointLight(0xffe7ba, 18, 16, 1.7);
-trainHeadlightL.position.set(4.5, 1.4, -0.6);
-const trainHeadlightR = new PointLight(0xffe7ba, 18, 16, 1.7);
-trainHeadlightR.position.set(4.5, 1.4, 0.6);
-const trainUnderGlow = new PointLight(0xbb0603, 12, 10, 1.8);
-trainUnderGlow.position.set(0, 0.4, 1.4);
-trainAnchor.add(trainHeadlightL, trainHeadlightR, trainUnderGlow);
+const trainHeadlight = new PointLight(0xffe7ba, 22, 18, 1.65);
+trainHeadlight.position.set(4.8, 1.4, 0.0);
+const beamGeo = new ConeGeometry(1.4, 5.2, 14, 1, true);
+const beamMat = new MeshBasicMaterial({
+  color: 0xffe4b8,
+  transparent: true,
+  opacity: 0.08,
+  side: DoubleSide,
+  depthWrite: false,
+});
+const trainBeam = new Mesh(beamGeo, beamMat);
+trainBeam.position.set(6.8, 1.2, 0);
+trainBeam.rotation.z = Math.PI * 0.5;
+trainAnchor.add(trainHeadlight, trainBeam);
 
 // 7. Baliza diegetica sutil que marca el nodo activo
 const beaconGroup = new Group();
@@ -1015,10 +1038,13 @@ function setAtmosphere(key) {
   rimDir.color.setHex(cfg.rimColor);
   rimDir.intensity = cfg.rimInt;
   stationLamps.forEach((l) => {
-    l.light.color.setHex(cfg.lampColor);
-    l.light.intensity = cfg.lampInt;
     l.bulbMat.color.setHex(cfg.lampColor);
+    l.coneMat.color.setHex(cfg.lampColor);
   });
+  platformLightL.color.setHex(cfg.lampColor);
+  platformLightL.intensity = cfg.lampInt * 1.45;
+  platformLightR.color.setHex(cfg.lampColor);
+  platformLightR.intensity = cfg.lampInt * 1.45;
   setStatus(`Atmósfera de estación: ${cfg.label}`);
 }
 
@@ -1130,12 +1156,12 @@ const handlePointerUp = (e) => {
     if (hits.length > 0) {
       const hitId = hits[0].object.userData.nodeId;
       const idx = STATION_NODES.findIndex((n) => n.id === hitId);
-      if (hitId === "totem") {
-        triggerTotemImpact();
-      }
       if (idx >= 0) {
         if (camMode === "tour") setCameraMode("orbit");
         selectNode(idx, true);
+      }
+      if (hitId === "totem") {
+        triggerTotemImpact();
       }
     }
   }
@@ -1237,7 +1263,8 @@ if (padBase && padKnob) {
 function resize() {
   const w = Math.max(1, window.innerWidth);
   const h = Math.max(1, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 1.6));
+  const pr = isSoftwareGpu ? 0.72 : Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 1.6);
+  renderer.setPixelRatio(pr);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -1310,17 +1337,15 @@ function render(now) {
   if (!reduced) {
     trainAnchor.position.y = -0.92 + Math.sin(now * 0.014) * (0.008 + bands.low * 0.014);
   }
-  trainHeadlightL.intensity = 17 + bands.low * 14;
-  trainHeadlightR.intensity = 17 + bands.low * 14;
-  trainUnderGlow.intensity = 10 + bands.low * 18 + bands.transient * 14;
+  trainHeadlight.intensity = 20 + bands.low * 16 + bands.transient * 10;
+  beamMat.opacity = 0.07 + bands.low * 0.08;
 
   // Fortaleza de Cristal audio-reactiva
   crystalSpireMaterials.forEach((mat, i) => {
     const wave = Math.sin(now * 0.002 + i * 0.9) * 0.08;
     mat.emissiveIntensity = mat.userData.baseEmissive + wave + bands.low * 0.85 + bands.transient * 0.65;
   });
-  crystalCoreLight.intensity = 11 + bands.mid * 16 + bands.transient * 12;
-  crystalRedLight.intensity = 8 + bands.low * 20;
+  crystalCoreLight.intensity = 13 + bands.mid * 18 + bands.transient * 12;
 
   // Totem Meshy (giro + fisica de retroceso elastico + chispas)
   const springK = 34;
@@ -1337,7 +1362,7 @@ function render(now) {
     2.25 + Math.sin(now * 0.0018) * 0.08 + totemRecoil.y,
     totemRecoil.z
   );
-  totemSpot.intensity = 15 + bands.low * 18 + sparkLife * 22;
+  totemSpot.intensity = 17 + bands.low * 18 + sparkLife * 22;
 
   if (sparkLife > 0) {
     sparkLife = Math.max(0, sparkLife - dt * 1.5);
@@ -1378,7 +1403,7 @@ function render(now) {
       softTimer = window.setTimeout(() => {
         softTimer = 0;
         if (!document.hidden && !raf) raf = requestAnimationFrame(render);
-      }, 38);
+      }, 125);
     }
   } else {
     raf = requestAnimationFrame(render);

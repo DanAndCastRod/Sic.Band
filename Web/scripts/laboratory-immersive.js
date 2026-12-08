@@ -257,7 +257,8 @@ function initLab3D(canvasEl) {
   const resize = () => {
     const w = Math.max(1, window.innerWidth);
     const h = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 720 ? 1.2 : 1.5));
+    const pr = isSoftwareGpu ? 0.75 : Math.min(window.devicePixelRatio || 1, w < 720 ? 1.2 : 1.5);
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -302,7 +303,7 @@ function initLab3D(canvasEl) {
         softTimer = window.setTimeout(() => {
           softTimer = 0;
           if (!document.hidden && !raf) raf = requestAnimationFrame(render);
-        }, 42);
+        }, 120);
       }
     } else {
       raf = requestAnimationFrame(render);
