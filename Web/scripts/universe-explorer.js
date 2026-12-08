@@ -1,14 +1,19 @@
-// Estacion 3D · Plataforma 03 de [SIC] — Instalacion Escultorica (Fusion C + B + A).
-// 100% Three.js y GLTFLoader vendoreados locales + sic-session.js transversal:
-// - (C) Nave museografica chiaroscuro con piso mineral claro PBR (Concrete032),
-//       5 haces cenitales volumetricos, crater central de cristales audio-reactivos
-//       y 4 grandes lienzos B/N suspendidos por cables con trazos impasto 3D.
-// - (B) Falla tectonica roja incandescente cruzada por 6 cables tensores en Re menor
-//       (Drop-D) que vibran fisicamente en 3D y suenan al rozarlos o tocarlos,
-//       mas tipografia constructivista grabada en la losa y estados SILENCE / SIGNAL / TRACE.
-// - (A) Tren en acero carbon mate (sic_rodin_train.glb + PaintedMetal004) cruzado por
-//       trazo impasto 3D, las 3 esculturas Meshy (Silence, Signal, Trace) con fragmentos
-//       que se expanden al clic, marcadores 3D proyectados [01]-[07] y ficha en papel V08.
+// Estacion 3D · Plataforma 03 de [SIC] — Propuesta C Pura (Galeria Ferroviaria Chiaroscuro).
+// 100% Three.js y GLTFLoader vendoreados locales + continuidad sonora sic-session.js:
+// - Nave museografica simetrica tipo Turbine Hall / Chiaroscuro en perspectiva central:
+//   anden continuo de concreto mineral con juntas arquitectonicas, dos trincheras ferroviarias
+//   laterales con rieles de acero brillante y andenes exteriores perimetrales en penumbra.
+// - Iluminacion chiaroscuro real con SpotLights focalizados + luminarias visibles en altura
+//   con haces volumetricos suaves sin bordes poligonales duros y neblina profunda.
+// - Cuatro focos escultoricos e interactivos:
+//     [01] Tren metropolitano industrial de 3 vagones en carbon mate sobre los rieles izquierdos.
+//     [02] Crater central en primer plano de 36 cristales facetados de obsidiana con refraccion
+//          interna bermellon reactiva en tiempo real a las 3 bandas del audio.
+//     [03] Cuatro bastidores monumentales en plata/gelatina B/N suspendidos por cables de acero
+//          sobre la via derecha, intervenidos por trazos impasto bermellon 3D con cerdas reales
+//          y fisica pendular al paso del puntero.
+//     [04] Escultura central Meshy en el punto de fuga bajo haz cenital dedicado (intercambiable
+//          en el pedestal entre Gesto: Signal, Gesto: Silence y Gesto: Trace, con expansion 3D).
 
 import {
   ACESFilmicToneMapping,
@@ -30,6 +35,7 @@ import {
   Group,
   HemisphereLight,
   IcosahedronGeometry,
+  LinearFilter,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
@@ -43,6 +49,7 @@ import {
   RepeatWrapping,
   Scene,
   Shape,
+  SpotLight,
   SRGBColorSpace,
   TextureLoader,
   Vector2,
@@ -50,184 +57,205 @@ import {
   WebGLRenderer,
 } from "./vendor/three.module.min.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
+import { TRACK_ENVELOPES } from "./audio-envelopes.js";
 import { initSicEcosystem, saveLabTransfer } from "./sic-session.js";
 
-const STATION_NODES = [
+// Vista panoramica inaugural calibrada 1:1 con la composicion de Propuesta C
+const OVERVIEW_CAMERA = {
+  target: [0.0, 1.34, -2.1],
+  orbit: { yaw: 0.0, pitch: 0.056, dist: 10.75 },
+  walkPos: [0.0, 1.72, 8.8],
+};
+
+const GALLERY_CANVAS_SPECS = [
   {
-    id: "plataforma",
-    code: "01",
-    shortName: "Plataforma 03",
-    kicker: "01 / 07 · NAVE MUSEOGRÁFICA",
-    title: "PLATAFORMA 03",
-    tag: "CONCRETO MINERAL Y LUZ CENITAL · PEREIRA",
-    copy: "Andén brutalista en concreto claro suspendido bajo cinco haces teatrales, partido por una falla roja con cables tensores sonoros y flanqueado por el tren y lienzos colgantes.",
-    image: "./assets/v17/banda-shuffle-stage.webp",
-    trackKey: "mssWhite",
-    actionLabel: "Rasguear 6 Cuerdas",
-    actionType: "strum",
-    labHeadline: "LA IDEA SE VUELVE MATERIA EN LA PLATAFORMA 03.",
-    markerPos: [-3.35, 0.28, 2.75],
-    target: [1.35, 1.7, -1.9],
-    orbit: { yaw: -0.12, pitch: 0.16, dist: 16.2 },
-    walkPos: [-0.6, 1.7, 8.6],
+    key: "francisco",
+    label: "01 · Francisco",
+    title: "BASTIDOR I · FRANCISCO VALENCIA",
+    tag: "BAJO DE 5 CUERDAS · PLATA GELATINA E IMPASTO",
+    copy: "Fotografía monumental en haluro de plata suspendida sobre la vía derecha, atravesada por una carga diagonal de acrílico bermellón húmedo con marca estarcida S | C.",
+    photo: "./assets/v17/live-francisco-bajo-960.webp",
+    trackKey: "uroboros",
+    z: 2.25,
+    w: 2.16,
+    h: 2.8,
+    slashAngle: 0.62,
+    slashScale: 1.0,
+    withSicStencil: true,
+    target: [3.25, 2.06, 2.25],
+    orbit: { yaw: -1.16, pitch: 0.04, dist: 4.05 },
   },
   {
+    key: "juan",
+    label: "02 · Juan Pablo",
+    title: "BASTIDOR II · JUAN PABLO HURTADO",
+    tag: "ATAQUE DE BATERÍA · PLATA GELATINA E IMPASTO",
+    copy: "Segundo gran lienzo suspendido por cables tensores de acero. El relieve tridimensional de espátula roja responde a la luz rasante cenital y oscila físicamente.",
+    photo: "./assets/v17/live-juan-ataque-760.webp",
+    trackKey: "animal",
+    z: -0.55,
+    w: 2.12,
+    h: 2.76,
+    slashAngle: -0.44,
+    slashScale: 0.96,
+    withSicStencil: false,
+    target: [3.25, 2.06, -0.55],
+    orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
+  },
+  {
+    key: "daniel",
+    label: "03 · Daniel",
+    title: "BASTIDOR III · DANIEL CASTAÑEDA",
+    tag: "VOZ Y GUITARRA · PLATA GELATINA E IMPASTO",
+    copy: "Tercer bastidor en suspensión sobre el foso ferroviario derecho. Contraste de cuarto oscuro cortado por crestas húmedas de bermellón en relieve.",
+    photo: "./assets/v17/live-daniel-4750-760.webp",
+    trackKey: "mssWhite",
+    z: -3.32,
+    w: 2.08,
+    h: 2.72,
+    slashAngle: 0.56,
+    slashScale: 0.94,
+    withSicStencil: false,
+    target: [3.25, 2.06, -3.32],
+    orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
+  },
+  {
+    key: "trio",
+    label: "04 · Trío",
+    title: "BASTIDOR IV · TRÍO EN DIRECTO",
+    tag: "FORMACIÓN PEREIRA · PLATA GELATINA E IMPASTO",
+    copy: "Cuarto lienzo al fondo de la galería suspendida: Daniel, Juan Pablo y Francisco en tarima antes de disolverse en la bruma chiaroscuro.",
+    photo: "./assets/v17/banda-shuffle-stage.webp",
+    trackKey: "desdeSol",
+    z: -5.98,
+    w: 2.04,
+    h: 2.68,
+    slashAngle: -0.52,
+    slashScale: 0.92,
+    withSicStencil: false,
+    target: [3.25, 2.06, -5.98],
+    orbit: { yaw: -1.16, pitch: 0.05, dist: 4.1 },
+  },
+];
+
+const PLINTH_SCULPTURE_SPECS = {
+  signal: {
+    key: "signal",
+    chipLabel: "Signal",
+    title: "GESTO: SIGNAL",
+    tag: "ESCULTURA EN PIGMENTO ROJO HÚMEDO · EXPANDIBLE",
+    copy: "Pieza escultórica central bajo el haz cenital de fuga. Toca la escultura para separar radialmente sus fragmentos en el espacio o cambia la obra expuesta en el pedestal.",
+    image: "./assets/v17/plate-03-signal-static.webp",
+    glbUrl: "./assets/gesture/gesture-signal.glb",
+    trackKey: "mssWhite",
+    labHeadline: "CUANDO LA INTENCIÓN TOCA MATERIA APARECE LA SEÑAL.",
+  },
+  silence: {
+    key: "silence",
+    chipLabel: "Silence",
+    title: "GESTO: SILENCE",
+    tag: "ESCULTURA EN YESO MINERAL POROSO · EXPANDIBLE",
+    copy: "Anillo escultórico en yeso hueso crudo bajo luz cenital dura. Representa la latencia física y el silencio cargado que precede al impacto sonoro.",
+    image: "./assets/v17/plate-01-silence-speaks.webp",
+    glbUrl: "./assets/gesture/gesture-silence.glb",
+    trackKey: "desdeSol",
+    labHeadline: "EL VACÍO CONTIENE TODAS LAS POSIBILIDADES ANTES DEL RUIDO.",
+  },
+  trace: {
+    key: "trace",
+    chipLabel: "Trace",
+    title: "GESTO: TRACE",
+    tag: "ESCULTURA EN BASALTO EROSIONADO · EXPANDIBLE",
+    copy: "Materia mineral fracturada que conserva la memoria del corte. Al expandirla, deja flotando esquirlas de basalto y bermellón bajo el cono de luz.",
+    image: "./assets/v17/trace-dmp06423-960.webp",
+    glbUrl: "./assets/gesture/gesture-trace.glb",
+    trackKey: "alReves",
+    labHeadline: "TODA SEÑAL QUE GOLPEA DEJA UN RASTRO EN LA MATERIA.",
+  },
+};
+
+const STATION_WORKS = [
+  {
     id: "tren",
-    code: "02",
-    shortName: "Tren e Impasto",
-    kicker: "02 / 07 · VÍA IZQUIERDA",
+    code: "01",
+    calloutTitle: "TREN EN TRÁNSITO",
+    armSide: "right",
+    featuredInOverview: false,
+    kicker: "01 / 04 · VÍA FERROVIARIA IZQUIERDA",
     title: "TREN EN TRÁNSITO",
-    tag: "ACERO CARBÓN MATE · CORTE BERMELLÓN",
-    copy: "Locomotora brutalista detenida en la trinchera ferroviaria izquierda, atravesada por un golpe escultórico de acrílico rojo espeso que rompe la simetría industrial.",
+    tag: "ACERO CARBÓN MATE · PENUMBRA INDUSTRIAL",
+    copy: "Convoy ferroviario de tres vagones detenido sobre los rieles izquierdos emergiendo de la neblina bajo dos haces cenitales. Toca su carrocería para activar resonancia de vía y desplazamiento.",
     image: "./assets/v17/live-stage-red-960.webp",
     trackKey: "animal",
-    actionLabel: "Impulsar Locomotora",
+    actionLabel: "Impulsar en Vía",
     actionType: "train",
-    labHeadline: "EL TREN NO SE DETIENE: CRUZA ENTRE EL SILENCIO Y EL IMPACTO.",
-    markerPos: [-5.6, 2.25, -1.6],
-    target: [-5.7, 1.15, -1.8],
-    orbit: { yaw: 0.64, pitch: 0.17, dist: 8.2 },
-    walkPos: [-3.6, 1.7, 1.4],
+    labHeadline: "EL TREN CRUZA EN SILENCIO ENTRE LA BRUMA Y EL ACERO.",
+    markerPos: [-2.55, 1.82, -0.75],
+    target: [-3.35, 1.12, -2.4],
+    orbit: { yaw: 0.62, pitch: 0.11, dist: 6.4 },
+    walkPos: [-1.75, 1.72, 2.6],
   },
   {
     id: "cristal",
-    code: "03",
-    shortName: "Cráter de Cristal",
-    kicker: "03 / 07 · NÚCLEO AUDIO-REACTIVO",
+    code: "02",
+    calloutTitle: "CRÁTER DE CRISTAL",
+    armSide: "left",
+    featuredInOverview: false,
+    kicker: "02 / 04 · EJE CENTRAL EN PRIMER PLANO",
     title: "CRÁTER DE CRISTAL",
-    tag: "OBSIDIANA Y FILO ROJO · 3 BANDAS",
-    copy: "Dieciocho agujas minerales emergen del concreto fracturado en primer plano. Al reproducir cualquier canción de [SIC], refractan el bombo, el bajo y la tarola en tiempo real.",
+    tag: "OBSIDIANA FACETADA Y REFRACCIÓN ROJA · 3 BANDAS",
+    copy: "Treinta y seis agujas facetadas de obsidiana irrumpen desde la losa fracturada. Reflejan la luz cenital por fuera y laten en rojo profundo desde el núcleo con cada golpe de batería y bajo.",
     image: "./assets/v17/kvs17-altb-impasto.webp",
     trackKey: "uroboros",
-    actionLabel: "Detonar Pulso",
+    actionLabel: "Detonar Pulso Sísmico",
     actionType: "crater",
-    labHeadline: "FRECUENCIAS CONGELADAS EN OBSIDIANA Y BERMELLÓN.",
-    markerPos: [-0.25, 1.48, 3.25],
-    target: [-0.35, 1.1, 3.1],
-    orbit: { yaw: -0.32, pitch: 0.22, dist: 6.1 },
-    walkPos: [-1.8, 1.7, 6.6],
+    labHeadline: "FRECUENCIAS CONGELADAS EN OBSIDIANA Y LUZ CENITAL.",
+    markerPos: [-0.54, 0.92, 2.05],
+    target: [0.0, 0.56, 2.05],
+    orbit: { yaw: -0.34, pitch: 0.22, dist: 4.1 },
+    walkPos: [-1.25, 1.72, 5.2],
+  },
+  {
+    id: "lienzos",
+    code: "03",
+    calloutTitle: "BASTIDORES EN VUELO",
+    armSide: "left",
+    featuredInOverview: false,
+    kicker: "03 / 04 · GALERÍA SUSPENDIDA DERECHA",
+    title: "BASTIDORES EN VUELO",
+    tag: "4 LIENZOS EN PLATA GELATINA E IMPASTO 3D",
+    copy: "Cuatro fotografías monumentales del trío suspendidas por cables de acero sobre la vía derecha. Pasa el cursor para hacerlas oscilar o inspecciona cada bastidor de cerca.",
+    image: "./assets/v17/live-francisco-bajo-960.webp",
+    trackKey: "uroboros",
+    actionLabel: "Oscilar Bastidores",
+    actionType: "sway",
+    labHeadline: "LA FOTOGRAFÍA EN PLATA CORTADA POR MATERIA ROJA EN SUSPENSIÓN.",
+    markerPos: [3.22, 2.74, 1.35],
+    target: [3.25, 2.06, 2.25],
+    orbit: { yaw: -1.16, pitch: 0.04, dist: 4.05 },
+    walkPos: [1.55, 1.72, 2.8],
   },
   {
     id: "signal",
     code: "04",
-    shortName: "Gesto: Signal",
-    kicker: "04 / 07 · FOCO CENTRAL",
+    calloutTitle: "GESTO: SIGNAL",
+    armSide: "left",
+    featuredInOverview: true,
+    kicker: "04 / 04 · PEDESTAL EN PUNTO DE FUGA",
     title: "GESTO: SIGNAL",
-    tag: "ESCULTURA EN PIGMENTO ROJO · EXPANDIBLE",
-    copy: "Pieza escultórica central bajo el haz cenital de fuga. Toca la escultura o el botón inferior para separar radialmente sus fragmentos orbitales en el espacio.",
+    tag: "ESCULTURA EN PIGMENTO HÚMEDO · EXPANDIBLE",
+    copy: "Pieza escultórica central bajo el haz cenital de fuga. Toca la escultura para expandir radialmente sus fragmentos en 3D o alterna Signal, Silence y Trace sobre el pedestal.",
     image: "./assets/v17/plate-03-signal-static.webp",
     trackKey: "mssWhite",
     actionLabel: "Expandir Fragmentos",
-    actionType: "expand-signal",
+    actionType: "expand-plinth",
     labHeadline: "CUANDO LA INTENCIÓN TOCA MATERIA APARECE LA SEÑAL.",
-    markerPos: [-0.2, 3.1, -5.6],
-    target: [-0.2, 1.85, -5.6],
-    orbit: { yaw: 0.16, pitch: 0.12, dist: 5.6 },
-    walkPos: [-0.4, 1.7, -1.8],
-  },
-  {
-    id: "falla",
-    code: "05",
-    shortName: "Falla y Cuerdas",
-    kicker: "05 / 07 · TENSIÓN TECTÓNICA",
-    title: "FALLA Y 6 CUERDAS",
-    tag: "ACORDE DROP-D INTERACTIVO",
-    copy: "Una grieta roja parte el andén en dos placas. Seis cables de acero tensados sobre el abismo vibran físicamente y disparan notas en Re menor al rozarlos con el puntero.",
-    image: "./assets/v17/live-francisco-bajo-960.webp",
-    trackKey: "sabesBien",
-    actionLabel: "Rasguear 6 Cuerdas",
-    actionType: "strum",
-    labHeadline: "SEIS CABLES TENSADOS SOBRE LA FALLA ABIERTA.",
-    markerPos: [2.5, 2.6, -1.1],
-    target: [2.3, 1.45, -1.2],
-    orbit: { yaw: -0.48, pitch: 0.16, dist: 6.6 },
-    walkPos: [0.4, 1.7, 2.2],
-  },
-  {
-    id: "lienzos",
-    code: "06",
-    shortName: "Lienzos Colgados",
-    kicker: "06 / 07 · GALERÍA SUSPENDIDA",
-    title: "BASTIDORES EN VUELO",
-    tag: "PLATA GELATINA E IMPASTO 3D",
-    copy: "Cuatro lienzos monumentales colgados de cables de acero muestran a Francisco, Juan Pablo, Daniel y el trío en directo, intervenidos por trazos tridimensionales de pintura roja.",
-    image: "./assets/v17/trace-dmp06423-960.webp",
-    trackKey: "desdeSol",
-    actionLabel: "Oscilar Bastidores",
-    actionType: "sway",
-    labHeadline: "TRES FUNCIONES. UN MISMO PULSO COLGADO EN EL VACÍO.",
-    markerPos: [4.6, 3.7, -1.4],
-    target: [4.5, 2.35, -1.5],
-    orbit: { yaw: -1.02, pitch: 0.07, dist: 6.4 },
-    walkPos: [2.8, 1.7, 1.6],
-  },
-  {
-    id: "silence",
-    code: "07",
-    shortName: "Silence y Trace",
-    kicker: "07 / 07 · TERRAZA DE YESO Y ARCHIVO",
-    title: "SILENCE & TRACE",
-    tag: "YESO POROSO, BASALTO Y CASSETTES",
-    copy: "Las esculturas de latencia en yeso hueso y memoria erosionada en basalto dialogan con el banco de cassettes magnéticos de Al Revés y Ambiguous.",
-    image: "./assets/v17/plate-01-silence-speaks.webp",
-    trackKey: "alReves",
-    actionLabel: "Expandir Materia",
-    actionType: "expand-all",
-    labHeadline: "EL VACÍO CONTIENE TODAS LAS POSIBILIDADES ANTES DEL RUIDO.",
-    markerPos: [-3.1, 2.75, -2.4],
-    target: [-2.95, 1.65, -2.8],
-    orbit: { yaw: 0.56, pitch: 0.15, dist: 6.0 },
-    walkPos: [-2.2, 1.7, 0.8],
+    markerPos: [-0.22, 1.72, -5.65],
+    target: [0.0, 1.28, -5.65],
+    orbit: { yaw: 0.14, pitch: 0.09, dist: 4.25 },
+    walkPos: [0.0, 1.72, -1.8],
   },
 ];
-
-const KVS_SPATIAL_STATES = {
-  signal: {
-    sky: 0x070707,
-    fogDensity: 0.026,
-    hemiSky: 0xf3f1eb,
-    hemiGround: 0x161412,
-    hemiInt: 0.72,
-    keyColor: 0xfffaf2,
-    keyInt: 2.15,
-    faultInt: 26,
-    coneOpacity: 0.15,
-    slabLeftColor: 0xe6e2d8,
-    slabRightColor: 0xc5c0b6,
-    navTone: "dark",
-    autoSpread: 0,
-  },
-  silence: {
-    sky: 0xe9e5dc,
-    fogDensity: 0.019,
-    hemiSky: 0xffffff,
-    hemiGround: 0xd8d3c8,
-    hemiInt: 1.75,
-    keyColor: 0xffffff,
-    keyInt: 2.35,
-    faultInt: 14,
-    coneOpacity: 0.05,
-    slabLeftColor: 0xf4f2ec,
-    slabRightColor: 0xeae6dd,
-    navTone: "paper",
-    autoSpread: 0.12,
-  },
-  trace: {
-    sky: 0x0b0d10,
-    fogDensity: 0.029,
-    hemiSky: 0xd9e2ec,
-    hemiGround: 0x101214,
-    hemiInt: 0.88,
-    keyColor: 0xe4ecf5,
-    keyInt: 1.85,
-    faultInt: 20,
-    coneOpacity: 0.12,
-    slabLeftColor: 0xd8d5ce,
-    slabRightColor: 0x9e9b95,
-    navTone: "dark",
-    autoSpread: 0.52,
-  },
-};
 
 const canvas = document.getElementById("universe-canvas");
 const loaderOverlay = document.getElementById("uni-loader");
@@ -235,7 +263,7 @@ const loaderPct = document.getElementById("uni-loader-pct");
 const loaderMsg = document.getElementById("uni-loader-msg");
 const markersLayer = document.getElementById("uni-markers-layer");
 const monographEl = document.getElementById("uni-monograph");
-const compassHost = document.getElementById("uni-compact-compass");
+const subselectorEl = document.getElementById("uni-subselector");
 const statusEl = document.getElementById("uni-status");
 
 const nodeKickerEl = document.getElementById("uni-node-kicker");
@@ -252,103 +280,655 @@ const nextBtn = document.getElementById("uni-next-btn");
 const closeMonographBtn = document.getElementById("uni-close-monograph");
 const toggleMonographBtn = document.getElementById("uni-toggle-monograph");
 const mobileFichaBtn = document.getElementById("uni-mobile-ficha-btn");
+const mobileOverviewBtn = document.getElementById("uni-mobile-overview-btn");
 const toggleHudBtn = document.getElementById("uni-toggle-hud");
 const hudFabBtn = document.getElementById("uni-hud-fab");
 const resetCamBtn = document.getElementById("uni-reset-cam");
 
 const camModeBtns = Array.from(document.querySelectorAll("[data-cam-mode]"));
-const kvsStateBtns = Array.from(document.querySelectorAll("[data-station-kvs]"));
-
 const padBase = document.getElementById("uni-pad-base");
 const padKnob = document.getElementById("uni-pad-knob");
+const pillWaveCanvas = document.getElementById("uni-pill-wave");
+const pillWaveWrap = document.getElementById("uni-pill-wave-wrap");
+
+let activeWorkIndex = 3; // [04] Gesto: Signal por defecto al abrir ficha
+let isOverviewMode = true;
+let activePlinthKey = "signal";
+let activeCanvasIndex = 0;
+let pillPlayRatio = 0;
 
 const session = initSicEcosystem({
   page: "estacion",
-  onTrackChange() {
+  onTrackChange(track) {
+    pillPlayRatio = 0;
     syncMonographPlayLabel();
+    drawPillWaveform(track.url, 0, Boolean(session?.audio && !session.audio.paused), 0);
   },
-  onPlayStateChange() {
+  onPlayStateChange(isPlaying, track) {
     syncMonographPlayLabel();
+    drawPillWaveform(track.url, pillPlayRatio, isPlaying, 0);
+  },
+  onTimeUpdate(_cur, _dur, ratio) {
+    pillPlayRatio = ratio;
   },
 });
 
-let activeNodeIndex = 0;
-
-function syncMonographPlayLabel() {
-  const node = STATION_NODES[activeNodeIndex] || STATION_NODES[0];
-  if (!nodePlayBtn) return;
-  const activeTrack = session.getActiveTrack();
-  const isThisPlaying = !session.audio.paused && activeTrack.key === node.trackKey;
-  const nodeTrackObj = session.catalog.find((t) => t.key === node.trackKey) || activeTrack;
-  nodePlayBtn.textContent = isThisPlaying
-    ? `Pausar · ${nodeTrackObj.title}`
-    : `Escuchar Señal · ${nodeTrackObj.title}`;
+function getCurrentWorkEffectiveMeta() {
+  const work = STATION_WORKS[activeWorkIndex] || STATION_WORKS[3];
+  if (work.id === "signal") {
+    const sc = PLINTH_SCULPTURE_SPECS[activePlinthKey] || PLINTH_SCULPTURE_SPECS.signal;
+    return {
+      ...work,
+      title: sc.title,
+      tag: sc.tag,
+      copy: sc.copy,
+      image: sc.image,
+      trackKey: sc.trackKey,
+      labHeadline: sc.labHeadline,
+    };
+  }
+  if (work.id === "lienzos") {
+    const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex] || GALLERY_CANVAS_SPECS[0];
+    return {
+      ...work,
+      title: cv.title,
+      tag: cv.tag,
+      copy: cv.copy,
+      image: cv.photo,
+      trackKey: cv.trackKey,
+    };
+  }
+  return work;
 }
 
-function createFloorTypographyTexture() {
+function syncMonographPlayLabel() {
+  if (!nodePlayBtn || !session) return;
+  const meta = getCurrentWorkEffectiveMeta();
+  const activeTrack = session.getActiveTrack();
+  const isThisPlaying = !session.audio.paused && activeTrack.key === meta.trackKey;
+  const targetTrack = session.catalog.find((t) => t.key === meta.trackKey) || activeTrack;
+  nodePlayBtn.textContent = isThisPlaying
+    ? `Pausar · ${targetTrack.title}`
+    : `Escuchar · ${targetTrack.title}`;
+}
+
+/* ==========================================================================
+   ONDA VERTICAL SIMETRICA EN CAPSULA FLOTANTE INFERIOR (FIEL A PROPUESTA C)
+   ========================================================================== */
+function drawPillWaveform(trackUrl, progressRatio = 0, isPlaying = false, liveEnergy = 0) {
+  if (!pillWaveCanvas) return;
+  const ctx = pillWaveCanvas.getContext("2d");
+  if (!ctx) return;
+  const W = pillWaveCanvas.width;
+  const H = pillWaveCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const env = TRACK_ENVELOPES[trackUrl];
+  const barCount = 39;
+  const step = W / barCount;
+  const now = performance.now() * 0.014;
+
+  for (let i = 0; i < barCount; i += 1) {
+    const u = i / (barCount - 1);
+    const envIdx = env && env.length ? Math.min(env.length - 1, Math.floor(u * env.length)) : -1;
+    const rawEnv = envIdx >= 0 ? env[envIdx] : 0.72;
+    // Silueta acustica modulada con picos y valles naturales como en Propuesta C
+    const taper = Math.pow(Math.sin(u * Math.PI), 0.55);
+    const packets =
+      0.24 +
+      0.76 * Math.abs(Math.sin(i * 0.78 + 0.4) * Math.cos(i * 0.31 - 0.2));
+    const baseAmp = 0.1 + Math.pow(rawEnv, 1.6) * taper * packets * 0.88;
+    const anim = isPlaying ? Math.sin(now + i * 0.85) * (0.12 + liveEnergy * 0.24) : 0;
+    const amp = MathUtils.clamp(baseAmp + anim, 0.09, 0.96);
+    const bh = Math.max(2, Math.round(amp * (H - 3)));
+    const x = Math.round(i * step + step * 0.4);
+    const y = Math.round((H - bh) * 0.5);
+
+    if (u <= progressRatio && progressRatio > 0.005) {
+      ctx.fillStyle = "#D21F2B";
+    } else {
+      ctx.fillStyle = isPlaying ? "rgba(243, 241, 235, 0.95)" : "rgba(243, 241, 235, 0.78)";
+    }
+    ctx.fillRect(x, y, 1.5, bh);
+  }
+}
+
+/* ==========================================================================
+   TEXTURAS Y GEOMETRIAS PROCEDURALES DE ALTA FIDELIDAD (PROPUESTA C)
+   ========================================================================== */
+
+function createArchitecturalConcreteAlbedo() {
   const c = document.createElement("canvas");
   c.width = 1024;
-  c.height = 512;
+  c.height = 2048;
   const g = c.getContext("2d");
   if (g) {
-    g.clearRect(0, 0, c.width, c.height);
-    g.fillStyle = "rgba(9, 9, 9, 0.86)";
-    g.font = '700 132px "Anton", Impact, sans-serif';
-    g.textAlign = "left";
-    g.textBaseline = "top";
-    g.fillText("LA IDEA", 36, 36);
-    g.fillText("SE VUELVE", 36, 174);
-    g.fillText("MATERIA.", 36, 312);
-    g.fillStyle = "#D21F2B";
-    g.fillRect(545, 412, 68, 16);
+    g.fillStyle = "#c9c5bc";
+    g.fillRect(0, 0, c.width, c.height);
+
+    for (let i = 0; i < 1800; i += 1) {
+      const x = (i * 173) % c.width;
+      const y = (i * 311) % c.height;
+      const r = 14 + (i % 58);
+      g.fillStyle = i % 2 === 0 ? "rgba(24, 22, 20, 0.032)" : "rgba(255, 253, 248, 0.034)";
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    for (let i = 0; i < 10000; i += 1) {
+      const x = (i * 97 + (i % 7) * 13) % c.width;
+      const y = (i * 193 + (i % 11) * 17) % c.height;
+      g.fillStyle = i % 3 === 0 ? "rgba(18, 17, 16, 0.085)" : "rgba(250, 248, 242, 0.07)";
+      g.fillRect(x, y, 2, 2);
+    }
+
+    const edgeL = g.createLinearGradient(0, 0, 140, 0);
+    edgeL.addColorStop(0, "rgba(16, 15, 14, 0.46)");
+    edgeL.addColorStop(0.32, "rgba(16, 15, 14, 0.14)");
+    edgeL.addColorStop(1, "rgba(16, 15, 14, 0)");
+    g.fillStyle = edgeL;
+    g.fillRect(0, 0, 140, c.height);
+
+    const edgeR = g.createLinearGradient(c.width, 0, c.width - 140, 0);
+    edgeR.addColorStop(0, "rgba(16, 15, 14, 0.46)");
+    edgeR.addColorStop(0.32, "rgba(16, 15, 14, 0.14)");
+    edgeR.addColorStop(1, "rgba(16, 15, 14, 0)");
+    g.fillStyle = edgeR;
+    g.fillRect(c.width - 140, 0, 140, c.height);
+
+    // Costura longitudinal central fina
+    g.fillStyle = "rgba(26, 24, 22, 0.36)";
+    g.fillRect(c.width * 0.5 - 1.5, 0, 3, c.height);
+    g.fillStyle = "rgba(255, 255, 255, 0.13)";
+    g.fillRect(c.width * 0.5 + 1.5, 0, 1.5, c.height);
+
+    // Juntas transversales de dilatacion
+    for (let y = 128; y < c.height; y += 256) {
+      g.fillStyle = "rgba(26, 24, 22, 0.38)";
+      g.fillRect(0, y, c.width, 3);
+      g.fillStyle = "rgba(255, 255, 255, 0.12)";
+      g.fillRect(0, y + 3, c.width, 1.5);
+    }
+  }
+  const tex = new CanvasTexture(c);
+  tex.colorSpace = SRGBColorSpace;
+  tex.wrapS = ClampToEdgeWrapping;
+  tex.wrapT = RepeatWrapping;
+  tex.repeat.set(1, 2);
+  return tex;
+}
+
+function createSoftVolumetricBeamTexture() {
+  const W = 128;
+  const H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d");
+  if (g) {
+    const img = g.createImageData(W, H);
+    const d = img.data;
+    for (let y = 0; y < H; y += 1) {
+      const v = y / (H - 1);
+      const spread = 0.11 + v * 0.85;
+      const vertFade = Math.pow(1 - v, 1.18) * MathUtils.smoothstep(v, 0.0, 0.04);
+      for (let x = 0; x < W; x += 1) {
+        const u = (x / (W - 1)) * 2 - 1;
+        const normX = Math.abs(u) / spread;
+        const radial = normX >= 1 ? 0 : Math.pow(Math.cos(normX * Math.PI * 0.5), 2.0);
+        const alpha = MathUtils.clamp(radial * vertFade, 0, 1);
+        const o = (y * W + x) * 4;
+        d[o] = 250;
+        d[o + 1] = 248;
+        d[o + 2] = 243;
+        d[o + 3] = Math.round(alpha * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  const tex = new CanvasTexture(c);
+  tex.minFilter = LinearFilter;
+  tex.magFilter = LinearFilter;
+  return tex;
+}
+
+function createLampHaloTexture() {
+  const S = 128;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const g = c.getContext("2d");
+  if (g) {
+    const grad = g.createRadialGradient(S * 0.5, S * 0.5, 2, S * 0.5, S * 0.5, S * 0.5);
+    grad.addColorStop(0, "rgba(255, 254, 248, 1.0)");
+    grad.addColorStop(0.18, "rgba(255, 252, 244, 0.85)");
+    grad.addColorStop(0.45, "rgba(245, 242, 234, 0.22)");
+    grad.addColorStop(1, "rgba(245, 242, 234, 0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, S, S);
+  }
+  return new CanvasTexture(c);
+}
+
+function loadSilverGelatinTexture(url, onReady) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const W = 768;
+    const H = 960;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    if (g) {
+      g.fillStyle = "#080808";
+      g.fillRect(0, 0, W, H);
+
+      const iw = img.naturalWidth || W;
+      const ih = img.naturalHeight || H;
+      const targetAsp = W / H;
+      const srcAsp = iw / ih;
+      let sx = 0;
+      let sy = 0;
+      let sw = iw;
+      let sh = ih;
+      if (srcAsp > targetAsp) {
+        sw = ih * targetAsp;
+        sx = (iw - sw) * 0.5;
+      } else {
+        sh = iw / targetAsp;
+        sy = (ih - sh) * 0.25;
+      }
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+
+      const frame = g.getImageData(0, 0, W, H);
+      const d = frame.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const n = lum / 255;
+        const curved = MathUtils.clamp((n - 0.45) * 1.36 + 0.48, 0, 1);
+        const v = Math.round(curved * 246);
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = Math.round(v * 0.985);
+      }
+      g.putImageData(frame, 0, 0);
+
+      const vig = g.createRadialGradient(W * 0.5, H * 0.46, W * 0.26, W * 0.5, H * 0.5, H * 0.74);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.48)");
+      g.fillStyle = vig;
+      g.fillRect(0, 0, W, H);
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    onReady(tex);
+  };
+  img.src = url;
+}
+
+/**
+ * Brochazo impasto organico de oleo/acrilico sangre de toro con cabeza redondeada de carga espesa,
+ * surcos oscuros chiaroscuro entre cerdas y puntas rasgadas de cerda seca (fiel a Propuesta C).
+ */
+function createBristleImpastoTextures({ seed = 1 } = {}) {
+  const W = 896;
+  const H = 320;
+  const colCanvas = document.createElement("canvas");
+  colCanvas.width = W;
+  colCanvas.height = H;
+  const cg = colCanvas.getContext("2d");
+
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = W;
+  bumpCanvas.height = H;
+  const bg = bumpCanvas.getContext("2d");
+
+  if (cg && bg) {
+    bg.fillStyle = "#000000";
+    bg.fillRect(0, 0, W, H);
+
+    // 1. Base cremosa ahusada con borde irregular (cabeza gruesa a la izquierda, cola seca a la derecha)
+    const drawTaperedCore = (ctx, color, yOff = 0, scaleY = 1) => {
+      ctx.save();
+      ctx.translate(0, yOff);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(34, H * 0.54);
+      ctx.bezierCurveTo(28, H * (0.5 - 0.3 * scaleY), 180, H * (0.41 - 0.3 * scaleY), 440, H * (0.45 - 0.25 * scaleY));
+      ctx.bezierCurveTo(640, H * (0.47 - 0.2 * scaleY), 760, H * (0.48 - 0.1 * scaleY), 802, H * 0.49);
+      ctx.bezierCurveTo(770, H * (0.52 + 0.12 * scaleY), 635, H * (0.55 + 0.22 * scaleY), 425, H * (0.56 + 0.26 * scaleY));
+      ctx.bezierCurveTo(185, H * (0.59 + 0.28 * scaleY), 40, H * (0.57 + 0.26 * scaleY), 34, H * 0.54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // Sombra proyectada densa del labio de pintura sobre la gelatina de plata
+    drawTaperedCore(cg, "rgba(6, 2, 2, 0.62)", 11, 1.04);
+    // Masa principal sangre de toro profunda (evita rojo neon plano)
+    drawTaperedCore(cg, "rgba(112, 8, 12, 0.98)", 0, 0.96);
+    drawTaperedCore(bg, "rgba(148, 148, 148, 1.0)", 0, 0.96);
+
+    // 2. Surcos longitudinales de cerdas gruesas, valles en sombra y colas rasgadas de cerda seca
+    for (let s = 0; s < 96; s += 1) {
+      const t = s / 95;
+      const envelope = Math.sin(t * Math.PI);
+      const yMid = H * (0.24 + t * 0.52) + Math.sin(s * 1.9 + seed) * 4.5;
+      const x0 = 36 + (1 - envelope) * 28 + ((s * 13 + seed * 19) % 28);
+      // Cerdas individuales que se separan en puntas secas hacia el extremo derecho
+      const dryTail = ((s * 37 + seed * 17) % 128);
+      const x1 = W - 22 - dryTail * (1 - envelope * 0.42);
+      const bend = (t - 0.5) * 24 + Math.cos(s * 0.9) * 7;
+      const lw = 1.6 + ((s * 7 + seed * 3) % 7) * (0.48 + envelope * 0.72);
+
+      const tone = (s * 11 + seed * 5) % 14;
+      const col =
+        tone < 4
+          ? "rgba(68, 3, 6, 0.92)"
+          : tone < 10
+            ? "rgba(146, 12, 17, 0.92)"
+            : "rgba(188, 22, 28, 0.88)";
+
+      cg.strokeStyle = col;
+      cg.lineWidth = lw;
+      cg.lineCap = "round";
+      cg.beginPath();
+      cg.moveTo(x0, yMid);
+      cg.bezierCurveTo(W * 0.33, yMid - 15 + bend * 0.4, W * 0.66, yMid + 11 - bend * 0.3, x1, yMid + bend * 0.28);
+      cg.stroke();
+
+      const ridgeB = tone < 4 ? 55 + ((s * 19) % 45) : 145 + ((s * 37) % 110);
+      bg.strokeStyle = `rgba(${ridgeB}, ${ridgeB}, ${ridgeB}, 0.94)`;
+      bg.lineWidth = Math.max(1.3, lw * 0.65);
+      bg.lineCap = "round";
+      bg.beginPath();
+      cg.moveTo(x0, yMid);
+      bg.moveTo(x0, yMid);
+      bg.bezierCurveTo(W * 0.33, yMid - 15 + bend * 0.4, W * 0.66, yMid + 11 - bend * 0.3, x1, yMid + bend * 0.28);
+      bg.stroke();
+    }
+
+    // 3. Cresta humeda de espatula en el borde inferior-izquierdo (acumulacion de carga)
+    cg.strokeStyle = "rgba(198, 26, 32, 0.72)";
+    cg.lineWidth = 5.5;
+    cg.lineCap = "round";
+    cg.beginPath();
+    cg.moveTo(48, H * 0.64);
+    cg.bezierCurveTo(190, H * 0.75, 420, H * 0.72, 610, H * 0.63);
+    cg.stroke();
+  }
+
+  const colorTex = new CanvasTexture(colCanvas);
+  colorTex.colorSpace = SRGBColorSpace;
+  const bumpTex = new CanvasTexture(bumpCanvas);
+  return { colorTex, bumpTex };
+}
+
+/**
+ * Estarcido tipografico S | C 100% horizontal y nitido sobre el primer bastidor (fiel a Propuesta C).
+ */
+function createUprightSicStencilTexture() {
+  const W = 512;
+  const H = 224;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d");
+  if (g) {
+    g.clearRect(0, 0, W, H);
+    g.font = '600 108px "Oswald", "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.shadowColor = "rgba(12, 2, 3, 0.72)";
+    g.shadowBlur = 10;
+    g.fillStyle = "rgba(244, 241, 234, 0.96)";
+    g.fillText("S", W * 0.5 - 92, H * 0.52);
+    g.fillText("C", W * 0.5 + 92, H * 0.52);
+
+    g.shadowBlur = 4;
+    g.fillStyle = "#C91922";
+    g.fillRect(W * 0.5 - 4, H * 0.52 - 46, 8, 92);
   }
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
   return tex;
 }
 
-function createSpotlightConeTexture() {
-  const c = document.createElement("canvas");
-  c.width = 64;
-  c.height = 256;
-  const g = c.getContext("2d");
-  if (g) {
-    const grad = g.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
-    grad.addColorStop(0.35, "rgba(248, 246, 240, 0.36)");
-    grad.addColorStop(0.85, "rgba(243, 241, 235, 0.08)");
-    grad.addColorStop(1, "rgba(243, 241, 235, 0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 64, 256);
-  }
-  return new CanvasTexture(c);
-}
+/**
+ * Construye un convoy ferroviario metropolitano / industrial de 3 vagones acoplados
+ * en acero carbon mate sentado exactamente sobre los rieles izquierdos (fiel a Propuesta C).
+ */
+function buildArchitecturalMetroConsist(metalNormal, metalRough) {
+  const group = new Group();
 
-function createImpastoSlashGeometry(length = 2.1, width = 0.42, thickness = 0.085) {
-  const sh = new Shape();
-  const hl = length * 0.5;
-  const hw = width * 0.5;
-  sh.moveTo(-hl, -hw * 0.65);
-  sh.quadraticCurveTo(-hl * 0.15, hw * 1.15, hl, hw * 0.45);
-  sh.lineTo(hl * 0.88, -hw * 0.95);
-  sh.quadraticCurveTo(0, -hw * 0.35, -hl, -hw * 0.65);
-  sh.closePath();
-  const geo = new ExtrudeGeometry(sh, {
-    depth: thickness,
+  const bodyMat = new MeshStandardMaterial({
+    color: 0x31302e,
+    roughness: 0.56,
+    metalness: 0.24,
+    normalMap: metalNormal,
+    normalScale: new Vector2(0.38, 0.38),
+    roughnessMap: metalRough,
+  });
+
+  const panelRibMat = new MeshStandardMaterial({
+    color: 0x3d3b38,
+    roughness: 0.48,
+    metalness: 0.28,
+  });
+
+  const darkTrimMat = new MeshStandardMaterial({
+    color: 0x171615,
+    roughness: 0.64,
+    metalness: 0.3,
+  });
+
+  const glassMat = new MeshStandardMaterial({
+    color: 0x0b0c0e,
+    roughness: 0.14,
+    metalness: 0.78,
+  });
+
+  // Perfil transversal del vagon con hombros de techo achaflanados/curvos tipo metro
+  const carW = 1.98;
+  const carH = 2.42;
+  const hw = carW * 0.5;
+  const profile = new Shape();
+  profile.moveTo(-hw, 0);
+  profile.lineTo(hw, 0);
+  profile.lineTo(hw, carH - 0.36);
+  profile.quadraticCurveTo(hw, carH, hw - 0.34, carH);
+  profile.lineTo(-hw + 0.34, carH);
+  profile.quadraticCurveTo(-hw, carH, -hw, carH - 0.36);
+  profile.closePath();
+
+  const coachLen = 6.9;
+  const hullGeo = new ExtrudeGeometry(profile, {
+    depth: coachLen,
     bevelEnabled: true,
-    bevelThickness: thickness * 0.35,
-    bevelSize: thickness * 0.3,
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
     bevelSegments: 2,
   });
-  geo.center();
-  return geo;
+  hullGeo.translate(0, 0, -coachLen);
+
+  for (let c = 0; c < 3; c += 1) {
+    const coach = new Group();
+    coach.position.z = -c * (coachLen + 0.42);
+
+    // Casco principal
+    const hull = new Mesh(hullGeo, bodyMat);
+    hull.position.y = 0.38;
+    coach.add(hull);
+
+    // Moldura longitudinal de cintura para captar luz rasante en el costado derecho
+    [-1, 1].forEach((side) => {
+      const beltRail = new Mesh(new BoxGeometry(0.035, 0.055, coachLen - 0.16), panelRibMat);
+      beltRail.position.set(side * (hw + 0.014), 1.18, -coachLen * 0.5);
+      coach.add(beltRail);
+
+      const eavesRail = new Mesh(new BoxGeometry(0.03, 0.05, coachLen - 0.16), panelRibMat);
+      eavesRail.position.set(side * (hw + 0.01), 2.34, -coachLen * 0.5);
+      coach.add(eavesRail);
+    });
+
+    // Bastidor inferior oscuro + bogies y ruedas apoyadas sobre los rieles (x = ±0.44)
+    const underFrame = new Mesh(new BoxGeometry(1.76, 0.24, coachLen - 0.2), darkTrimMat);
+    underFrame.position.set(0, 0.26, -coachLen * 0.5);
+    coach.add(underFrame);
+
+    [-1.15, -coachLen + 1.15].forEach((bz) => {
+      const bogie = new Mesh(new BoxGeometry(1.52, 0.2, 1.35), darkTrimMat);
+      bogie.position.set(0, 0.18, bz);
+      coach.add(bogie);
+
+      [-0.42, 0.42].forEach((wzOff) => {
+        [-0.44, 0.44].forEach((wx) => {
+          const wheel = new Mesh(new CylinderGeometry(0.19, 0.19, 0.08, 12), panelRibMat);
+          wheel.rotation.z = Math.PI * 0.5;
+          wheel.position.set(wx, 0.19, bz + wzOff);
+          coach.add(wheel);
+        });
+      });
+    });
+
+    // Costillas longitudinales en el techo
+    [-0.42, 0, 0.42].forEach((rx) => {
+      const rib = new Mesh(new BoxGeometry(0.07, 0.05, coachLen - 0.4), panelRibMat);
+      rib.position.set(rx, 0.38 + carH + 0.02, -coachLen * 0.5);
+      coach.add(rib);
+    });
+
+    // Puertas dobles corredizas y ventanas laterales con marcos en relieve que atrapan la luz cenital
+    for (let slot = 0; slot < 5; slot += 1) {
+      const sz = -0.78 - slot * 1.32;
+      const isDoor = slot === 1 || slot === 3;
+      [-1, 1].forEach((side) => {
+        if (isDoor) {
+          const doorOuter = new Mesh(new BoxGeometry(0.045, 1.88, 1.02), panelRibMat);
+          doorOuter.position.set(side * (hw + 0.01), 1.34, sz);
+          coach.add(doorOuter);
+
+          const doorRecess = new Mesh(new BoxGeometry(0.05, 1.8, 0.92), darkTrimMat);
+          doorRecess.position.set(side * (hw + 0.014), 1.34, sz);
+          coach.add(doorRecess);
+
+          const doorSeam = new Mesh(new BoxGeometry(0.056, 1.78, 0.025), panelRibMat);
+          doorSeam.position.set(side * (hw + 0.016), 1.34, sz);
+          coach.add(doorSeam);
+
+          [-0.23, 0.23].forEach((dw) => {
+            const dGlass = new Mesh(new BoxGeometry(0.06, 0.84, 0.32), glassMat);
+            dGlass.position.set(side * (hw + 0.018), 1.68, sz + dw);
+            coach.add(dGlass);
+          });
+        } else {
+          const wFrame = new Mesh(new BoxGeometry(0.045, 0.94, 1.06), panelRibMat);
+          wFrame.position.set(side * (hw + 0.01), 1.7, sz);
+          coach.add(wFrame);
+
+          const wGlass = new Mesh(new BoxGeometry(0.055, 0.78, 0.92), glassMat);
+          wGlass.position.set(side * (hw + 0.016), 1.7, sz);
+          coach.add(wGlass);
+        }
+      });
+    }
+
+    // Frente detallado de cabina en el primer vagon (c === 0)
+    if (c === 0) {
+      [-0.54, 0.54].forEach((fx) => {
+        const cabFrame = new Mesh(new BoxGeometry(0.64, 0.88, 0.06), panelRibMat);
+        cabFrame.position.set(fx, 1.74, 0.018);
+        coach.add(cabFrame);
+
+        const cabWin = new Mesh(new BoxGeometry(0.56, 0.78, 0.08), glassMat);
+        cabWin.position.set(fx, 1.74, 0.025);
+        coach.add(cabWin);
+      });
+      const frontDoorFrame = new Mesh(new BoxGeometry(0.44, 1.74, 0.06), panelRibMat);
+      frontDoorFrame.position.set(0, 1.32, 0.016);
+      coach.add(frontDoorFrame);
+
+      const frontDoor = new Mesh(new BoxGeometry(0.36, 1.66, 0.075), darkTrimMat);
+      frontDoor.position.set(0, 1.32, 0.022);
+      coach.add(frontDoor);
+
+      const frontDoorWin = new Mesh(new BoxGeometry(0.22, 0.64, 0.085), glassMat);
+      frontDoorWin.position.set(0, 1.72, 0.028);
+      coach.add(frontDoorWin);
+
+      const destBox = new Mesh(new BoxGeometry(1.18, 0.18, 0.08), glassMat);
+      destBox.position.set(0, 2.38, 0.015);
+      coach.add(destBox);
+
+      const bumper = new Mesh(new BoxGeometry(1.96, 0.22, 0.16), darkTrimMat);
+      bumper.position.set(0, 0.42, 0.08);
+      coach.add(bumper);
+
+      const coupler = new Mesh(new BoxGeometry(0.28, 0.18, 0.36), panelRibMat);
+      coupler.position.set(0, 0.32, 0.2);
+      coach.add(coupler);
+
+      [-0.68, 0.68].forEach((lx) => {
+        const lampRing = new Mesh(new CylinderGeometry(0.105, 0.105, 0.08, 14), panelRibMat);
+        lampRing.rotation.x = Math.PI * 0.5;
+        lampRing.position.set(lx, 0.78, 0.04);
+        coach.add(lampRing);
+
+        const lampLens = new Mesh(new CylinderGeometry(0.07, 0.07, 0.09, 12), glassMat);
+        lampLens.rotation.x = Math.PI * 0.5;
+        lampLens.position.set(lx, 0.78, 0.045);
+        coach.add(lampLens);
+      });
+    } else {
+      const bellow = new Mesh(new BoxGeometry(1.62, 2.1, 0.44), darkTrimMat);
+      bellow.position.set(0, 1.45, 0.22);
+      coach.add(bellow);
+    }
+
+    group.add(coach);
+  }
+
+  return group;
+}
+
+function createChiseledCrystalGeometry(radius = 0.18, height = 1.4, sides = 5, shear = 0.28) {
+  const geo = new CylinderGeometry(radius * 0.68, radius, height * 0.7, sides, 1, false);
+  geo.translate(0, height * 0.35, 0);
+
+  const tipH = height * 0.36;
+  const cone = new ConeGeometry(radius * 0.68, tipH, sides, 1, false);
+  cone.translate(0, height * 0.7 + tipH * 0.5, 0);
+
+  const g1 = geo.toNonIndexed();
+  const g2 = cone.toNonIndexed();
+  const p1 = g1.attributes.position.array;
+  const p2 = g2.attributes.position.array;
+  const merged = new Float32Array(p1.length + p2.length);
+  merged.set(p1, 0);
+  merged.set(p2, p1.length);
+
+  for (let i = 0; i < merged.length; i += 3) {
+    const y = merged[i + 1];
+    if (y > height * 0.52) {
+      merged[i] += (y - height * 0.52) * shear;
+    }
+  }
+
+  const out = new BufferGeometry();
+  out.setAttribute("position", new BufferAttribute(merged, 3));
+  out.computeVertexNormals();
+  g1.dispose();
+  g2.dispose();
+  return out;
 }
 
 if (canvas) {
-  bootStation(canvas);
+  bootChiaroscuroStation(canvas);
 }
 
-function bootStation(canvasEl) {
+function bootChiaroscuroStation(canvasEl) {
   let renderer = null;
   try {
     renderer = new WebGLRenderer({
@@ -358,7 +938,7 @@ function bootStation(canvasEl) {
       powerPreference: "high-performance",
     });
   } catch {
-    if (loaderMsg) loaderMsg.textContent = "WebGL no disponible en este dispositivo.";
+    if (loaderMsg) loaderMsg.textContent = "WebGL no disponible en este navegador.";
     return;
   }
 
@@ -374,41 +954,156 @@ function bootStation(canvasEl) {
 
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.14;
   renderer.setPixelRatio(softwarePacing ? 0.78 : Math.min(window.devicePixelRatio || 1, 1.65));
 
+  window.addEventListener("pagehide", () => {
+    try {
+      renderer.dispose();
+    } catch {
+      // Ignorar al salir
+    }
+  });
+
   const scene = new Scene();
-  const initState = KVS_SPATIAL_STATES.signal;
-  scene.background = new Color(initState.sky);
-  scene.fog = new FogExp2(initState.sky, initState.fogDensity);
+  scene.background = new Color(0x070707);
+  scene.fog = new FogExp2(0x090909, 0.043);
 
-  const camera = new PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.15, 110);
+  const camera = new PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.15, 95);
 
-  // Esquema luminico eficiente de instalacion artistica (3 luces reales + conos volumetricos)
-  const hemiLight = new HemisphereLight(initState.hemiSky, initState.hemiGround, initState.hemiInt);
+  /* ========================================================================
+     1. ILUMINACION CHIAROSCURO REAL + LUMINARIAS VISIBLES Y HACES DE BRUMA
+     ======================================================================== */
+  const hemiLight = new HemisphereLight(0xdedad2, 0x090909, 0.28);
   scene.add(hemiLight);
 
-  const keyLight = new DirectionalLight(initState.keyColor, initState.keyInt);
-  keyLight.position.set(-5.5, 12.5, 7.5);
-  scene.add(keyLight);
+  const frontFill = new DirectionalLight(0xeae6df, 0.36);
+  frontFill.position.set(-0.8, 3.4, 11.5);
+  scene.add(frontFill);
 
-  const faultLight = new PointLight(0xd21f2b, initState.faultInt, 16, 1.5);
-  faultLight.position.set(1.75, 0.8, -0.8);
-  scene.add(faultLight);
+  const beamTex = createSoftVolumetricBeamTexture();
+  const haloTex = createLampHaloTexture();
 
-  // Luz rasante lateral fria para esculpir el volumen de la locomotora izquierda contra el vacio
-  const trainRimLight = new DirectionalLight(0xe6edf7, 1.45);
-  trainRimLight.position.set(-11.5, 6.8, 3.8);
-  scene.add(trainRimLight);
+  const makeVolumetricBeam = (
+    x,
+    topY,
+    z,
+    targetX,
+    targetY,
+    targetZ,
+    widthBottom,
+    opacity,
+    showFixture = true
+  ) => {
+    const start = new Vector3(x, topY, z);
+    const end = new Vector3(targetX, targetY, targetZ);
+    const dir = end.clone().sub(start);
+    const len = dir.length();
+    const mid = start.clone().add(end).multiplyScalar(0.5);
 
-  // Texturas PBR locales (Concrete032 + PaintedMetal004 + Bark007)
+    const holder = new Group();
+    holder.position.copy(mid);
+    holder.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), dir.clone().normalize());
+
+    const mat = new MeshBasicMaterial({
+      map: beamTex,
+      transparent: true,
+      opacity,
+      blending: AdditiveBlending,
+      side: DoubleSide,
+      depthWrite: false,
+    });
+
+    [0, Math.PI * 0.5, Math.PI * 0.25].forEach((rotY) => {
+      const plane = new Mesh(new PlaneGeometry(widthBottom, len), mat);
+      plane.rotation.y = rotY;
+      holder.add(plane);
+    });
+    scene.add(holder);
+
+    if (showFixture) {
+      const halo = new Mesh(
+        new PlaneGeometry(0.56, 0.56),
+        new MeshBasicMaterial({
+          map: haloTex,
+          transparent: true,
+          blending: AdditiveBlending,
+          side: DoubleSide,
+          depthWrite: false,
+        })
+      );
+      halo.position.set(x, topY - 0.03, z);
+      halo.lookAt(0, 1.6, 9.5);
+      scene.add(halo);
+    }
+    return mat;
+  };
+
+  // Foco 1: Crater de Cristal y anden frontal iluminado (como en el primer plano de Propuesta C)
+  const spotCrater = new SpotLight(0xfffaf0, 76, 22, 0.62, 0.94, 1.22);
+  spotCrater.position.set(-0.35, 8.2, 4.6);
+  spotCrater.target.position.set(0.0, 0.0, 3.6);
+  scene.add(spotCrater, spotCrater.target);
+
+  const spotCraterRim = new SpotLight(0xf6f3ec, 64, 18, 0.48, 0.9, 1.2);
+  spotCraterRim.position.set(0.85, 7.0, 0.2);
+  spotCraterRim.target.position.set(0.0, 0.48, 2.05);
+  scene.add(spotCraterRim, spotCraterRim.target);
+
+  // Haces altos superiores en primer plano (entrando desde el techo fuera de cuadro, igual que Propuesta C)
+  makeVolumetricBeam(-1.65, 6.9, 0.8, -2.5, 0.0, -0.4, 4.4, 0.125, false);
+  makeVolumetricBeam(-0.55, 7.2, 1.2, 0.15, 0.0, 2.3, 4.6, 0.115, false);
+
+  // Foco 2: Luz cenital rasante desde el lado del anden sobre el costado derecho del tren y los rieles
+  const spotTrain = new SpotLight(0xf6f4ee, 92, 24, 0.6, 0.92, 1.18);
+  spotTrain.position.set(-1.35, 6.6, 2.4);
+  spotTrain.target.position.set(-3.2, 1.05, -2.2);
+  scene.add(spotTrain, spotTrain.target);
+
+  const spotLeftLedge = new SpotLight(0xf3efe6, 56, 20, 0.56, 0.92, 1.25);
+  spotLeftLedge.position.set(-4.6, 6.8, 2.8);
+  spotLeftLedge.target.position.set(-5.4, 0.0, 1.2);
+  scene.add(spotLeftLedge, spotLeftLedge.target);
+
+  // Foco 3: Luminaria teatral media-izquierda visible en el encuadre superior (como en Propuesta C)
+  makeVolumetricBeam(-1.28, 4.55, -3.35, -1.85, 0.0, -3.75, 3.0, 0.15, true);
+
+  // Foco 4: Luminaria cenital central visible coronando Gesto: Signal con penumbra sedosa (0.96)
+  const spotPlinth = new SpotLight(0xfffcf5, 92, 22, 0.48, 0.96, 1.18);
+  spotPlinth.position.set(0.0, 4.55, -5.65);
+  spotPlinth.target.position.set(0.0, 0.9, -5.65);
+  scene.add(spotPlinth, spotPlinth.target);
+  makeVolumetricBeam(0.0, 4.48, -5.65, 0.0, 0.0, -5.65, 2.85, 0.185, true);
+
+  // Foco 5 y 6: Luminarias oblicuas derechas iluminando los 4 bastidores suspendidos y los rieles derechos
+  const spotGalleryNear = new SpotLight(0xfffaf2, 78, 22, 0.58, 0.9, 1.2);
+  spotGalleryNear.position.set(1.45, 7.6, 2.6);
+  spotGalleryNear.target.position.set(3.4, 1.75, 1.6);
+  scene.add(spotGalleryNear, spotGalleryNear.target);
+  makeVolumetricBeam(1.56, 4.92, -1.75, 3.05, 0.15, -2.05, 3.35, 0.145, true);
+  makeVolumetricBeam(2.75, 7.1, 1.9, 3.25, 0.4, 2.15, 3.2, 0.095, false);
+
+  const spotGalleryFar = new SpotLight(0xf6f3ec, 64, 22, 0.58, 0.9, 1.22);
+  spotGalleryFar.position.set(1.45, 7.8, -3.7);
+  spotGalleryFar.target.position.set(3.4, 1.85, -4.1);
+  scene.add(spotGalleryFar, spotGalleryFar.target);
+
+  // Luz roja profunda en el nucleo del Crater de Cristal
+  const craterCoreLight = new PointLight(0xd21f2b, 18, 3.8, 1.55);
+  craterCoreLight.position.set(0.0, 0.34, 2.05);
+  scene.add(craterCoreLight);
+
+  /* ========================================================================
+     2. ARQUITECTURA SIMETRICA: ANDEN CENTRAL + 2 VIAS + ANDENES EXTERIORES
+     ======================================================================== */
   const texLoader = new TextureLoader();
+  const concreteAlbedo = createArchitecturalConcreteAlbedo();
   const concreteNormal = texLoader.load("./assets/textures/Concrete032/Concrete032_1K-JPG_NormalGL.jpg");
   const concreteRough = texLoader.load("./assets/textures/Concrete032/Concrete032_1K-JPG_Roughness.jpg");
   [concreteNormal, concreteRough].forEach((t) => {
     t.wrapS = RepeatWrapping;
     t.wrapT = RepeatWrapping;
-    t.repeat.set(4, 14);
+    t.repeat.set(3, 16);
   });
 
   const metalNormal = texLoader.load("./assets/textures/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg");
@@ -421,764 +1116,596 @@ function bootStation(canvasEl) {
 
   const barkNormal = texLoader.load("./assets/textures/Bark007/Bark007_1K-JPG_NormalGL.jpg");
 
-  // Materiales escultorico-pictoricos principales
-  const slabLeftMat = new MeshStandardMaterial({
-    color: initState.slabLeftColor,
+  const centralSlabMat = new MeshStandardMaterial({
+    map: concreteAlbedo,
+    normalMap: concreteNormal,
+    normalScale: new Vector2(0.42, 0.42),
+    roughnessMap: concreteRough,
     roughness: 0.86,
     metalness: 0.04,
+  });
+
+  const outerLedgeMat = new MeshStandardMaterial({
+    map: concreteAlbedo,
     normalMap: concreteNormal,
-    normalScale: new Vector2(0.45, 0.45),
-    roughnessMap: concreteRough,
+    normalScale: new Vector2(0.38, 0.38),
+    color: 0xa8a49c,
+    roughness: 0.88,
+    metalness: 0.04,
   });
 
-  const slabRightMat = new MeshStandardMaterial({
-    color: initState.slabRightColor,
-    roughness: 0.78,
-    metalness: 0.08,
+  const slabWallMat = new MeshStandardMaterial({
+    color: 0x45413d,
     normalMap: concreteNormal,
-    normalScale: new Vector2(0.55, 0.55),
-    roughnessMap: concreteRough,
+    roughness: 0.9,
+    metalness: 0.05,
   });
 
-  const darkSteelMat = new MeshStandardMaterial({
-    color: 0x1a1918,
-    roughness: 0.48,
-    metalness: 0.62,
-    normalMap: metalNormal,
-    roughnessMap: metalRough,
-  });
-
-  // Grafito satinado para que el cuerpo de la locomotora refleje la luz cenital y rasante sin envMap HDRI
-  const trainGraphiteMat = new MeshStandardMaterial({
-    color: 0x45423e,
-    roughness: 0.4,
-    metalness: 0.16,
-    normalMap: metalNormal,
-    normalScale: new Vector2(0.65, 0.65),
-  });
-
-  const railChromeMat = new MeshStandardMaterial({
-    color: 0xb9b6b0,
-    roughness: 0.24,
-    metalness: 0.88,
-  });
-
-  const crimsonImpastoMat = new MeshStandardMaterial({
-    color: 0xc91822,
-    emissive: 0x3b0306,
-    emissiveIntensity: 0.35,
-    roughness: 0.32,
-    metalness: 0.08,
-  });
-
-  const crimsonTrainSlashMat = new MeshStandardMaterial({
-    color: 0xd91e2a,
-    emissive: 0x6a060c,
-    emissiveIntensity: 0.64,
-    roughness: 0.28,
-    metalness: 0.06,
-  });
-
-  const obsidianCrystalMat = new MeshStandardMaterial({
-    color: 0x141212,
-    emissive: 0x2a0204,
-    emissiveIntensity: 0.32,
-    roughness: 0.22,
-    metalness: 0.58,
-    flatShading: true,
-  });
-
-  const interactiveTargets = [];
-  const registerNodeHit = (obj, nodeIdx, extra = {}) => {
-    obj.userData = { ...obj.userData, nodeIdx, ...extra };
-    interactiveTargets.push(obj);
-  };
-
-  /* ========================================================================
-     1. ANDEN TECTONICO DIVIDIDO POR FALLA ROJA + TIPOGRAFIA EN LOSA (B + C)
-     ======================================================================== */
-  const leftSlab = new Mesh(new BoxGeometry(5.8, 1.35, 28), slabLeftMat);
-  leftSlab.position.set(-1.75, -0.675, -2.5);
-  scene.add(leftSlab);
-
-  // Bordillo tactil de anden junto a la trinchera ferroviaria izquierda
-  const leftCurb = new Mesh(new BoxGeometry(0.34, 0.22, 28), slabLeftMat);
-  leftCurb.position.set(-4.48, 0.11, -2.5);
-  scene.add(leftCurb);
-
-  const rightSlab = new Mesh(new BoxGeometry(3.2, 1.35, 28), slabRightMat);
-  rightSlab.position.set(3.9, -0.675, -2.5);
-  scene.add(rightSlab);
-
-  // Bordes quebrados a lo largo de la grieta tectonica (x = 1.15 .. 2.3)
-  const faultLipGeo = new BoxGeometry(0.32, 1.38, 1.45);
-  for (let i = 0; i < 16; i += 1) {
-    const fz = -13.5 + i * 1.55;
-    const jagL = new Mesh(faultLipGeo, slabLeftMat);
-    jagL.position.set(1.18 + Math.sin(i * 1.7) * 0.14, -0.68, fz);
-    jagL.rotation.y = Math.sin(i * 2.3) * 0.28;
-    scene.add(jagL);
-
-    const jagR = new Mesh(faultLipGeo, slabRightMat);
-    jagR.position.set(2.26 + Math.cos(i * 1.9) * 0.14, -0.68, fz);
-    jagR.rotation.y = -Math.cos(i * 2.1) * 0.28;
-    scene.add(jagR);
-  }
-
-  // Magma / nucleo luminoso bermellon en el fondo de la falla
-  const faultCoreMat = new MeshBasicMaterial({ color: 0xd21f2b });
-  const faultCore = new Mesh(new PlaneGeometry(1.35, 27.5), faultCoreMat);
-  faultCore.rotation.x = -Math.PI * 0.5;
-  faultCore.position.set(1.72, -1.24, -2.5);
-  scene.add(faultCore);
-
-  // Tipografia constructivista grabada directamente sobre la losa blanca libre de HUD inferior (Propuesta B)
-  const floorTypePlane = new Mesh(
-    new PlaneGeometry(3.7, 1.85),
-    new MeshBasicMaterial({
-      map: createFloorTypographyTexture(),
-      transparent: true,
-      depthWrite: false,
-    })
+  const centralPlatform = new Mesh(
+    new BoxGeometry(4.7, 0.76, 36),
+    [slabWallMat, slabWallMat, centralSlabMat, slabWallMat, slabWallMat, slabWallMat]
   );
-  floorTypePlane.rotation.x = -Math.PI * 0.5;
-  floorTypePlane.position.set(-2.15, 0.015, 1.75);
-  scene.add(floorTypePlane);
+  centralPlatform.position.set(0, -0.38, -5.0);
+  scene.add(centralPlatform);
 
-  /* ========================================================================
-     2. VIAS FERROVIARIAS PARALELAS + TREN EN ACERO MATE E IMPASTO 3D (C + A)
-     ======================================================================== */
-  const buildTrackTrench = (centerX) => {
-    const bed = new Mesh(
-      new BoxGeometry(3.4, 0.2, 32),
-      new MeshStandardMaterial({ color: 0x111010, roughness: 0.92 })
+  [-7.15, 7.15].forEach((lx) => {
+    const outerPlatform = new Mesh(
+      new BoxGeometry(5.2, 0.74, 36),
+      [slabWallMat, slabWallMat, outerLedgeMat, slabWallMat, slabWallMat, slabWallMat]
     );
-    bed.position.set(centerX, -0.96, -2.5);
+    outerPlatform.position.set(lx, -0.39, -5.0);
+    scene.add(outerPlatform);
+  });
+
+  const hallWallMat = new MeshStandardMaterial({ color: 0x111111, roughness: 0.94 });
+  [-9.6, 9.6].forEach((wx) => {
+    const wall = new Mesh(new BoxGeometry(0.3, 12, 36), hallWallMat);
+    wall.position.set(wx, 5.2, -5.0);
+    scene.add(wall);
+
+    for (let pz = 7; pz >= -21; pz -= 3.5) {
+      const pilaster = new Mesh(new BoxGeometry(0.45, 12, 0.32), hallWallMat);
+      pilaster.position.set(wx > 0 ? wx - 0.2 : wx + 0.2, 5.2, pz);
+      scene.add(pilaster);
+    }
+  });
+
+  const railSteelMat = new MeshStandardMaterial({
+    color: 0xb8b5ae,
+    roughness: 0.26,
+    metalness: 0.86,
+  });
+  const railCrownMat = new MeshStandardMaterial({
+    color: 0xf4f2ec,
+    emissive: 0x262523,
+    emissiveIntensity: 0.24,
+    roughness: 0.14,
+    metalness: 0.68,
+  });
+  const sleeperMat = new MeshStandardMaterial({ color: 0x262422, roughness: 0.88 });
+  const ballastMat = new MeshStandardMaterial({ color: 0x141312, roughness: 0.95 });
+
+  const buildRailwayTrack = (centerX) => {
+    const bed = new Mesh(new BoxGeometry(2.24, 0.14, 36), ballastMat);
+    bed.position.set(centerX, -0.78, -5.0);
     scene.add(bed);
 
-    [-0.68, 0.68].forEach((offset) => {
-      const rail = new Mesh(new BoxGeometry(0.09, 0.14, 32), railChromeMat);
-      rail.position.set(centerX + offset, -0.82, -2.5);
+    [-0.44, 0.44].forEach((ro) => {
+      const rail = new Mesh(new BoxGeometry(0.068, 0.11, 36), railSteelMat);
+      rail.position.set(centerX + ro, -0.66, -5.0);
       scene.add(rail);
+
+      // Cabeza pulida del riel que refleja la luz hacia el punto de fuga (fiel a Propuesta C)
+      const crown = new Mesh(new BoxGeometry(0.056, 0.018, 36), railCrownMat);
+      crown.position.set(centerX + ro, -0.6, -5.0);
+      scene.add(crown);
     });
 
-    const sleeperGeo = new BoxGeometry(2.1, 0.08, 0.24);
-    const sleeperMat = new MeshStandardMaterial({ color: 0x22201e, roughness: 0.88 });
-    for (let z = -17; z <= 12; z += 0.95) {
+    const sleeperGeo = new BoxGeometry(1.54, 0.06, 0.18);
+    for (let sz = 11.5; sz >= -21.5; sz -= 0.56) {
       const sl = new Mesh(sleeperGeo, sleeperMat);
-      sl.position.set(centerX, -0.87, z);
+      sl.position.set(centerX, -0.71, sz);
       scene.add(sl);
     }
   };
 
-  buildTrackTrench(-6.35);
-  buildTrackTrench(7.15);
+  buildRailwayTrack(-3.45);
+  buildRailwayTrack(3.45);
 
-  // Grupo del Tren 3D + Trazo Impasto Rojo Escultorico (Propuestas A y C)
-  const trainGroup = new Group();
-  trainGroup.position.set(-6.35, -0.8, -1.8);
-  scene.add(trainGroup);
-
-  // Silueta base inmediata mientras carga sic_rodin_train.glb
-  const trainFallback = new Mesh(new BoxGeometry(2.45, 2.55, 10.2), trainGraphiteMat);
-  trainFallback.position.y = 1.32;
-  trainGroup.add(trainFallback);
-
-  // Brochazo escultorico 3D de acrilico bermellon cruzando el lomo del tren (Propuesta A)
-  const trainSlash = new Mesh(createImpastoSlashGeometry(4.6, 0.96, 0.18), crimsonTrainSlashMat);
-  trainSlash.position.set(0.62, 2.36, 0.55);
-  trainSlash.rotation.set(0.36, 0.54, -0.42);
-  trainGroup.add(trainSlash);
-  registerNodeHit(trainSlash, 1);
-
-  const trainHitBox = new Mesh(
-    new BoxGeometry(2.9, 3.1, 10.6),
-    new MeshBasicMaterial({ visible: false })
-  );
-  trainHitBox.position.y = 1.5;
-  trainGroup.add(trainHitBox);
-  registerNodeHit(trainHitBox, 1);
-
-  const gltfLoader = new GLTFLoader();
-  let loadedModels = 0;
-  const totalModels = 4;
-  const markAssetLoaded = (label) => {
-    loadedModels += 1;
-    if (loaderPct) loaderPct.textContent = `ENSAMBLANDO · ${Math.round((loadedModels / totalModels) * 100)}%`;
-    if (loaderMsg && label) loaderMsg.textContent = label;
-    if (loadedModels >= totalModels) {
-      loaderOverlay?.classList.add("is-done");
-      document.body.dataset.universeReady = "true";
-    }
+  const interactiveTargets = [];
+  const registerHit = (obj, workIdx, extra = {}) => {
+    obj.userData = { ...obj.userData, workIdx, ...extra };
+    interactiveTargets.push(obj);
   };
 
-  window.setTimeout(() => {
-    loaderOverlay?.classList.add("is-done");
-    document.body.dataset.universeReady = "true";
-  }, 2400);
+  /* ========================================================================
+     3. [01] TREN METROPOLITANO DE 3 VAGONES EN CARBON MATE SOBRE VIA IZQUIERDA
+     ======================================================================== */
+  const trainGroup = new Group();
+  trainGroup.position.set(-3.45, -0.61, -0.35);
+  scene.add(trainGroup);
 
-  gltfLoader.load(
-    "./assets/sic_rodin_train.glb",
-    (gltf) => {
-      const model = gltf.scene;
-      model.traverse((ch) => {
-        if (ch.isMesh) {
-          ch.material = trainGraphiteMat;
-        }
-      });
-      const box = new Box3().setFromObject(model);
-      const size = new Vector3();
-      const center = new Vector3();
-      box.getSize(size);
-      box.getCenter(center);
+  const metroConsist = buildArchitecturalMetroConsist(metalNormal, metalRough);
+  trainGroup.add(metroConsist);
 
-      // Alinear eje mayor del tren con la via Z
-      if (size.x > size.z) {
-        model.rotation.y = Math.PI * 0.5;
-        box.setFromObject(model);
-        box.getSize(size);
-        box.getCenter(center);
-      }
-      const scale = 10.8 / Math.max(size.z, size.x, 0.01);
-      model.scale.multiplyScalar(scale);
-      box.setFromObject(model);
-      box.getCenter(center);
-      model.position.set(-center.x, -box.min.y, -center.z);
-      trainFallback.visible = false;
-      trainGroup.add(model);
-      markAssetLoaded("Locomotora en acero carbón montada en vía...");
-    },
-    undefined,
-    () => markAssetLoaded()
+  const trainCabGlow = new PointLight(0xd21f2b, 0.35, 3.2, 1.8);
+  trainCabGlow.position.set(0.0, 1.65, -0.5);
+  trainGroup.add(trainCabGlow);
+
+  const trainHitBox = new Mesh(
+    new BoxGeometry(2.1, 2.75, 16.0),
+    new MeshBasicMaterial({ visible: false })
   );
+  trainHitBox.position.set(0, 1.45, -7.8);
+  trainGroup.add(trainHitBox);
+  registerHit(trainHitBox, 0, { kind: "train" });
 
   /* ========================================================================
-     3. CRATER CENTRAL DE CRISTALES OBSIDIANA / BERMELLON AUDIO-REACTIVOS (C)
+     4. [02] CRATER CENTRAL DE 36 CRISTALES FACETADOS CON CORONA ABIERTA
      ======================================================================== */
   const craterGroup = new Group();
-  craterGroup.position.set(-0.35, 0.01, 3.1);
+  craterGroup.position.set(0.0, 0.0, 2.05);
   scene.add(craterGroup);
 
-  const craterBase = new Mesh(
-    new CircleGeometry(1.55, 24),
-    new MeshStandardMaterial({ color: 0x0c0b0b, roughness: 0.92 })
+  const pitDisc = new Mesh(
+    new CircleGeometry(0.72, 20),
+    new MeshBasicMaterial({ color: 0x050404 })
   );
-  craterBase.rotation.x = -Math.PI * 0.5;
-  craterGroup.add(craterBase);
+  pitDisc.rotation.x = -Math.PI * 0.5;
+  pitDisc.position.y = 0.008;
+  craterGroup.add(pitDisc);
 
-  const crystalSpires = [];
-  for (let i = 0; i < 18; i += 1) {
-    const ring = i < 6 ? 0.34 : 0.82 + (i % 3) * 0.22;
-    const ang = (i / 18) * Math.PI * 2 + (i % 2) * 0.18;
-    const h = i < 6 ? 1.55 + (i % 3) * 0.32 : 0.95 + (i % 4) * 0.26;
-    const r = i < 6 ? 0.21 : 0.15;
-    const geo = new ConeGeometry(r, h, 5);
-    geo.translate(0, h * 0.46, 0);
-    const mat = i % 4 === 0 ? crimsonImpastoMat : obsidianCrystalMat;
-    const spire = new Mesh(geo, mat);
-    spire.position.set(Math.cos(ang) * ring, -0.06, Math.sin(ang) * ring);
-    spire.rotation.z = -Math.cos(ang) * (i < 6 ? 0.18 : 0.44);
-    spire.rotation.x = Math.sin(ang) * (i < 6 ? 0.18 : 0.44);
-    spire.rotation.y = ang;
-    spire.userData = { baseScaleY: 1, band: i % 3 };
-    craterGroup.add(spire);
-    crystalSpires.push(spire);
-    registerNodeHit(spire, 2);
+  const rubbleGeo = new IcosahedronGeometry(0.11, 0);
+  const rubbleMat = new MeshStandardMaterial({
+    color: 0x262422,
+    roughness: 0.84,
+    flatShading: true,
+  });
+  for (let r = 0; r < 22; r += 1) {
+    const ang = (r / 22) * Math.PI * 2 + (r % 3) * 0.11;
+    const rad = 0.64 + (r % 4) * 0.065;
+    const chunk = new Mesh(rubbleGeo, rubbleMat);
+    chunk.position.set(Math.cos(ang) * rad * 1.15, 0.02, Math.sin(ang) * rad * 0.78);
+    chunk.scale.set(1.22, 0.32 + (r % 3) * 0.12, 0.85);
+    chunk.rotation.set(r * 0.5, ang, r * 0.3);
+    craterGroup.add(chunk);
   }
 
-  /* ========================================================================
-     4. SEIS CABLES TENSORES INTERACTIVOS SOBRE LA FALLA (DROP-D · PROPUESTA B)
-     ======================================================================== */
-  const gantryPostMat = darkSteelMat;
-  const gantryBeam = new Mesh(new BoxGeometry(0.24, 0.24, 8.2), gantryPostMat);
-  gantryBeam.position.set(5.25, 4.75, -1.8);
-  scene.add(gantryBeam);
-
-  [-5.6, 2.0].forEach((gz) => {
-    const col = new Mesh(new BoxGeometry(0.22, 5.0, 0.22), gantryPostMat);
-    col.position.set(5.25, 2.4, gz);
-    scene.add(col);
+  const obsidianFacetMat = new MeshStandardMaterial({
+    color: 0x2a292d,
+    emissive: 0x1c0204,
+    emissiveIntensity: 0.18,
+    roughness: 0.2,
+    metalness: 0.54,
+    flatShading: true,
   });
 
-  const SEGMENTS = 20;
-  const faultCables = [];
-  const cableHitMeshes = [];
-
-  for (let c = 0; c < 6; c += 1) {
-    const zPos = 1.4 - c * 1.05;
-    const start = new Vector3(1.68, -0.85, zPos);
-    const end = new Vector3(5.22, 4.68, zPos - 0.55);
-
-    const positions = new Float32Array((SEGMENTS + 1) * 3);
-    const cableGeo = new BufferGeometry();
-    cableGeo.setAttribute("position", new BufferAttribute(positions, 3));
-
-    // Malla tubular ligera de 4 caras actualizada por vertices en vibracion
-    const ribbonPos = new Float32Array(SEGMENTS * 6 * 3);
-    const ribbonGeo = new BufferGeometry();
-    ribbonGeo.setAttribute("position", new BufferAttribute(ribbonPos, 3));
-    const ribbonMat = new MeshBasicMaterial({
-      color: 0xd21f2b,
-      side: DoubleSide,
-    });
-    const ribbonMesh = new Mesh(ribbonGeo, ribbonMat);
-    scene.add(ribbonMesh);
-
-    // Cilindro invisible amplio para facilitar raycast de hover/rasgueo
-    const mid = start.clone().add(end).multiplyScalar(0.5);
-    const len = start.distanceTo(end);
-    const hitCyl = new Mesh(
-      new CylinderGeometry(0.24, 0.24, len, 6),
-      new MeshBasicMaterial({ visible: false })
-    );
-    hitCyl.position.copy(mid);
-    hitCyl.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), end.clone().sub(start).normalize());
-    hitCyl.userData = { cableIndex: c, nodeIdx: 4 };
-    scene.add(hitCyl);
-    cableHitMeshes.push(hitCyl);
-    interactiveTargets.push(hitCyl);
-
-    faultCables.push({
-      index: c,
-      start,
-      end,
-      ribbonGeo,
-      ribbonMat,
-      amp: 0,
-      phase: c * 0.9,
-      lastPluck: 0,
-    });
-  }
-
-  function updateCableGeometry(cable, timeSec) {
-    const arr = cable.ribbonGeo.attributes.position.array;
-    const thick = 0.022 + cable.amp * 0.022;
-    let ptr = 0;
-
-    const ptAt = (idx) => {
-      const u = idx / SEGMENTS;
-      const p = new Vector3().lerpVectors(cable.start, cable.end, u);
-      if (cable.amp > 0.002) {
-        const wave = Math.sin(u * Math.PI) * Math.sin(timeSec * (28 + cable.index * 5) + cable.phase);
-        p.x += wave * cable.amp * 0.22;
-        p.z += wave * cable.amp * 0.16;
-      }
-      return p;
-    };
-
-    for (let s = 0; s < SEGMENTS; s += 1) {
-      const p0 = ptAt(s);
-      const p1 = ptAt(s + 1);
-
-      // Dos triangulos formando cinta gruesa visible desde cualquier angulo
-      const a0 = [p0.x, p0.y - thick, p0.z];
-      const b0 = [p0.x, p0.y + thick, p0.z];
-      const a1 = [p1.x, p1.y - thick, p1.z];
-      const b1 = [p1.x, p1.y + thick, p1.z];
-
-      const tris = [a0, b0, a1, b0, b1, a1];
-      for (const v of tris) {
-        arr[ptr++] = v[0];
-        arr[ptr++] = v[1];
-        arr[ptr++] = v[2];
-      }
-    }
-    cable.ribbonGeo.attributes.position.needsUpdate = true;
-  }
-
-  faultCables.forEach((cb) => updateCableGeometry(cb, 0));
-
-  function pluckCable(idx, power = 0.92, reportStatus = false) {
-    const cb = faultCables[idx];
-    if (!cb) return;
-    const now = performance.now();
-    if (now - cb.lastPluck < 95) return;
-    cb.lastPluck = now;
-    cb.amp = Math.max(cb.amp, power);
-    cb.ribbonMat.color.setHex(0xff424e);
-    session.enableSfxNow();
-    session.sfx.playCablePluck(idx, power);
-    if (reportStatus && statusEl) {
-      statusEl.textContent = `Cuerda 0${idx + 1} en Re menor (Drop-D) pulsada sobre la falla tectónica.`;
-    }
-  }
-
-  function strumAllCables() {
-    faultCables.forEach((_, idx) => {
-      window.setTimeout(() => pluckCable(idx, 0.95), idx * 65);
-    });
-    if (statusEl) statusEl.textContent = "Acorde Drop-D rasgueado sobre los 6 cables de la falla tectónica.";
-  }
-
-  /* ========================================================================
-     5. CUATRO GRANDES LIENZOS B/N COLGADOS CON TRAZOS IMPASTO 3D (PROPUESTA C)
-     ======================================================================== */
-  const HANGING_SPECS = [
-    { z: 3.4, photo: "./assets/v17/live-francisco-bajo-960.webp", slashRot: -0.58 },
-    { z: 0.1, photo: "./assets/v17/live-juan-ataque-760.webp", slashRot: 0.46 },
-    { z: -3.2, photo: "./assets/v17/kvs17-silence-portrait.webp", slashRot: -0.52 },
-    { z: -6.5, photo: "./assets/v17/banda-shuffle-stage.webp", slashRot: 0.38 },
-  ];
-
-  const hangingFrames = [];
-  const wireMat = new MeshBasicMaterial({ color: 0x6e6a64 });
-
-  HANGING_SPECS.forEach((spec, idx) => {
-    const pivot = new Group();
-    pivot.position.set(4.65, 9.8, spec.z);
-    scene.add(pivot);
-
-    // Dos cables verticales de acero desde el techo hasta el bastidor
-    [-0.85, 0.85].forEach((wz) => {
-      const wire = new Mesh(new CylinderGeometry(0.01, 0.01, 5.8, 4), wireMat);
-      wire.position.set(0, -2.9, wz);
-      pivot.add(wire);
-    });
-
-    const boardGroup = new Group();
-    boardGroup.position.set(0, -6.95, 0);
-    boardGroup.rotation.y = -Math.PI * 0.5 - 0.08;
-    pivot.add(boardGroup);
-
-    const backing = new Mesh(
-      new BoxGeometry(2.35, 3.05, 0.08),
-      new MeshStandardMaterial({ color: 0x111010, roughness: 0.82 })
-    );
-    boardGroup.add(backing);
-
-    const photoTex = texLoader.load(spec.photo);
-    photoTex.colorSpace = SRGBColorSpace;
-    const artPlane = new Mesh(
-      new PlaneGeometry(2.22, 2.92),
-      new MeshStandardMaterial({
-        map: photoTex,
-        roughness: 0.68,
-        metalness: 0.04,
-      })
-    );
-    artPlane.position.z = 0.046;
-    boardGroup.add(artPlane);
-
-    // Brochazo impasto rojo 3D en relieve flotando frente al lienzo colgado (Propuesta C)
-    const slashMesh = new Mesh(createImpastoSlashGeometry(2.45, 0.44, 0.09), crimsonImpastoMat);
-    slashMesh.position.set(0, -0.05, 0.11);
-    slashMesh.rotation.z = spec.slashRot;
-    boardGroup.add(slashMesh);
-
-    registerNodeHit(backing, 5);
-    registerNodeHit(artPlane, 5);
-    registerNodeHit(slashMesh, 5);
-
-    hangingFrames.push({
-      pivot,
-      phase: idx * 1.2,
-      swayBoost: 0,
-    });
-  });
-
-  /* ========================================================================
-     6. CINCO HACES CENITALES VOLUMETRICOS TEATRALES (PROPUESTA C)
-     ======================================================================== */
-  const coneTex = createSpotlightConeTexture();
-  const coneMat = new MeshBasicMaterial({
-    map: coneTex,
-    transparent: true,
-    opacity: initState.coneOpacity,
-    blending: AdditiveBlending,
-    side: DoubleSide,
-    depthWrite: false,
-  });
-
-  const SPOT_POSITIONS = [
-    [-0.35, 3.1, 2.3],   // Sobre el Crater de Cristal
-    [-0.2, -5.6, 2.1],   // Sobre Gesto: Signal al fondo
-    [-5.4, -1.5, 2.5],   // Sobre el Tren e Impasto
-    [4.2, -1.5, 2.4],    // Sobre los Lienzos Colgados
-    [-3.0, -2.5, 1.9],   // Sobre Gesto: Silence
-  ];
-
-  const poolMat = new MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0.09,
-    depthWrite: false,
-  });
-
-  SPOT_POSITIONS.forEach(([sx, sz, radius]) => {
-    const coneH = 10.6;
-    const cone = new Mesh(new ConeGeometry(radius, coneH, 20, 1, true), coneMat);
-    cone.position.set(sx, coneH * 0.5, sz);
-    scene.add(cone);
-
-    const lampDot = new Mesh(
-      new CircleGeometry(0.22, 12),
-      new MeshBasicMaterial({ color: 0xfffaf0, side: DoubleSide })
-    );
-    lampDot.rotation.x = Math.PI * 0.5;
-    lampDot.position.set(sx, coneH - 0.05, sz);
-    scene.add(lampDot);
-
-    const pool = new Mesh(new CircleGeometry(radius * 0.92, 20), poolMat);
-    pool.rotation.x = -Math.PI * 0.5;
-    pool.position.set(sx, 0.014, sz);
-    scene.add(pool);
-  });
-
-  /* ========================================================================
-     7. TRIADA ESCULTORICA MESHY (SIGNAL · SILENCE · TRACE) CON EXPANSION 3D
-     ======================================================================== */
-  const plasterMat = new MeshStandardMaterial({
-    color: 0xf1eee6,
-    roughness: 0.88,
-    metalness: 0.02,
-    normalMap: concreteNormal,
-  });
-
-  const signalPigmentMat = new MeshStandardMaterial({
-    color: 0xc61720,
-    emissive: 0x3b0205,
+  const deepGarnetFacetMat = new MeshStandardMaterial({
+    color: 0x3f0a0f,
+    emissive: 0x5c050a,
     emissiveIntensity: 0.34,
-    roughness: 0.36,
-    metalness: 0.08,
+    roughness: 0.18,
+    metalness: 0.46,
+    flatShading: true,
   });
 
-  const traceBasaltMat = new MeshStandardMaterial({
-    color: 0x191817,
-    roughness: 0.68,
-    metalness: 0.22,
-    normalMap: barkNormal,
-  });
+  const crystalShards = [];
+  const SHARD_COUNT = 36;
 
-  const sculptures = {};
+  for (let i = 0; i < SHARD_COUNT; i += 1) {
+    const tier = i < 10 ? 0 : i < 24 ? 1 : 2;
+    const tierIdx = tier === 0 ? i : tier === 1 ? i - 10 : i - 24;
+    const tierTotal = tier === 0 ? 10 : tier === 1 ? 14 : 12;
 
-  function buildExpandableSculpture({
-    key,
-    glbUrl,
-    pos,
-    plinthColor,
-    material,
-    shardMatA,
-    shardMatB,
-    nodeIdx,
-    targetHeight = 2.35,
-  }) {
-    const root = new Group();
-    root.position.set(...pos);
-    scene.add(root);
+    const ang = (tierIdx / tierTotal) * Math.PI * 2 + tier * 0.35 + Math.sin(i * 2.1) * 0.1;
+    // Corona abierta en V en el centro para enmarcar limpio el pedestal de Gesto: Signal al fondo
+    const lateralWeight = Math.abs(Math.cos(ang));
+    const radiusPos =
+      tier === 0
+        ? 0.18 + (i % 3) * 0.055
+        : tier === 1
+          ? 0.39 + (i % 3) * 0.075
+          : 0.62 + (i % 3) * 0.08;
+    const rawH =
+      tier === 0
+        ? 0.72 + lateralWeight * 0.48 + (i % 3) * 0.09
+        : tier === 1
+          ? 0.6 + lateralWeight * 0.34 + (i % 4) * 0.08
+          : 0.32 + (i % 3) * 0.09;
+    const thick = tier === 0 ? 0.105 : tier === 1 ? 0.092 : 0.068;
+    const tilt =
+      tier === 0
+        ? 0.24 + lateralWeight * 0.12 + (i % 3) * 0.05
+        : tier === 1
+          ? 0.5 + (i % 3) * 0.08
+          : 0.96 + (i % 3) * 0.12;
 
-    // Pedestal museografico limpio
-    const plinth = new Mesh(
-      new BoxGeometry(1.35, 0.36, 1.35),
-      new MeshStandardMaterial({ color: plinthColor, roughness: 0.78 })
+    const geo = createChiseledCrystalGeometry(
+      thick,
+      rawH,
+      i % 2 === 0 ? 5 : 6,
+      (i % 2 === 0 ? 1 : -1) * 0.22
     );
-    plinth.position.y = 0.18;
-    root.add(plinth);
+    const mat = i % 3 === 0 ? deepGarnetFacetMat : obsidianFacetMat;
+    const pivot = new Group();
+    pivot.position.set(Math.cos(ang) * radiusPos * 1.15, -0.04, Math.sin(ang) * radiusPos * 0.78);
+    pivot.rotation.y = -ang;
+    pivot.rotation.z = -tilt;
 
-    const bodyPivot = new Group();
-    bodyPivot.position.y = 1.55;
-    root.add(bodyPivot);
+    const crystalMesh = new Mesh(geo, mat);
+    crystalMesh.rotation.y = i * 0.8;
+    pivot.add(crystalMesh);
+    craterGroup.add(pivot);
 
-    const fallback = new Mesh(new IcosahedronGeometry(0.75, 1), material);
-    bodyPivot.add(fallback);
+    const shardEntry = {
+      pivot,
+      mesh: crystalMesh,
+      band: tier,
+      baseTilt: -tilt,
+      hoverBoost: 0,
+      phase: i * 0.65,
+    };
+    crystalShards.push(shardEntry);
+    registerHit(crystalMesh, 1, { kind: "crystal", shardIdx: i });
+  }
 
-    // Fragmentos satelite que se separan radialmente al expandir la obra
-    const shards = [];
-    const shardGeo = new IcosahedronGeometry(0.16, 0);
-    for (let i = 0; i < 10; i += 1) {
-      const theta = (i / 10) * Math.PI * 2;
-      const phi = -0.5 + (i % 4) * 0.36;
-      const dir = new Vector3(
-        Math.cos(theta) * Math.cos(phi),
-        Math.sin(phi) + 0.15,
-        Math.sin(theta) * Math.cos(phi)
-      ).normalize();
+  /* ========================================================================
+     5. [03] CUATRO BASTIDORES MONUMENTALES B/N COLGADOS CON IMPASTO 3D
+     ======================================================================== */
+  const wireMat = new MeshBasicMaterial({ color: 0x8a8680 });
+  const frameBackMat = new MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.86 });
+  const uprightSicTex = createUprightSicStencilTexture();
+  const hangingCanvases = [];
 
-      const sm = new Mesh(shardGeo, i % 3 === 0 ? shardMatB : shardMatA);
-      sm.scale.set(1.2, 0.55 + (i % 3) * 0.25, 0.85);
-      sm.rotation.set(i * 0.7, i * 1.1, i * 0.4);
-      sm.position.copy(dir).multiplyScalar(0.55);
-      sm.userData = { dir, baseDist: 0.55 + (i % 3) * 0.12 };
-      bodyPivot.add(sm);
-      shards.push(sm);
+  GALLERY_CANVAS_SPECS.forEach((spec, idx) => {
+    const ceilingPivot = new Group();
+    ceilingPivot.position.set(3.38, 8.9, spec.z);
+    scene.add(ceilingPivot);
+
+    const dropDist = 6.76;
+    const wireSpread = spec.w * 0.36;
+    [-wireSpread, wireSpread].forEach((wz) => {
+      const wire = new Mesh(new CylinderGeometry(0.0085, 0.0085, dropDist, 4), wireMat);
+      wire.position.set(0, -dropDist * 0.5 + 0.6, wz);
+      ceilingPivot.add(wire);
+    });
+
+    const board = new Group();
+    board.position.set(0, -dropDist, 0);
+    board.rotation.y = -Math.PI * 0.5;
+    ceilingPivot.add(board);
+
+    const slab = new Mesh(new BoxGeometry(spec.w, spec.h, 0.055), frameBackMat);
+    board.add(slab);
+
+    const photoMat = new MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.62,
+      metalness: 0.04,
+    });
+    loadSilverGelatinTexture(spec.photo, (bwTex) => {
+      photoMat.map = bwTex;
+      photoMat.needsUpdate = true;
+    });
+
+    const photoPlane = new Mesh(new PlaneGeometry(spec.w - 0.03, spec.h - 0.03), photoMat);
+    photoPlane.position.z = 0.03;
+    board.add(photoPlane);
+
+    const { colorTex, bumpTex } = createBristleImpastoTextures({
+      seed: idx + 1,
+    });
+
+    const slashGeo = new PlaneGeometry(spec.w * 1.04 * spec.slashScale, 0.8 * spec.slashScale, 32, 10);
+    const posAttr = slashGeo.attributes.position;
+    for (let v = 0; v < posAttr.count; v += 1) {
+      const px = posAttr.getX(v);
+      const py = posAttr.getY(v);
+      const normX = px / (spec.w * 0.53);
+      const normY = py / 0.4;
+      const dome = Math.max(0, 1 - normX * normX * 0.65) * Math.max(0, 1 - normY * normY);
+      const ridge = Math.sin(py * 24 + idx * 1.7) * 0.012 * dome;
+      posAttr.setZ(v, dome * 0.046 + ridge);
     }
+    slashGeo.computeVertexNormals();
 
-    const hitSphere = new Mesh(
-      new IcosahedronGeometry(1.35, 1),
-      new MeshBasicMaterial({ visible: false })
-    );
-    bodyPivot.add(hitSphere);
-    registerNodeHit(hitSphere, nodeIdx, { sculptureKey: key });
+    const slashMat = new MeshStandardMaterial({
+      map: colorTex,
+      bumpMap: bumpTex,
+      bumpScale: 0.058,
+      transparent: true,
+      alphaTest: 0.05,
+      roughness: 0.3,
+      metalness: 0.05,
+      emissive: new Color(0x1e0103),
+      emissiveIntensity: 0.08,
+    });
+
+    const slashMesh = new Mesh(slashGeo, slashMat);
+    slashMesh.position.set(0, -0.06, 0.046);
+    slashMesh.rotation.z = spec.slashAngle;
+    board.add(slashMesh);
+
+    // Estarcido S | C 100% horizontal (rotation.z = 0) flotando 2mm sobre la cresta del impasto en Bastidor 01
+    if (spec.withSicStencil) {
+      const stencilPlane = new Mesh(
+        new PlaneGeometry(0.68, 0.3),
+        new MeshBasicMaterial({
+          map: uprightSicTex,
+          transparent: true,
+          depthWrite: false,
+        })
+      );
+      stencilPlane.position.set(-0.04, -0.04, 0.105);
+      board.add(stencilPlane);
+    }
 
     const entry = {
-      key,
-      root,
-      bodyPivot,
-      shards,
-      expanded: false,
-      spread: 0,
-      recoil: 0,
+      idx,
+      spec,
+      ceilingPivot,
+      slashMat,
+      angle: 0,
+      vel: 0,
+      phase: idx * 1.35,
     };
-    sculptures[key] = entry;
+    hangingCanvases.push(entry);
+
+    registerHit(slab, 2, { kind: "canvas", canvasIdx: idx });
+    registerHit(photoPlane, 2, { kind: "canvas", canvasIdx: idx });
+    registerHit(slashMesh, 2, { kind: "canvas", canvasIdx: idx });
+  });
+
+  /* ========================================================================
+     6. [04] ESCULTURA EN PEDESTAL DE FUGA (SIGNAL / SILENCE / TRACE)
+     ======================================================================== */
+  const gltfLoader = new GLTFLoader();
+
+  const plinthRoot = new Group();
+  plinthRoot.position.set(0.0, 0.0, -5.65);
+  scene.add(plinthRoot);
+
+  const plinthMat = new MeshStandardMaterial({
+    color: 0xe6e2d8,
+    roughness: 0.72,
+    metalness: 0.04,
+    normalMap: concreteNormal,
+  });
+  const plinthMesh = new Mesh(new BoxGeometry(1.06, 0.24, 1.06), plinthMat);
+  plinthMesh.position.y = 0.12;
+  plinthRoot.add(plinthMesh);
+
+  const sculptureStage = new Group();
+  sculptureStage.position.y = 1.24;
+  plinthRoot.add(sculptureStage);
+
+  const sculptureMaterials = {
+    signal: new MeshStandardMaterial({
+      color: 0xb61118,
+      emissive: 0x260204,
+      emissiveIntensity: 0.22,
+      roughness: 0.34,
+      metalness: 0.06,
+      normalMap: concreteNormal,
+      normalScale: new Vector2(0.18, 0.18),
+    }),
+    silence: new MeshStandardMaterial({
+      color: 0xece8df,
+      roughness: 0.86,
+      metalness: 0.02,
+      normalMap: concreteNormal,
+    }),
+    trace: new MeshStandardMaterial({
+      color: 0x1d1c1b,
+      roughness: 0.6,
+      metalness: 0.24,
+      normalMap: barkNormal,
+    }),
+  };
+
+  // Escultura de respaldo expresionista mientras termina la descarga de gesture-signal.glb
+  const fallbackSculpture = new Group();
+  [
+    { y: -0.45, rx: 0.2, rz: -0.35, sx: 0.36, sy: 0.72, sz: 0.28 },
+    { y: 0.12, rx: -0.25, rz: 0.48, sx: 0.52, sy: 0.64, sz: 0.32 },
+    { y: 0.62, rx: 0.15, rz: -0.18, sx: 0.28, sy: 0.56, sz: 0.26 },
+  ].forEach((seg) => {
+    const m = new Mesh(new BoxGeometry(seg.sx, seg.sy, seg.sz), sculptureMaterials.signal);
+    m.position.y = seg.y;
+    m.rotation.set(seg.rx, 0.3, seg.rz);
+    fallbackSculpture.add(m);
+  });
+  sculptureStage.add(fallbackSculpture);
+
+  const plinthShards = [];
+  const shardGeo = new IcosahedronGeometry(0.13, 0);
+  for (let s = 0; s < 10; s += 1) {
+    const theta = (s / 10) * Math.PI * 2;
+    const phi = -0.45 + (s % 4) * 0.34;
+    const dir = new Vector3(
+      Math.cos(theta) * Math.cos(phi),
+      Math.sin(phi) + 0.12,
+      Math.sin(theta) * Math.cos(phi)
+    ).normalize();
+    const sm = new Mesh(shardGeo, s % 2 === 0 ? sculptureMaterials.signal : obsidianFacetMat);
+    sm.scale.set(1.15, 0.52, 0.8);
+    sm.rotation.set(s * 0.8, s * 1.1, s * 0.5);
+    sm.userData = { dir };
+    sm.visible = false;
+    sculptureStage.add(sm);
+    plinthShards.push(sm);
+  }
+
+  let plinthExpanded = false;
+  let plinthSpread = 0;
+  let plinthRecoil = 0;
+  let plinthSwapScale = 1;
+
+  const plinthHit = new Mesh(
+    new IcosahedronGeometry(1.15, 1),
+    new MeshBasicMaterial({ visible: false })
+  );
+  sculptureStage.add(plinthHit);
+  registerHit(plinthHit, 3, { kind: "plinth" });
+
+  const sculptureModels = {};
+  const loadingKeys = new Set();
+
+  const finishInitialBoot = () => {
+    if (loaderPct) loaderPct.textContent = "GALERÍA 3D LISTA";
+    loaderOverlay?.classList.add("is-done");
+    document.body.dataset.universeReady = "true";
+  };
+
+  // Fallback de seguridad en caso de red lenta; normalmente ensurePlinthSculptureLoaded finaliza al montar el GLB
+  window.setTimeout(finishInitialBoot, 7000);
+
+  function ensurePlinthSculptureLoaded(key, isInitial = false) {
+    const spec = PLINTH_SCULPTURE_SPECS[key];
+    if (!spec || sculptureModels[key] || loadingKeys.has(key)) return;
+    loadingKeys.add(key);
 
     gltfLoader.load(
-      glbUrl,
+      spec.glbUrl,
       (gltf) => {
+        loadingKeys.delete(key);
         const model = gltf.scene;
+        const mat = sculptureMaterials[key] || sculptureMaterials.signal;
         model.traverse((ch) => {
-          if (ch.isMesh) ch.material = material;
+          if (ch.isMesh) ch.material = mat;
         });
         const box = new Box3().setFromObject(model);
         const size = new Vector3();
         const center = new Vector3();
         box.getSize(size);
         box.getCenter(center);
-        const sc = targetHeight / Math.max(size.x, size.y, size.z, 0.01);
+        const targetH = 1.92;
+        const sc = targetH / Math.max(size.x, size.y, size.z, 0.01);
         model.scale.multiplyScalar(sc);
         model.position.set(-center.x * sc, -center.y * sc, -center.z * sc);
-        fallback.visible = false;
-        bodyPivot.add(model);
-        markAssetLoaded(`Escultura ${key.toUpperCase()} integrada...`);
+        model.visible = activePlinthKey === key;
+        sculptureModels[key] = model;
+        sculptureStage.add(model);
+        if (activePlinthKey === key) fallbackSculpture.visible = false;
+        if (isInitial) finishInitialBoot();
       },
       undefined,
-      () => markAssetLoaded()
+      () => {
+        loadingKeys.delete(key);
+        if (isInitial) finishInitialBoot();
+      }
     );
   }
 
-  buildExpandableSculpture({
-    key: "signal",
-    glbUrl: "./assets/gesture/gesture-signal.glb",
-    pos: [-0.2, 0, -5.6],
-    plinthColor: 0xf1eee6,
-    material: signalPigmentMat,
-    shardMatA: obsidianCrystalMat,
-    shardMatB: crimsonImpastoMat,
-    nodeIdx: 3,
-    targetHeight: 2.5,
-  });
+  // Cargar unicamente la escultura activa inicial (Signal, 9.4 MB) sin competir por ancho de banda;
+  // Silence y Trace se cargan bajo demanda cuando el visitante las selecciona en el pedestal.
+  ensurePlinthSculptureLoaded("signal", true);
 
-  buildExpandableSculpture({
-    key: "silence",
-    glbUrl: "./assets/gesture/gesture-silence.glb",
-    pos: [-3.1, 0, -2.4],
-    plinthColor: 0x151413,
-    material: plasterMat,
-    shardMatA: plasterMat,
-    shardMatB: obsidianCrystalMat,
-    nodeIdx: 6,
-    targetHeight: 2.2,
-  });
+  function setPlinthSculpture(nextKey) {
+    if (!PLINTH_SCULPTURE_SPECS[nextKey]) return;
+    activePlinthKey = nextKey;
+    ensurePlinthSculptureLoaded(nextKey, false);
 
-  buildExpandableSculpture({
-    key: "trace",
-    glbUrl: "./assets/gesture/gesture-trace.glb",
-    pos: [-2.7, 0, -8.4],
-    plinthColor: 0xdad5ca,
-    material: traceBasaltMat,
-    shardMatA: traceBasaltMat,
-    shardMatB: crimsonImpastoMat,
-    nodeIdx: 6,
-    targetHeight: 2.25,
-  });
+    Object.entries(sculptureModels).forEach(([k, m]) => {
+      m.visible = k === nextKey;
+    });
+    fallbackSculpture.visible = !sculptureModels[nextKey];
+    fallbackSculpture.children.forEach((ch) => {
+      ch.material = sculptureMaterials[nextKey];
+    });
+    plinthSwapScale = 0.74;
+    plinthRecoil = 0.85;
 
-  // Banco brutalista con 4 cassettes magneticos junto a Silence & Trace
-  const bench = new Mesh(new BoxGeometry(1.8, 0.48, 0.72), darkSteelMat);
-  bench.position.set(-3.1, 0.24, -4.8);
-  scene.add(bench);
-  for (let k = 0; k < 4; k += 1) {
-    const cas = new Mesh(
-      new BoxGeometry(0.28, 0.05, 0.18),
-      k % 2 === 0 ? crimsonImpastoMat : plasterMat
-    );
-    cas.position.set(-3.55 + k * 0.3, 0.51, -4.8);
-    cas.rotation.y = (k - 1.5) * 0.18;
-    scene.add(cas);
-    registerNodeHit(cas, 6);
+    const callout04 = calloutDomItems[3];
+    if (callout04?.labelSpan) {
+      callout04.labelSpan.innerHTML = `<em>[04]</em> ${PLINTH_SCULPTURE_SPECS[nextKey].title}`;
+    }
+
+    session.enableSfxNow();
+    session.sfx.playModeShift();
+    refreshCuratorSheet();
   }
 
-  // Polvo atmosferico sutil
-  const dustCount = softwarePacing ? 90 : 220;
+  // Polvo atmosferico suspendido en los haces de luz
+  const dustCount = softwarePacing ? 75 : 190;
   const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i += 1) {
-    dustPos[i * 3] = (Math.random() - 0.5) * 18;
-    dustPos[i * 3 + 1] = 0.3 + Math.random() * 7.5;
-    dustPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+    dustPos[i * 3] = (Math.random() - 0.5) * 11;
+    dustPos[i * 3 + 1] = 0.25 + Math.random() * 6.8;
+    dustPos[i * 3 + 2] = -9 + Math.random() * 15;
   }
   const dustGeo = new BufferGeometry();
   dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
   const dustMat = new PointsMaterial({
     color: 0xf3f1eb,
-    size: 0.035,
+    size: 0.026,
     transparent: true,
-    opacity: 0.32,
+    opacity: 0.25,
     depthWrite: false,
   });
   const dustPoints = new Points(dustGeo, dustMat);
   scene.add(dustPoints);
 
   /* ========================================================================
-     8. MARCADORES ESPACIALES PROYECTADOS EN 3D [01]-[07] & BRUJULA COMPACTA
+     7. CALLOUTS ARQUITECTONICOS FINOS 1PX ([04] GESTO: SIGNAL · PROPUESTA C)
      ======================================================================== */
-  const markerDomItems = [];
+  const calloutDomItems = [];
 
   if (markersLayer) {
-    markersLayer.innerHTML = STATION_NODES.map(
-      (n, idx) => `
-      <button type="button" class="uni-marker ${idx === 0 ? "is-active" : ""}" data-marker-idx="${idx}" aria-label="Enfocar [${n.code}] ${n.shortName}">
-        <span class="uni-marker__dot"></span>
-        <span class="uni-marker__line"></span>
-        <span class="uni-marker__tag">
-          <em>[${n.code}]</em>
-          <span class="uni-marker__name">${n.shortName}</span>
+    markersLayer.innerHTML = STATION_WORKS.map((w, idx) => {
+      const polyPoints =
+        w.armSide === "left" ? "196,54 158,20 0,20" : "0,54 38,20 196,20";
+      return `
+      <button
+        type="button"
+        class="uni-callout uni-callout--${w.armSide} ${w.featuredInOverview ? "is-featured" : ""}"
+        data-callout-idx="${idx}"
+        aria-label="Inspeccionar [${w.code}] ${w.calloutTitle}"
+      >
+        <span class="uni-callout__dot"></span>
+        <span class="uni-callout__code">[${w.code}]</span>
+        <span class="uni-callout__arm" aria-hidden="true">
+          <svg class="uni-callout__svg" viewBox="0 0 196 54">
+            <polyline points="${polyPoints}"></polyline>
+          </svg>
+          <span class="uni-callout__label"><em>[${w.code}]</em> ${w.calloutTitle}</span>
         </span>
-      </button>`
-    ).join("");
+      </button>`;
+    }).join("");
 
-    Array.from(markersLayer.querySelectorAll(".uni-marker")).forEach((el) => {
-      const idx = Number(el.getAttribute("data-marker-idx") || 0);
+    Array.from(markersLayer.querySelectorAll(".uni-callout")).forEach((el) => {
+      const idx = Number(el.getAttribute("data-callout-idx") || 0);
       el.addEventListener("click", (e) => {
         e.stopPropagation();
-        selectNode(idx, { openCard: true });
+        focusWork(idx, { openSheet: true });
       });
-      markerDomItems.push({ el, idx, world: new Vector3(...STATION_NODES[idx].markerPos) });
-    });
-  }
-
-  if (compassHost) {
-    compassHost.innerHTML = STATION_NODES.map(
-      (n, idx) =>
-        `<button type="button" class="uni-compass-dot ${idx === 0 ? "is-active" : ""}" data-compass-idx="${idx}" title="[${n.code}] ${n.shortName}">${n.code}</button>`
-    ).join("");
-
-    Array.from(compassHost.querySelectorAll(".uni-compass-dot")).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectNode(Number(btn.getAttribute("data-compass-idx") || 0), { openCard: true });
+      calloutDomItems.push({
+        el,
+        idx,
+        labelSpan: el.querySelector(".uni-callout__label"),
+        world: new Vector3(...STATION_WORKS[idx].markerPos),
+        lastX: -999,
+        lastY: -999,
+        lastVis: null,
       });
     });
   }
-
-  document.querySelectorAll("[data-drawer-node]").forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      selectNode(Number(link.getAttribute("data-drawer-node") || 0), { openCard: true });
-    });
-  });
 
   /* ========================================================================
-     9. CONTROL DE CAMARA (ORBITA / CAMINAR WASD+JOYSTICK / TOUR) & INTERACCION
+     8. CAMARA, FICHA CURATORIAL DISCRETA E INTERACCIONES FISICAS 3D
      ======================================================================== */
-  let camMode = "orbit"; // "orbit" | "walk" | "tour"
-  let activeKvs = "signal";
-  let targetVec = new Vector3(...STATION_NODES[0].target);
-  let currentTarget = targetVec.clone();
+  let camMode = "orbit";
+  const targetVec = new Vector3(...OVERVIEW_CAMERA.target);
+  const currentTarget = targetVec.clone();
 
-  let orbitYaw = STATION_NODES[0].orbit.yaw;
-  let orbitPitch = STATION_NODES[0].orbit.pitch;
-  let orbitDist = STATION_NODES[0].orbit.dist;
+  let orbitYaw = OVERVIEW_CAMERA.orbit.yaw;
+  let orbitPitch = OVERVIEW_CAMERA.orbit.pitch;
+  let orbitDist = OVERVIEW_CAMERA.orbit.dist;
   let curYaw = orbitYaw;
   let curPitch = orbitPitch;
   let curDist = orbitDist;
 
-  const walkPos = new Vector3(...STATION_NODES[0].walkPos);
+  const walkPos = new Vector3(...OVERVIEW_CAMERA.walkPos);
   let walkYaw = 0;
   let walkPitch = 0;
   const keys = {};
@@ -1186,146 +1713,181 @@ function bootStation(canvasEl) {
   let joyY = 0;
 
   let tourClock = 0;
-  let trainPulse = 0;
-  let craterPulse = 0;
+  let trainImpulse = 0;
+  let craterSeismic = 0;
 
-  function setMonographVisible(visible) {
+  function setCuratorSheetOpen(open) {
     if (!monographEl) return;
-    monographEl.classList.toggle("is-collapsed", !visible);
-    toggleMonographBtn?.setAttribute("aria-pressed", String(visible));
+    monographEl.classList.toggle("is-collapsed", !open);
+    toggleMonographBtn?.setAttribute("aria-pressed", String(open));
   }
 
-  function syncNodeActionLabel(node = STATION_NODES[activeNodeIndex]) {
-    if (!nodeInteractBtn || !node) return;
-    if (node.actionType === "expand-signal") {
-      nodeInteractBtn.textContent = sculptures.signal?.expanded
+  function syncActionLabel() {
+    if (!nodeInteractBtn) return;
+    const work = STATION_WORKS[activeWorkIndex];
+    if (!work) return;
+    if (work.actionType === "expand-plinth") {
+      nodeInteractBtn.textContent = plinthExpanded
         ? "Contraer Fragmentos"
         : "Expandir Fragmentos";
-    } else if (node.actionType === "expand-all") {
-      nodeInteractBtn.textContent = sculptures.silence?.expanded
-        ? "Contraer Materia"
-        : "Expandir Materia";
     } else {
-      nodeInteractBtn.textContent = node.actionLabel;
+      nodeInteractBtn.textContent = work.actionLabel;
     }
   }
 
-  function selectNode(index, { openCard = false } = {}) {
-    activeNodeIndex = ((index % STATION_NODES.length) + STATION_NODES.length) % STATION_NODES.length;
-    const node = STATION_NODES[activeNodeIndex];
+  function renderSubselector() {
+    if (!subselectorEl) return;
+    const work = STATION_WORKS[activeWorkIndex];
+    if (work?.id === "signal") {
+      subselectorEl.hidden = false;
+      subselectorEl.innerHTML = Object.values(PLINTH_SCULPTURE_SPECS)
+        .map(
+          (sc) =>
+            `<button type="button" class="uni-subchip" data-plinth-key="${sc.key}" aria-pressed="${sc.key === activePlinthKey}">${sc.chipLabel}</button>`
+        )
+        .join("");
+      subselectorEl.querySelectorAll("[data-plinth-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setPlinthSculpture(btn.getAttribute("data-plinth-key") || "signal");
+        });
+      });
+    } else if (work?.id === "lienzos") {
+      subselectorEl.hidden = false;
+      subselectorEl.innerHTML = GALLERY_CANVAS_SPECS.map(
+        (cv, i) =>
+          `<button type="button" class="uni-subchip" data-canvas-idx="${i}" aria-pressed="${i === activeCanvasIndex}">${cv.label}</button>`
+      ).join("");
+      subselectorEl.querySelectorAll("[data-canvas-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCanvasIndex = Number(btn.getAttribute("data-canvas-idx") || 0);
+          const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex];
+          targetVec.set(...cv.target);
+          orbitYaw = cv.orbit.yaw;
+          orbitPitch = cv.orbit.pitch;
+          orbitDist = cv.orbit.dist;
+          hangingCanvases[activeCanvasIndex].vel += 0.14;
+          session.sfx.playAnalogDetent(0.5);
+          refreshCuratorSheet();
+        });
+      });
+    } else {
+      subselectorEl.hidden = true;
+      subselectorEl.innerHTML = "";
+    }
+  }
 
-    targetVec.set(...node.target);
-    orbitYaw = node.orbit.yaw;
-    orbitPitch = node.orbit.pitch;
-    orbitDist = node.orbit.dist;
+  function refreshCuratorSheet() {
+    const meta = getCurrentWorkEffectiveMeta();
+    if (nodeKickerEl) nodeKickerEl.textContent = meta.kicker;
+    if (nodeTitleEl) nodeTitleEl.textContent = meta.title;
+    if (nodeTagEl) nodeTagEl.textContent = meta.tag;
+    if (nodeCopyEl) nodeCopyEl.textContent = meta.copy;
+    if (nodeImgEl) {
+      nodeImgEl.src = meta.image;
+      nodeImgEl.alt = meta.title;
+    }
+    syncActionLabel();
+    renderSubselector();
+    syncMonographPlayLabel();
+  }
+
+  function returnToOverview() {
+    isOverviewMode = true;
+    if (camMode === "tour") setCamMode("orbit");
+    targetVec.set(...OVERVIEW_CAMERA.target);
+    orbitYaw = OVERVIEW_CAMERA.orbit.yaw;
+    orbitPitch = OVERVIEW_CAMERA.orbit.pitch;
+    orbitDist = OVERVIEW_CAMERA.orbit.dist;
+    if (camMode === "walk") {
+      walkPos.set(...OVERVIEW_CAMERA.walkPos);
+      walkYaw = 0;
+      walkPitch = 0;
+    }
+    setCuratorSheetOpen(false);
+    resetCamBtn?.classList.add("is-active");
+    mobileOverviewBtn?.classList.add("is-active");
+    calloutDomItems.forEach((c) => {
+      c.el.classList.remove("is-active");
+      c.el.classList.toggle("is-featured", STATION_WORKS[c.idx].featuredInOverview);
+    });
+  }
+
+  function focusWork(index, { openSheet = true, canvasSubIdx = null } = {}) {
+    isOverviewMode = false;
+    activeWorkIndex = ((index % STATION_WORKS.length) + STATION_WORKS.length) % STATION_WORKS.length;
+    const work = STATION_WORKS[activeWorkIndex];
+
+    if (work.id === "lienzos" && typeof canvasSubIdx === "number") {
+      activeCanvasIndex = canvasSubIdx;
+    }
+
+    if (camMode === "tour") setCamMode("orbit");
+
+    if (work.id === "lienzos") {
+      const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex] || GALLERY_CANVAS_SPECS[0];
+      targetVec.set(...cv.target);
+      orbitYaw = cv.orbit.yaw;
+      orbitPitch = cv.orbit.pitch;
+      orbitDist = cv.orbit.dist;
+    } else {
+      targetVec.set(...work.target);
+      orbitYaw = work.orbit.yaw;
+      orbitPitch = work.orbit.pitch;
+      orbitDist = work.orbit.dist;
+    }
 
     if (camMode === "walk") {
-      walkPos.set(...node.walkPos);
-      const look = targetVec.clone().sub(walkPos);
-      walkYaw = Math.atan2(-look.x, -look.z);
-    } else if (camMode === "tour") {
-      setCamMode("orbit");
+      walkPos.set(...work.walkPos);
+      const dir = targetVec.clone().sub(walkPos);
+      walkYaw = Math.atan2(-dir.x, -dir.z);
     }
 
-    if (nodeKickerEl) nodeKickerEl.textContent = node.kicker;
-    if (nodeTitleEl) nodeTitleEl.textContent = node.title;
-    if (nodeImgEl) {
-      nodeImgEl.src = node.image;
-      nodeImgEl.alt = node.title;
-    }
-    if (nodeTagEl) nodeTagEl.textContent = node.tag;
-    if (nodeCopyEl) nodeCopyEl.textContent = node.copy;
-    syncNodeActionLabel(node);
-    if (nodeLabLink) {
-      nodeLabLink.href = `laboratory.html?from=station#prensa`;
-    }
-    if (statusEl) statusEl.textContent = `[${node.code}] ${node.title} enfocado.`;
+    resetCamBtn?.classList.remove("is-active");
+    mobileOverviewBtn?.classList.remove("is-active");
 
-    markerDomItems.forEach((m) => m.el.classList.toggle("is-active", m.idx === activeNodeIndex));
-    compassHost?.querySelectorAll(".uni-compass-dot").forEach((b, idx) => {
-      b.classList.toggle("is-active", idx === activeNodeIndex);
+    calloutDomItems.forEach((c) => {
+      c.el.classList.toggle("is-active", c.idx === activeWorkIndex);
+      c.el.classList.remove("is-featured");
     });
 
-    syncMonographPlayLabel();
-    if (openCard) setMonographVisible(true);
-    session.sfx.playAnalogDetent(activeNodeIndex / STATION_NODES.length);
+    refreshCuratorSheet();
+    if (statusEl) statusEl.textContent = `[${work.code}] ${getCurrentWorkEffectiveMeta().title} en foco.`;
+    if (openSheet) setCuratorSheetOpen(true);
+    session.sfx.playAnalogDetent(activeWorkIndex / STATION_WORKS.length);
   }
 
-  function executeNodeAction(actionType) {
+  function runWorkAction(actionType) {
     session.enableSfxNow();
-    if (actionType === "strum") {
-      strumAllCables();
-    } else if (actionType === "train") {
-      trainPulse = 1.0;
-      session.sfx.playImpact(1.0);
-      if (statusEl) statusEl.textContent = "Vibración ferroviaria activada sobre la locomotora e impasto 3D.";
+    if (actionType === "train") {
+      trainImpulse = 1.0;
+      session.sfx.playImpact(0.95);
+      if (statusEl) statusEl.textContent = "Resonancia ferroviaria activada sobre el convoy izquierdo.";
     } else if (actionType === "crater") {
-      craterPulse = 1.2;
-      session.sfx.playImpact(0.95);
-      if (statusEl) statusEl.textContent = "Descarga sísmica aplicada sobre las 18 agujas de obsidiana.";
-    } else if (actionType === "expand-signal") {
-      const sc = sculptures.signal;
-      if (sc) {
-        sc.expanded = !sc.expanded;
-        sc.recoil = 1.0;
-        session.sfx.playImpact(0.9);
-        syncNodeActionLabel();
-        if (statusEl) {
-          statusEl.textContent = sc.expanded
-            ? "Gesto: Signal expandido — fragmentos suspendidos en órbita abierta."
-            : "Gesto: Signal compactado sobre su núcleo.";
-        }
-      }
+      craterSeismic = 1.25;
+      session.sfx.playImpact(1.0);
+      if (statusEl) statusEl.textContent = "Pulso sísmico refractado en las 36 agujas de obsidiana.";
     } else if (actionType === "sway") {
-      hangingFrames.forEach((hf, i) => {
-        hf.swayBoost = 0.22 * (i % 2 === 0 ? 1 : -1);
+      hangingCanvases.forEach((hc, i) => {
+        hc.vel += (i % 2 === 0 ? 1 : -1) * 0.24;
       });
-      session.sfx.playBrushLoad(0.9);
-      if (statusEl) statusEl.textContent = "Oscilación física aplicada a los cuatro bastidores suspendidos.";
-    } else if (actionType === "expand-all") {
-      const next = !sculptures.silence?.expanded;
-      ["silence", "trace", "signal"].forEach((k) => {
-        if (sculptures[k]) {
-          sculptures[k].expanded = next;
-          sculptures[k].recoil = 0.85;
-        }
-      });
-      session.sfx.playImpact(0.95);
-      syncNodeActionLabel();
+      session.sfx.playBrushLoad(0.85);
+      if (statusEl) statusEl.textContent = "Impulso pendular aplicado a los cuatro bastidores suspendidos.";
+    } else if (actionType === "expand-plinth") {
+      plinthExpanded = !plinthExpanded;
+      plinthRecoil = 1.0;
+      if (plinthExpanded) {
+        plinthShards.forEach((s) => {
+          s.visible = true;
+        });
+      }
+      syncActionLabel();
+      session.sfx.playImpact(0.9);
       if (statusEl) {
-        statusEl.textContent = next
-          ? "Tríada escultórica expandida en el vacío."
-          : "Tríada escultórica restituida.";
+        statusEl.textContent = plinthExpanded
+          ? "Fragmentos escultóricos expandidos bajo el haz cenital."
+          : "Escultura restituida sobre su núcleo.";
       }
     }
-  }
-
-  function applySpatialKvsState(stateKey) {
-    const cfg = KVS_SPATIAL_STATES[stateKey] || KVS_SPATIAL_STATES.signal;
-    activeKvs = stateKey;
-    document.body.dataset.stationState = stateKey;
-    session.setKvsState(stateKey, cfg.navTone);
-
-    scene.background.setHex(cfg.sky);
-    scene.fog.color.setHex(cfg.sky);
-    scene.fog.density = cfg.fogDensity;
-
-    hemiLight.color.setHex(cfg.hemiSky);
-    hemiLight.groundColor.setHex(cfg.hemiGround);
-    hemiLight.intensity = cfg.hemiInt;
-
-    keyLight.color.setHex(cfg.keyColor);
-    keyLight.intensity = cfg.keyInt;
-    faultLight.intensity = cfg.faultInt;
-    coneMat.opacity = cfg.coneOpacity;
-
-    slabLeftMat.color.setHex(cfg.slabLeftColor);
-    slabRightMat.color.setHex(cfg.slabRightColor);
-
-    kvsStateBtns.forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-station-kvs") === stateKey))
-    );
-    session.sfx.playModeShift();
   }
 
   function setCamMode(mode) {
@@ -1335,59 +1897,76 @@ function bootStation(canvasEl) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-cam-mode") === mode))
     );
     if (mode === "walk") {
-      const node = STATION_NODES[activeNodeIndex];
-      walkPos.set(...node.walkPos);
-      const dir = targetVec.clone().sub(walkPos);
-      walkYaw = Math.atan2(-dir.x, -dir.z);
+      walkPos.set(...(isOverviewMode ? OVERVIEW_CAMERA.walkPos : STATION_WORKS[activeWorkIndex].walkPos));
+      const look = targetVec.clone().sub(walkPos);
+      walkYaw = Math.atan2(-look.x, -look.z);
       walkPitch = 0;
-      if (statusEl) statusEl.textContent = "Modo Caminar activo — usa WASD / Flechas o el pad táctil.";
+      if (statusEl) statusEl.textContent = "Caminando por el andén — usa WASD / Flechas o el pad táctil.";
     } else if (mode === "tour") {
       tourClock = 0;
-      if (statusEl) statusEl.textContent = "Recorrido curado en marcha a través de la Plataforma 03.";
+      setCuratorSheetOpen(false);
     }
   }
 
-  // Eventos UI
-  prevBtn?.addEventListener("click", () => selectNode(activeNodeIndex - 1, { openCard: true }));
-  nextBtn?.addEventListener("click", () => selectNode(activeNodeIndex + 1, { openCard: true }));
-  closeMonographBtn?.addEventListener("click", () => setMonographVisible(false));
-  toggleMonographBtn?.addEventListener("click", () =>
-    setMonographVisible(monographEl?.classList.contains("is-collapsed"))
-  );
-  mobileFichaBtn?.addEventListener("click", () =>
-    setMonographVisible(monographEl?.classList.contains("is-collapsed"))
-  );
+  resetCamBtn?.addEventListener("click", returnToOverview);
+  mobileOverviewBtn?.addEventListener("click", returnToOverview);
+  prevBtn?.addEventListener("click", () => focusWork(activeWorkIndex - 1, { openSheet: true }));
+  nextBtn?.addEventListener("click", () => focusWork(activeWorkIndex + 1, { openSheet: true }));
+  closeMonographBtn?.addEventListener("click", returnToOverview);
 
-  resetCamBtn?.addEventListener("click", () => {
-    setCamMode("orbit");
-    selectNode(0, { openCard: false });
+  toggleMonographBtn?.addEventListener("click", () => {
+    const collapsed = monographEl?.classList.contains("is-collapsed");
+    if (collapsed) {
+      refreshCuratorSheet();
+      setCuratorSheetOpen(true);
+    } else {
+      setCuratorSheetOpen(false);
+    }
+  });
+
+  mobileFichaBtn?.addEventListener("click", () => {
+    const collapsed = monographEl?.classList.contains("is-collapsed");
+    if (collapsed) {
+      refreshCuratorSheet();
+      setCuratorSheetOpen(true);
+    } else {
+      setCuratorSheetOpen(false);
+    }
+  });
+
+  document.querySelectorAll("[data-drawer-node]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      focusWork(Number(link.getAttribute("data-drawer-node") || 0), { openSheet: true });
+    });
+  });
+
+  document.querySelectorAll("[data-drawer-overview]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      returnToOverview();
+    });
   });
 
   nodePlayBtn?.addEventListener("click", () => {
-    const node = STATION_NODES[activeNodeIndex];
-    session.playTrack(node.trackKey);
+    const meta = getCurrentWorkEffectiveMeta();
+    session.playTrack(meta.trackKey);
   });
 
   nodeInteractBtn?.addEventListener("click", () => {
-    const node = STATION_NODES[activeNodeIndex];
-    executeNodeAction(node.actionType);
+    const work = STATION_WORKS[activeWorkIndex];
+    runWorkAction(work.actionType);
   });
 
   nodeLabLink?.addEventListener("click", (e) => {
     e.preventDefault();
-    const node = STATION_NODES[activeNodeIndex];
+    const meta = getCurrentWorkEffectiveMeta();
     saveLabTransfer({
-      headline: node.labHeadline,
-      backdropUrl: node.image,
-      source: `ESTACIÓN 3D · ${node.title}`,
+      headline: meta.labHeadline,
+      backdropUrl: meta.image,
+      source: `PLATAFORMA 03 · ${meta.title}`,
     });
     session.navigateWithShutter("laboratory.html?from=station#prensa");
-  });
-
-  kvsStateBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applySpatialKvsState(btn.getAttribute("data-station-kvs") || "signal");
-    });
   });
 
   camModeBtns.forEach((btn) => {
@@ -1396,27 +1975,36 @@ function bootStation(canvasEl) {
     });
   });
 
+  pillWaveWrap?.addEventListener("click", (e) => {
+    const r = pillWaveWrap.getBoundingClientRect();
+    if (!r.width) return;
+    const ratio = MathUtils.clamp((e.clientX - r.left) / r.width, 0, 1);
+    session.seekRatio(ratio);
+    if (session.audio.paused) {
+      session.togglePlay();
+    }
+  });
+
   const setHudClean = (clean) => {
     document.body.classList.toggle("uni-hud-clean", clean);
     toggleHudBtn?.setAttribute("aria-pressed", String(clean));
     if (hudFabBtn) hudFabBtn.hidden = !clean;
   };
-
   toggleHudBtn?.addEventListener("click", () =>
     setHudClean(!document.body.classList.contains("uni-hud-clean"))
   );
   hudFabBtn?.addEventListener("click", () => setHudClean(false));
 
-  // Raycast de puntero sobre cables tensores (hover strumming!) y objetos 3D (click!)
+  /* ========================================================================
+     9. INTERACCION DIRECTA CON EL ESPACIO 3D (HOVER PENDULAR / CRISTALES + CLIC)
+     ======================================================================== */
   const raycaster = new Raycaster();
   const pointerNdc = new Vector2();
   let draggingCanvas = false;
-  let downX = 0;
-  let downY = 0;
   let lastX = 0;
   let lastY = 0;
   let movedPx = 0;
-  let lastHoveredCable = -1;
+  let lastHoveredCanvas = -1;
 
   const updateNdc = (clientX, clientY) => {
     pointerNdc.x = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
@@ -1425,8 +2013,6 @@ function bootStation(canvasEl) {
 
   canvasEl.addEventListener("pointerdown", (e) => {
     draggingCanvas = true;
-    downX = e.clientX;
-    downY = e.clientY;
     lastX = e.clientX;
     lastY = e.clientY;
     movedPx = 0;
@@ -1444,29 +2030,41 @@ function bootStation(canvasEl) {
       lastY = e.clientY;
 
       if (camMode === "walk") {
-        walkYaw -= dx * 0.0045;
-        walkPitch = MathUtils.clamp(walkPitch - dy * 0.0035, -0.55, 0.55);
+        walkYaw -= dx * 0.0044;
+        walkPitch = MathUtils.clamp(walkPitch - dy * 0.0034, -0.52, 0.52);
       } else {
         if (camMode === "tour") setCamMode("orbit");
-        orbitYaw -= dx * 0.0052;
-        orbitPitch = MathUtils.clamp(orbitPitch + dy * 0.0042, 0.03, 0.72);
+        orbitYaw = MathUtils.clamp(orbitYaw - dx * 0.0048, -1.65, 1.65);
+        orbitPitch = MathUtils.clamp(orbitPitch + dy * 0.0038, -0.02, 0.62);
       }
       return;
     }
 
-    // Roce directo sobre cualquiera de los 6 cables tensores de la falla -> vibracion y nota!
     raycaster.setFromCamera(pointerNdc, camera);
-    const cableHit = raycaster.intersectObjects(cableHitMeshes, false)[0];
-    if (cableHit) {
-      const cIdx = cableHit.object.userData.cableIndex;
-      canvasEl.setAttribute("data-cursor", `CUERDA 0${cIdx + 1}`);
-      if (cIdx !== lastHoveredCable) {
-        lastHoveredCable = cIdx;
-        pluckCable(cIdx, 0.78, true);
+    const hit = raycaster.intersectObjects(interactiveTargets, false)[0];
+    if (hit) {
+      const ud = hit.object.userData || {};
+      if (ud.kind === "canvas" && typeof ud.canvasIdx === "number") {
+        canvasEl.setAttribute("data-cursor", `BASTIDOR 0${ud.canvasIdx + 1}`);
+        if (ud.canvasIdx !== lastHoveredCanvas) {
+          lastHoveredCanvas = ud.canvasIdx;
+          hangingCanvases[ud.canvasIdx].vel += 0.085;
+        }
+      } else if (ud.kind === "crystal" && typeof ud.shardIdx === "number") {
+        canvasEl.setAttribute("data-cursor", "CRÁTER AUDIO-REACTIVO");
+        crystalShards[ud.shardIdx].hoverBoost = 1.0;
+        lastHoveredCanvas = -1;
+      } else if (ud.kind === "plinth") {
+        canvasEl.setAttribute("data-cursor", PLINTH_SCULPTURE_SPECS[activePlinthKey].title);
+        lastHoveredCanvas = -1;
+      } else if (ud.kind === "train") {
+        canvasEl.setAttribute("data-cursor", "TREN EN TRÁNSITO");
+        trainCabGlow.intensity = 2.2;
+        lastHoveredCanvas = -1;
       }
     } else {
-      lastHoveredCable = -1;
-      canvasEl.setAttribute("data-cursor", camMode === "walk" ? "MIRAR 3D" : "ORBITAR 3D");
+      lastHoveredCanvas = -1;
+      canvasEl.setAttribute("data-cursor", camMode === "walk" ? "MIRAR NAVE" : "EXPLORAR NAVE");
     }
   });
 
@@ -1485,25 +2083,18 @@ function bootStation(canvasEl) {
       const hit = raycaster.intersectObjects(interactiveTargets, false)[0];
       if (hit) {
         const ud = hit.object.userData || {};
-        if (typeof ud.cableIndex === "number") {
-          pluckCable(ud.cableIndex, 1.0, true);
-        }
-        if (ud.sculptureKey && sculptures[ud.sculptureKey]) {
-          const sc = sculptures[ud.sculptureKey];
-          sc.expanded = !sc.expanded;
-          sc.recoil = 1.0;
-          session.enableSfxNow();
-          session.sfx.playImpact(0.95);
-        }
-        if (typeof ud.nodeIdx === "number") {
-          selectNode(ud.nodeIdx, { openCard: true });
-          syncNodeActionLabel();
-          if (ud.sculptureKey && statusEl) {
-            const sc = sculptures[ud.sculptureKey];
-            statusEl.textContent = sc.expanded
-              ? `Impacto 3D sobre ${ud.sculptureKey.toUpperCase()} · fragmentos expandidos en órbita.`
-              : `Impacto 3D sobre ${ud.sculptureKey.toUpperCase()} · fragmentos compactados.`;
-          }
+        if (ud.kind === "plinth") {
+          runWorkAction("expand-plinth");
+          focusWork(3, { openSheet: true });
+        } else if (ud.kind === "canvas" && typeof ud.canvasIdx === "number") {
+          hangingCanvases[ud.canvasIdx].vel += 0.16;
+          focusWork(2, { openSheet: true, canvasSubIdx: ud.canvasIdx });
+        } else if (ud.kind === "crystal") {
+          runWorkAction("crater");
+          focusWork(1, { openSheet: true });
+        } else if (ud.kind === "train") {
+          runWorkAction("train");
+          focusWork(0, { openSheet: true });
         }
       }
     }
@@ -1515,7 +2106,7 @@ function bootStation(canvasEl) {
     try {
       if (e?.pointerId !== undefined) canvasEl.releasePointerCapture?.(e.pointerId);
     } catch {
-      // Ignorar si ya fue liberado
+      // Ignorar
     }
   });
 
@@ -1524,18 +2115,23 @@ function bootStation(canvasEl) {
     (e) => {
       if (camMode !== "orbit") return;
       e.preventDefault();
-      orbitDist = MathUtils.clamp(orbitDist + Math.sign(e.deltaY) * 0.95, 3.8, 22.0);
+      orbitDist = MathUtils.clamp(orbitDist + Math.sign(e.deltaY) * 0.85, 3.4, 17.5);
     },
     { passive: false }
   );
 
-  // Teclado (WASD / Flechas / H)
   window.addEventListener("keydown", (e) => {
     if (e.target?.matches?.("input, textarea")) return;
     const k = e.key.toLowerCase();
     keys[k] = true;
     if (k === "h") {
       setHudClean(!document.body.classList.contains("uni-hud-clean"));
+    } else if (k === "escape") {
+      if (document.body.classList.contains("uni-hud-clean")) {
+        setHudClean(false);
+      } else if (!monographEl?.classList.contains("is-collapsed") || !isOverviewMode) {
+        returnToOverview();
+      }
     }
   });
 
@@ -1543,7 +2139,6 @@ function bootStation(canvasEl) {
     keys[e.key.toLowerCase()] = false;
   });
 
-  // Pad tactil movil para modo Caminar
   if (padBase && padKnob) {
     let padActive = false;
     const updatePad = (ev) => {
@@ -1553,8 +2148,7 @@ function bootStation(canvasEl) {
       const maxR = r.width * 0.36;
       const dx = ev.clientX - cx;
       const dy = ev.clientY - cy;
-      const d = Math.hypot(dx, dy);
-      const clampedD = Math.min(maxR, d);
+      const clampedD = Math.min(maxR, Math.hypot(dx, dy));
       const ang = Math.atan2(dy, dx);
       const px = Math.cos(ang) * clampedD;
       const py = Math.sin(ang) * clampedD;
@@ -1578,31 +2172,40 @@ function bootStation(canvasEl) {
       try {
         if (e?.pointerId !== undefined) padBase.releasePointerCapture?.(e.pointerId);
       } catch {
-        // Ignorar si ya fue liberado
+        // Ignorar
       }
     };
     padBase.addEventListener("pointerup", resetPad);
     padBase.addEventListener("pointercancel", resetPad);
   }
 
-  // Enlace profundo ?node=signal|falla|tren|cristal|lienzos|silence
-  const urlNode = new URLSearchParams(window.location.search).get("node");
-  if (urlNode) {
-    const foundIdx = STATION_NODES.findIndex((n) => n.id === urlNode.toLowerCase());
-    if (foundIdx >= 0) {
-      selectNode(foundIdx, { openCard: true });
-      curYaw = orbitYaw;
-      curPitch = orbitPitch;
-      curDist = orbitDist;
-      currentTarget.copy(targetVec);
+  const rawUrlNode = (new URLSearchParams(window.location.search).get("node") || "").toLowerCase();
+  if (rawUrlNode) {
+    if (rawUrlNode === "silence" || rawUrlNode === "trace") {
+      setPlinthSculpture(rawUrlNode);
+      focusWork(3, { openSheet: true });
+    } else {
+      const found = STATION_WORKS.findIndex((w) => w.id === rawUrlNode);
+      if (found >= 0) {
+        focusWork(found, { openSheet: true });
+      } else {
+        returnToOverview();
+      }
     }
+    curYaw = orbitYaw;
+    curPitch = orbitPitch;
+    curDist = orbitDist;
+    currentTarget.copy(targetVec);
   } else {
-    selectNode(0, { openCard: window.innerWidth > 900 });
+    refreshCuratorSheet();
+    returnToOverview();
     curYaw = orbitYaw;
     curPitch = orbitPitch;
     curDist = orbitDist;
     currentTarget.copy(targetVec);
   }
+
+  drawPillWaveform(session.getActiveTrack().url, 0, !session.audio.paused, 0);
 
   const resize = () => {
     const w = Math.max(320, window.innerWidth);
@@ -1616,10 +2219,9 @@ function bootStation(canvasEl) {
   resize();
 
   /* ========================================================================
-     10. BUCLE PRINCIPAL CON REGULACION ADAPTATIVA POR TIEMPO REAL DE FRAME
+     10. BUCLE PRINCIPAL CON AUDIO 3 BANDAS Y FISICA PENDULAR / CRISTALINA
      ======================================================================== */
   const projVec = new Vector3();
-  const baseCrimson = new Color(0xd21f2b);
   let lastT = performance.now();
   let raf = 0;
   let softTimer = 0;
@@ -1632,46 +2234,47 @@ function bootStation(canvasEl) {
     lastT = now;
     const tSec = now * 0.001;
 
-    // Muestra de audio 3 bandas desde sic-session.js
     const bands = session.analyzer.sample(dt);
     const bass = bands.playing ? bands.low : 0;
     const mid = bands.playing ? bands.mid : 0;
     const trans = bands.playing ? bands.transient : 0;
 
-    // 1. Camara
+    if (bands.playing) {
+      drawPillWaveform(session.getActiveTrack().url, pillPlayRatio, true, bands.level || bass);
+    }
+
     if (camMode === "walk") {
       const fwd = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joyY;
       const strafe = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joyX;
-      const speed = 4.6 * dt;
+      const speed = 4.2 * dt;
       walkPos.x += (-Math.sin(walkYaw) * fwd + Math.cos(walkYaw) * strafe) * speed;
       walkPos.z += (-Math.cos(walkYaw) * fwd - Math.sin(walkYaw) * strafe) * speed;
-      walkPos.x = MathUtils.clamp(walkPos.x, -4.2, 4.9);
-      walkPos.z = MathUtils.clamp(walkPos.z, -12.5, 10.2);
+      walkPos.x = MathUtils.clamp(walkPos.x, -2.05, 2.05);
+      walkPos.z = MathUtils.clamp(walkPos.z, -10.5, 9.5);
 
       camera.position.copy(walkPos);
-      const lookTarget = new Vector3(
+      camera.lookAt(
         walkPos.x - Math.sin(walkYaw) * Math.cos(walkPitch),
         walkPos.y + Math.sin(walkPitch),
         walkPos.z - Math.cos(walkYaw) * Math.cos(walkPitch)
       );
-      camera.lookAt(lookTarget);
     } else {
       if (camMode === "tour") {
-        tourClock += dt * 0.22;
-        orbitYaw = Math.sin(tourClock) * 0.62;
-        orbitPitch = 0.14 + Math.cos(tourClock * 0.7) * 0.06;
-        orbitDist = 13.5 + Math.sin(tourClock * 0.5) * 2.4;
-        targetVec.set(0, 1.7, -2.2 + Math.cos(tourClock) * 1.8);
+        tourClock += dt * 0.18;
+        orbitYaw = Math.sin(tourClock) * 0.42;
+        orbitPitch = 0.05 + Math.cos(tourClock * 0.8) * 0.04;
+        orbitDist = 9.8 + Math.sin(tourClock * 0.6) * 2.1;
+        targetVec.set(0.15 * Math.sin(tourClock), 1.35, -1.8 + Math.cos(tourClock * 0.5) * 1.8);
       }
 
-      const kLerp = Math.min(1, dt * 5.8);
+      const kLerp = Math.min(1, dt * 5.6);
       if (currentTarget.distanceToSquared(targetVec) < 0.00004) {
         currentTarget.copy(targetVec);
       } else {
         currentTarget.lerp(targetVec, kLerp);
       }
-      curYaw = Math.abs(orbitYaw - curYaw) < 0.0006 ? orbitYaw : curYaw + (orbitYaw - curYaw) * kLerp;
-      curPitch = Math.abs(orbitPitch - curPitch) < 0.0006 ? orbitPitch : curPitch + (orbitPitch - curPitch) * kLerp;
+      curYaw = Math.abs(orbitYaw - curYaw) < 0.0005 ? orbitYaw : curYaw + (orbitYaw - curYaw) * kLerp;
+      curPitch = Math.abs(orbitPitch - curPitch) < 0.0005 ? orbitPitch : curPitch + (orbitPitch - curPitch) * kLerp;
       curDist = Math.abs(orbitDist - curDist) < 0.002 ? orbitDist : curDist + (orbitDist - curDist) * kLerp;
 
       camera.position.set(
@@ -1682,102 +2285,96 @@ function bootStation(canvasEl) {
       camera.lookAt(currentTarget);
     }
 
-    // 2. Crater de Cristal audio-reactivo
-    craterPulse = Math.max(0, craterPulse - dt * 1.8);
-    crystalSpires.forEach((sp, i) => {
-      const bVal = sp.userData.band === 0 ? bass : sp.userData.band === 1 ? mid : trans;
-      const targetSy = 1 + bVal * 0.58 + craterPulse * 0.45 + Math.sin(tSec * 1.8 + i) * 0.03;
-      sp.scale.y += (targetSy - sp.scale.y) * Math.min(1, dt * 12);
-    });
-    obsidianCrystalMat.emissiveIntensity = 0.24 + bass * 0.9 + craterPulse * 0.8;
+    // Crater de Cristal facetado audio-reactivo
+    craterSeismic = Math.max(0, craterSeismic - dt * 1.65);
+    craterCoreLight.intensity = 16 + bass * 26 + craterSeismic * 28;
+    obsidianFacetMat.emissiveIntensity = 0.16 + bass * 0.68 + craterSeismic * 0.62;
+    deepGarnetFacetMat.emissiveIntensity = 0.32 + mid * 0.85 + craterSeismic * 0.75;
 
-    // 3. Falla tectonica + 6 Cuerdas vibrantes
-    const kvsCfg = KVS_SPATIAL_STATES[activeKvs] || KVS_SPATIAL_STATES.signal;
-    faultLight.intensity = kvsCfg.faultInt + bass * 22 + trans * 14;
-
-    faultCables.forEach((cb, i) => {
-      // Simpatia acustica sutil cuando suena el bajo de la banda
-      if (bass > 0.62 && i < 2) {
-        cb.amp = Math.max(cb.amp, (bass - 0.55) * 0.35);
-      }
-      if (cb.amp > 0.002) {
-        cb.amp *= Math.exp(-dt * 2.8);
-        updateCableGeometry(cb, tSec);
-        cb.ribbonMat.color.lerp(baseCrimson, Math.min(1, dt * 5));
-        if (cb.amp <= 0.002) {
-          cb.amp = 0;
-          updateCableGeometry(cb, 0);
-        }
-      }
+    crystalShards.forEach((sh) => {
+      sh.hoverBoost = Math.max(0, sh.hoverBoost - dt * 2.4);
+      const bandVal = sh.band === 0 ? bass : sh.band === 1 ? mid : trans;
+      const targetScaleY =
+        1 + bandVal * 0.42 + craterSeismic * 0.34 + sh.hoverBoost * 0.22 + Math.sin(tSec * 1.6 + sh.phase) * 0.02;
+      sh.mesh.scale.y += (targetScaleY - sh.mesh.scale.y) * Math.min(1, dt * 11);
+      sh.pivot.rotation.z = sh.baseTilt - sh.hoverBoost * 0.08 - craterSeismic * 0.06;
     });
 
-    // 4. Tren + Lienzos suspendidos + Esculturas expandibles
-    trainPulse = Math.max(0, trainPulse - dt * 2.1);
-    trainGroup.position.x =
-      -6.35 + (trainPulse > 0.01 ? Math.sin(tSec * 46) * 0.055 * trainPulse : 0);
-
-    hangingFrames.forEach((hf) => {
-      hf.swayBoost *= Math.exp(-dt * 1.4);
-      hf.pivot.rotation.z = Math.sin(tSec * 0.85 + hf.phase) * 0.016 + Math.sin(tSec * 3.2) * hf.swayBoost;
+    // Fisica pendular amortiguada de los 4 Bastidores B/N suspendidos
+    hangingCanvases.forEach((hc) => {
+      const spring = -hc.angle * 3.8;
+      hc.vel = (hc.vel + spring * dt) * Math.exp(-dt * 1.6);
+      hc.angle += hc.vel * dt;
+      const ambientBreath = Math.sin(tSec * 0.65 + hc.phase) * 0.008;
+      hc.ceilingPivot.rotation.z = hc.angle + ambientBreath;
+      hc.slashMat.emissiveIntensity = 0.08 + bass * 0.28 + Math.min(0.28, Math.abs(hc.vel) * 1.1);
     });
 
-    Object.values(sculptures).forEach((sc, idx) => {
-      sc.bodyPivot.rotation.y += dt * (0.16 + idx * 0.04 + mid * 0.35);
-      sc.recoil = Math.max(0, sc.recoil - dt * 2.5);
-      const targetSpread = sc.expanded ? 1.05 : kvsCfg.autoSpread + bass * 0.18;
-      sc.spread += (targetSpread - sc.spread) * Math.min(1, dt * 6.5);
+    // Tren + Escultura en el punto de fuga
+    trainImpulse = Math.max(0, trainImpulse - dt * 1.5);
+    trainGroup.position.z = -0.35 + Math.sin(trainImpulse * Math.PI) * 0.65;
+    trainGroup.position.x = -3.45 + (trainImpulse > 0.02 ? Math.sin(tSec * 42) * 0.02 * trainImpulse : 0);
+    trainCabGlow.intensity += (0.38 + trainImpulse * 4.5 - trainCabGlow.intensity) * Math.min(1, dt * 6);
 
-      const scaleBump = 1 + sc.recoil * 0.1 + bass * 0.08;
-      sc.bodyPivot.scale.setScalar(scaleBump);
+    plinthRecoil = Math.max(0, plinthRecoil - dt * 2.4);
+    plinthSwapScale += (1 - plinthSwapScale) * Math.min(1, dt * 8);
+    const targetSpread = plinthExpanded ? 1.0 : 0;
+    plinthSpread += (targetSpread - plinthSpread) * Math.min(1, dt * 6.2);
 
-      sc.shards.forEach((sh, sIdx) => {
-        const dist = sh.userData.baseDist + sc.spread * (0.72 + (sIdx % 3) * 0.18);
+    sculptureStage.rotation.y += dt * (0.14 + mid * 0.28);
+    sculptureStage.scale.setScalar((1 + plinthRecoil * 0.08 + bass * 0.06) * plinthSwapScale);
+
+    plinthShards.forEach((sh, idx) => {
+      if (plinthSpread < 0.02 && !plinthExpanded) {
+        sh.visible = false;
+      } else {
+        sh.visible = true;
+        const dist = 0.25 + plinthSpread * (0.82 + (idx % 3) * 0.18);
         sh.position.copy(sh.userData.dir).multiplyScalar(dist);
-        sh.rotation.x += dt * (0.3 + sc.spread * 0.8);
+        sh.rotation.x += dt * 0.5;
         sh.rotation.y += dt * 0.4;
-      });
+      }
     });
 
-    dustPoints.rotation.y += dt * 0.025;
+    dustPoints.rotation.y += dt * 0.018;
 
-    // 5. Render y proyeccion de marcadores 3D [01]-[07] (ocultando marcadores detras de la monografia abierta)
     renderer.render(scene, camera);
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const cardOpen =
+    const sheetOpen =
       monographEl &&
       !monographEl.classList.contains("is-collapsed") &&
       !document.body.classList.contains("uni-hud-clean");
-    const cardRect = cardOpen ? monographEl.getBoundingClientRect() : null;
+    const sheetRect = sheetOpen ? monographEl.getBoundingClientRect() : null;
 
-    markerDomItems.forEach((m) => {
-      projVec.copy(m.world).project(camera);
+    calloutDomItems.forEach((c) => {
+      projVec.copy(c.world).project(camera);
       const behind = projVec.z > 1 || projVec.z < -1;
       const sx = Math.round((projVec.x * 0.5 + 0.5) * vw);
       const sy = Math.round((-projVec.y * 0.5 + 0.5) * vh);
-      const underCard =
-        cardRect &&
-        sx + 68 >= cardRect.left - 8 &&
-        sx <= cardRect.right + 8 &&
-        sy + 18 >= cardRect.top - 8 &&
-        sy - 22 <= cardRect.bottom + 8;
-      const inBounds = !behind && !underCard && sx > 24 && sx < vw - 52 && sy > 64 && sy < vh - 58;
-      if (m.lastVis !== inBounds) {
-        m.lastVis = inBounds;
-        m.el.style.opacity = inBounds ? "1" : "0";
-        m.el.style.pointerEvents = inBounds ? "auto" : "none";
+      const underSheet =
+        sheetRect &&
+        sx >= sheetRect.left - 18 &&
+        sx <= sheetRect.right + 18 &&
+        sy >= sheetRect.top - 18 &&
+        sy <= sheetRect.bottom + 18;
+      const inBounds = !behind && !underSheet && sx > 36 && sx < vw - 36 && sy > 76 && sy < vh - 72;
+
+      if (c.lastVis !== inBounds) {
+        c.lastVis = inBounds;
+        c.el.style.opacity = inBounds ? "1" : "0";
+        c.el.style.pointerEvents = inBounds ? "auto" : "none";
       }
-      if (inBounds && (m.lastX !== sx || m.lastY !== sy)) {
-        m.lastX = sx;
-        m.lastY = sy;
-        m.el.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+      if (inBounds && (c.lastX !== sx || c.lastY !== sy)) {
+        c.lastX = sx;
+        c.lastY = sy;
+        c.el.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
       }
     });
 
-    // Regulacion adaptativa para sostener 60 FPS en GPU nativa y ceder hilo en SwiftShader
     const renderMs = performance.now() - frameStart;
-    if (renderMs > 25 && !softwarePacing) {
+    if (renderMs > 26 && !softwarePacing) {
       softwarePacing = true;
       renderer.setPixelRatio(0.75);
     }
@@ -1788,10 +2385,12 @@ function bootStation(canvasEl) {
         camMode === "walk" ||
         camMode === "tour" ||
         bands.playing ||
-        trainPulse > 0.02 ||
-        craterPulse > 0.02 ||
-        faultCables.some((c) => c.amp > 0.01);
-      const waitMs = busy ? 85 : 190;
+        trainImpulse > 0.02 ||
+        craterSeismic > 0.02 ||
+        Math.abs(curYaw - orbitYaw) > 0.002 ||
+        Math.abs(curDist - orbitDist) > 0.01 ||
+        hangingCanvases.some((hc) => Math.abs(hc.vel) > 0.01);
+      const waitMs = busy ? 78 : 185;
       if (!softTimer) {
         softTimer = window.setTimeout(() => {
           softTimer = 0;
