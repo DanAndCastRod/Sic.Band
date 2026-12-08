@@ -809,16 +809,43 @@ body.uni-walk-active .uni-mobile-pad {
     bottom: 14px;
     transform: none;
     justify-content: space-between;
-    gap: 8px;
-    padding: 0 10px;
+    gap: 6px;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+
+  .uni-pill-play {
+    flex: 0 0 auto;
+    padding-inline: 7px;
+    font-size: 0.54rem;
+    letter-spacing: 0.08em;
   }
 
   .uni-pill-wave-wrap {
-    width: 84px;
+    flex: 0 0 56px;
+    width: 56px;
   }
 
   #uni-pill-wave {
-    width: 84px;
+    width: 56px;
+  }
+
+  .uni-pill-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px;
+    font-size: 0.68rem;
+    overflow: hidden;
+  }
+
+  .uni-pill-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .uni-pill-steps {
+    flex: 0 0 auto;
+    padding-left: 4px;
   }
 
   .uni-pill-sfx {

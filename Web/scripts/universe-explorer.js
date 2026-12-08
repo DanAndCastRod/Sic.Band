@@ -35,8 +35,10 @@ import {
   Group,
   HemisphereLight,
   IcosahedronGeometry,
+  InstancedMesh,
   LinearFilter,
   MathUtils,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -296,6 +298,7 @@ let isOverviewMode = true;
 let activePlinthKey = "signal";
 let activeCanvasIndex = 0;
 let pillPlayRatio = 0;
+let wakeStationLoop = () => {};
 
 const session = initSicEcosystem({
   page: "estacion",
@@ -303,10 +306,12 @@ const session = initSicEcosystem({
     pillPlayRatio = 0;
     syncMonographPlayLabel();
     drawPillWaveform(track.url, 0, Boolean(session?.audio && !session.audio.paused), 0);
+    wakeStationLoop(4);
   },
   onPlayStateChange(isPlaying, track) {
     syncMonographPlayLabel();
     drawPillWaveform(track.url, pillPlayRatio, isPlaying, 0);
+    wakeStationLoop(isPlaying ? 12 : 3);
   },
   onTimeUpdate(_cur, _dur, ratio) {
     pillPlayRatio = ratio;
@@ -700,16 +705,16 @@ function createUprightSicStencilTexture() {
  * Construye un convoy ferroviario metropolitano / industrial de 3 vagones acoplados
  * en acero carbon mate sentado exactamente sobre los rieles izquierdos (fiel a Propuesta C).
  */
-function buildArchitecturalMetroConsist(metalNormal, metalRough) {
+function buildArchitecturalMetroConsist(metalNormal, metalRough, useMaps = true) {
   const group = new Group();
 
   const bodyMat = new MeshStandardMaterial({
     color: 0x31302e,
     roughness: 0.56,
     metalness: 0.24,
-    normalMap: metalNormal,
-    normalScale: new Vector2(0.38, 0.38),
-    roughnessMap: metalRough,
+    normalMap: useMaps ? metalNormal : null,
+    normalScale: new Vector2(0.36, 0.36),
+    roughnessMap: useMaps ? metalRough : null,
   });
 
   const panelRibMat = new MeshStandardMaterial({
@@ -730,7 +735,6 @@ function buildArchitecturalMetroConsist(metalNormal, metalRough) {
     metalness: 0.78,
   });
 
-  // Perfil transversal del vagon con hombros de techo achaflanados/curvos tipo metro
   const carW = 1.98;
   const carH = 2.42;
   const hw = carW * 0.5;
@@ -743,7 +747,7 @@ function buildArchitecturalMetroConsist(metalNormal, metalRough) {
   profile.quadraticCurveTo(-hw, carH, -hw, carH - 0.36);
   profile.closePath();
 
-  const coachLen = 6.9;
+  const coachLen = 7.2;
   const hullGeo = new ExtrudeGeometry(profile, {
     depth: coachLen,
     bevelEnabled: true,
@@ -753,89 +757,95 @@ function buildArchitecturalMetroConsist(metalNormal, metalRough) {
   });
   hullGeo.translate(0, 0, -coachLen);
 
-  for (let c = 0; c < 3; c += 1) {
-    const coach = new Group();
-    coach.position.z = -c * (coachLen + 0.42);
+  const beltGeo = new BoxGeometry(0.035, 0.055, coachLen - 0.16);
+  const eavesGeo = new BoxGeometry(0.03, 0.05, coachLen - 0.16);
+  const underGeo = new BoxGeometry(1.76, 0.24, coachLen - 0.2);
+  const bogieGeo = new BoxGeometry(1.52, 0.2, 1.35);
+  const ribGeo = new BoxGeometry(0.07, 0.05, coachLen - 0.4);
+  const doorOuterGeo = new BoxGeometry(0.045, 1.88, 1.02);
+  const doorRecessGeo = new BoxGeometry(0.05, 1.8, 0.92);
+  const doorGlassGeo = new BoxGeometry(0.06, 0.84, 0.32);
+  const winFrameGeo = new BoxGeometry(0.045, 0.94, 1.06);
+  const winGlassGeo = new BoxGeometry(0.055, 0.78, 0.92);
 
-    // Casco principal
+  // Ruedas instanciadas en 1 solo draw call para todo el convoy
+  const wheelGeo = new CylinderGeometry(0.19, 0.19, 0.08, 10);
+  wheelGeo.rotateZ(Math.PI * 0.5);
+  const wheelsInst = new InstancedMesh(wheelGeo, panelRibMat, 16);
+  const wm = new Matrix4();
+  let wi = 0;
+
+  for (let c = 0; c < 2; c += 1) {
+    const cz = -c * (coachLen + 0.42);
+    const coach = new Group();
+    coach.position.z = cz;
+
     const hull = new Mesh(hullGeo, bodyMat);
     hull.position.y = 0.38;
     coach.add(hull);
 
-    // Moldura longitudinal de cintura para captar luz rasante en el costado derecho
-    [-1, 1].forEach((side) => {
-      const beltRail = new Mesh(new BoxGeometry(0.035, 0.055, coachLen - 0.16), panelRibMat);
-      beltRail.position.set(side * (hw + 0.014), 1.18, -coachLen * 0.5);
-      coach.add(beltRail);
+    // Molduras longitudinales en el costado derecho (visible hacia el anden central)
+    const beltRail = new Mesh(beltGeo, panelRibMat);
+    beltRail.position.set(hw + 0.014, 1.18, -coachLen * 0.5);
+    coach.add(beltRail);
 
-      const eavesRail = new Mesh(new BoxGeometry(0.03, 0.05, coachLen - 0.16), panelRibMat);
-      eavesRail.position.set(side * (hw + 0.01), 2.34, -coachLen * 0.5);
-      coach.add(eavesRail);
-    });
+    const eavesRail = new Mesh(eavesGeo, panelRibMat);
+    eavesRail.position.set(hw + 0.01, 2.34, -coachLen * 0.5);
+    coach.add(eavesRail);
 
-    // Bastidor inferior oscuro + bogies y ruedas apoyadas sobre los rieles (x = ±0.44)
-    const underFrame = new Mesh(new BoxGeometry(1.76, 0.24, coachLen - 0.2), darkTrimMat);
+    const underFrame = new Mesh(underGeo, darkTrimMat);
     underFrame.position.set(0, 0.26, -coachLen * 0.5);
     coach.add(underFrame);
 
     [-1.15, -coachLen + 1.15].forEach((bz) => {
-      const bogie = new Mesh(new BoxGeometry(1.52, 0.2, 1.35), darkTrimMat);
+      const bogie = new Mesh(bogieGeo, darkTrimMat);
       bogie.position.set(0, 0.18, bz);
       coach.add(bogie);
 
       [-0.42, 0.42].forEach((wzOff) => {
         [-0.44, 0.44].forEach((wx) => {
-          const wheel = new Mesh(new CylinderGeometry(0.19, 0.19, 0.08, 12), panelRibMat);
-          wheel.rotation.z = Math.PI * 0.5;
-          wheel.position.set(wx, 0.19, bz + wzOff);
-          coach.add(wheel);
+          wm.makeTranslation(wx, 0.19, cz + bz + wzOff);
+          wheelsInst.setMatrixAt(wi, wm);
+          wi += 1;
         });
       });
     });
 
-    // Costillas longitudinales en el techo
     [-0.42, 0, 0.42].forEach((rx) => {
-      const rib = new Mesh(new BoxGeometry(0.07, 0.05, coachLen - 0.4), panelRibMat);
+      const rib = new Mesh(ribGeo, panelRibMat);
       rib.position.set(rx, 0.38 + carH + 0.02, -coachLen * 0.5);
       coach.add(rib);
     });
 
-    // Puertas dobles corredizas y ventanas laterales con marcos en relieve que atrapan la luz cenital
+    // Puertas dobles corredizas y ventanas en el costado orientado al anden (+X)
     for (let slot = 0; slot < 5; slot += 1) {
-      const sz = -0.78 - slot * 1.32;
+      const sz = -0.82 - slot * 1.38;
       const isDoor = slot === 1 || slot === 3;
-      [-1, 1].forEach((side) => {
-        if (isDoor) {
-          const doorOuter = new Mesh(new BoxGeometry(0.045, 1.88, 1.02), panelRibMat);
-          doorOuter.position.set(side * (hw + 0.01), 1.34, sz);
-          coach.add(doorOuter);
+      if (isDoor) {
+        const doorOuter = new Mesh(doorOuterGeo, panelRibMat);
+        doorOuter.position.set(hw + 0.01, 1.34, sz);
+        coach.add(doorOuter);
 
-          const doorRecess = new Mesh(new BoxGeometry(0.05, 1.8, 0.92), darkTrimMat);
-          doorRecess.position.set(side * (hw + 0.014), 1.34, sz);
-          coach.add(doorRecess);
+        const doorRecess = new Mesh(doorRecessGeo, darkTrimMat);
+        doorRecess.position.set(hw + 0.014, 1.34, sz);
+        coach.add(doorRecess);
 
-          const doorSeam = new Mesh(new BoxGeometry(0.056, 1.78, 0.025), panelRibMat);
-          doorSeam.position.set(side * (hw + 0.016), 1.34, sz);
-          coach.add(doorSeam);
+        [-0.23, 0.23].forEach((dw) => {
+          const dGlass = new Mesh(doorGlassGeo, glassMat);
+          dGlass.position.set(hw + 0.018, 1.68, sz + dw);
+          coach.add(dGlass);
+        });
+      } else {
+        const wFrame = new Mesh(winFrameGeo, panelRibMat);
+        wFrame.position.set(hw + 0.01, 1.7, sz);
+        coach.add(wFrame);
 
-          [-0.23, 0.23].forEach((dw) => {
-            const dGlass = new Mesh(new BoxGeometry(0.06, 0.84, 0.32), glassMat);
-            dGlass.position.set(side * (hw + 0.018), 1.68, sz + dw);
-            coach.add(dGlass);
-          });
-        } else {
-          const wFrame = new Mesh(new BoxGeometry(0.045, 0.94, 1.06), panelRibMat);
-          wFrame.position.set(side * (hw + 0.01), 1.7, sz);
-          coach.add(wFrame);
-
-          const wGlass = new Mesh(new BoxGeometry(0.055, 0.78, 0.92), glassMat);
-          wGlass.position.set(side * (hw + 0.016), 1.7, sz);
-          coach.add(wGlass);
-        }
-      });
+        const wGlass = new Mesh(winGlassGeo, glassMat);
+        wGlass.position.set(hw + 0.016, 1.7, sz);
+        coach.add(wGlass);
+      }
     }
 
-    // Frente detallado de cabina en el primer vagon (c === 0)
     if (c === 0) {
       [-0.54, 0.54].forEach((fx) => {
         const cabFrame = new Mesh(new BoxGeometry(0.64, 0.88, 0.06), panelRibMat);
@@ -871,15 +881,10 @@ function buildArchitecturalMetroConsist(metalNormal, metalRough) {
       coach.add(coupler);
 
       [-0.68, 0.68].forEach((lx) => {
-        const lampRing = new Mesh(new CylinderGeometry(0.105, 0.105, 0.08, 14), panelRibMat);
+        const lampRing = new Mesh(new CylinderGeometry(0.105, 0.105, 0.08, 12), panelRibMat);
         lampRing.rotation.x = Math.PI * 0.5;
         lampRing.position.set(lx, 0.78, 0.04);
         coach.add(lampRing);
-
-        const lampLens = new Mesh(new CylinderGeometry(0.07, 0.07, 0.09, 12), glassMat);
-        lampLens.rotation.x = Math.PI * 0.5;
-        lampLens.position.set(lx, 0.78, 0.045);
-        coach.add(lampLens);
       });
     } else {
       const bellow = new Mesh(new BoxGeometry(1.62, 2.1, 0.44), darkTrimMat);
@@ -890,6 +895,8 @@ function buildArchitecturalMetroConsist(metalNormal, metalRough) {
     group.add(coach);
   }
 
+  wheelsInst.instanceMatrix.needsUpdate = true;
+  group.add(wheelsInst);
   return group;
 }
 
@@ -954,8 +961,8 @@ function bootChiaroscuroStation(canvasEl) {
 
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
-  renderer.setPixelRatio(softwarePacing ? 0.78 : Math.min(window.devicePixelRatio || 1, 1.65));
+  renderer.toneMappingExposure = 1.16;
+  renderer.setPixelRatio(softwarePacing ? 0.62 : Math.min(window.devicePixelRatio || 1, 1.65));
 
   window.addEventListener("pagehide", () => {
     try {
@@ -972,13 +979,14 @@ function bootChiaroscuroStation(canvasEl) {
   const camera = new PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.15, 95);
 
   /* ========================================================================
-     1. ILUMINACION CHIAROSCURO REAL + LUMINARIAS VISIBLES Y HACES DE BRUMA
+     1. ILUMINACION CHIAROSCURO REAL (3 SPOTLIGHTS CALIBRADOS + HACES DE BRUMA)
      ======================================================================== */
-  const hemiLight = new HemisphereLight(0xdedad2, 0x090909, 0.28);
+  const hemiLight = new HemisphereLight(0xdedad2, 0x090909, 0.32);
   scene.add(hemiLight);
 
-  const frontFill = new DirectionalLight(0xeae6df, 0.36);
-  frontFill.position.set(-0.8, 3.4, 11.5);
+  // Luz rasante frontal-superior que esculpe las facetas del crater, el costado del tren y el anden
+  const frontFill = new DirectionalLight(0xf3efe6, 0.56);
+  frontFill.position.set(-0.9, 5.2, 8.8);
   scene.add(frontFill);
 
   const beamTex = createSoftVolumetricBeamTexture();
@@ -1014,7 +1022,8 @@ function bootChiaroscuroStation(canvasEl) {
       depthWrite: false,
     });
 
-    [0, Math.PI * 0.5, Math.PI * 0.25].forEach((rotY) => {
+    const angles = softwarePacing ? [0, Math.PI * 0.5] : [0, Math.PI * 0.5, Math.PI * 0.25];
+    angles.forEach((rotY) => {
       const plane = new Mesh(new PlaneGeometry(widthBottom, len), mat);
       plane.rotation.y = rotY;
       holder.add(plane);
@@ -1039,54 +1048,30 @@ function bootChiaroscuroStation(canvasEl) {
     return mat;
   };
 
-  // Foco 1: Crater de Cristal y anden frontal iluminado (como en el primer plano de Propuesta C)
-  const spotCrater = new SpotLight(0xfffaf0, 76, 22, 0.62, 0.94, 1.22);
-  spotCrater.position.set(-0.35, 8.2, 4.6);
-  spotCrater.target.position.set(0.0, 0.0, 3.6);
-  scene.add(spotCrater, spotCrater.target);
+  // SpotLight 1: Anden en primer plano, Crater de Cristal y flanco derecho del Tren
+  const spotFore = new SpotLight(0xfffaf0, 108, 25, 0.74, 0.94, 1.18);
+  spotFore.position.set(-0.85, 8.2, 4.4);
+  spotFore.target.position.set(-0.55, 0.2, 1.4);
+  scene.add(spotFore, spotFore.target);
 
-  const spotCraterRim = new SpotLight(0xf6f3ec, 64, 18, 0.48, 0.9, 1.2);
-  spotCraterRim.position.set(0.85, 7.0, 0.2);
-  spotCraterRim.target.position.set(0.0, 0.48, 2.05);
-  scene.add(spotCraterRim, spotCraterRim.target);
-
-  // Haces altos superiores en primer plano (entrando desde el techo fuera de cuadro, igual que Propuesta C)
   makeVolumetricBeam(-1.65, 6.9, 0.8, -2.5, 0.0, -0.4, 4.4, 0.125, false);
   makeVolumetricBeam(-0.55, 7.2, 1.2, 0.15, 0.0, 2.3, 4.6, 0.115, false);
-
-  // Foco 2: Luz cenital rasante desde el lado del anden sobre el costado derecho del tren y los rieles
-  const spotTrain = new SpotLight(0xf6f4ee, 92, 24, 0.6, 0.92, 1.18);
-  spotTrain.position.set(-1.35, 6.6, 2.4);
-  spotTrain.target.position.set(-3.2, 1.05, -2.2);
-  scene.add(spotTrain, spotTrain.target);
-
-  const spotLeftLedge = new SpotLight(0xf3efe6, 56, 20, 0.56, 0.92, 1.25);
-  spotLeftLedge.position.set(-4.6, 6.8, 2.8);
-  spotLeftLedge.target.position.set(-5.4, 0.0, 1.2);
-  scene.add(spotLeftLedge, spotLeftLedge.target);
-
-  // Foco 3: Luminaria teatral media-izquierda visible en el encuadre superior (como en Propuesta C)
   makeVolumetricBeam(-1.28, 4.55, -3.35, -1.85, 0.0, -3.75, 3.0, 0.15, true);
 
-  // Foco 4: Luminaria cenital central visible coronando Gesto: Signal con penumbra sedosa (0.96)
-  const spotPlinth = new SpotLight(0xfffcf5, 92, 22, 0.48, 0.96, 1.18);
+  // SpotLight 2: Luminaria cenital central visible coronando Gesto: Signal con penumbra sedosa
+  const spotPlinth = new SpotLight(0xfffcf5, 96, 22, 0.48, 0.96, 1.18);
   spotPlinth.position.set(0.0, 4.55, -5.65);
   spotPlinth.target.position.set(0.0, 0.9, -5.65);
   scene.add(spotPlinth, spotPlinth.target);
   makeVolumetricBeam(0.0, 4.48, -5.65, 0.0, 0.0, -5.65, 2.85, 0.185, true);
 
-  // Foco 5 y 6: Luminarias oblicuas derechas iluminando los 4 bastidores suspendidos y los rieles derechos
-  const spotGalleryNear = new SpotLight(0xfffaf2, 78, 22, 0.58, 0.9, 1.2);
-  spotGalleryNear.position.set(1.45, 7.6, 2.6);
-  spotGalleryNear.target.position.set(3.4, 1.75, 1.6);
-  scene.add(spotGalleryNear, spotGalleryNear.target);
+  // SpotLight 3: Galeria derecha iluminando los 4 bastidores B/N suspendidos y rieles derechos
+  const spotGallery = new SpotLight(0xfffaf2, 102, 26, 0.72, 0.92, 1.18);
+  spotGallery.position.set(1.25, 8.0, -0.6);
+  spotGallery.target.position.set(3.4, 1.8, -1.5);
+  scene.add(spotGallery, spotGallery.target);
   makeVolumetricBeam(1.56, 4.92, -1.75, 3.05, 0.15, -2.05, 3.35, 0.145, true);
   makeVolumetricBeam(2.75, 7.1, 1.9, 3.25, 0.4, 2.15, 3.2, 0.095, false);
-
-  const spotGalleryFar = new SpotLight(0xf6f3ec, 64, 22, 0.58, 0.9, 1.22);
-  spotGalleryFar.position.set(1.45, 7.8, -3.7);
-  spotGalleryFar.target.position.set(3.4, 1.85, -4.1);
-  scene.add(spotGalleryFar, spotGalleryFar.target);
 
   // Luz roja profunda en el nucleo del Crater de Cristal
   const craterCoreLight = new PointLight(0xd21f2b, 18, 3.8, 1.55);
@@ -1098,8 +1083,14 @@ function bootChiaroscuroStation(canvasEl) {
      ======================================================================== */
   const texLoader = new TextureLoader();
   const concreteAlbedo = createArchitecturalConcreteAlbedo();
-  const concreteNormal = texLoader.load("./assets/textures/Concrete032/Concrete032_1K-JPG_NormalGL.jpg");
-  const concreteRough = texLoader.load("./assets/textures/Concrete032/Concrete032_1K-JPG_Roughness.jpg");
+  const concreteNormal = texLoader.load(
+    "./assets/textures/Concrete032/Concrete032_1K-JPG_NormalGL.jpg",
+    () => wakeStationLoop(3)
+  );
+  const concreteRough = texLoader.load(
+    "./assets/textures/Concrete032/Concrete032_1K-JPG_Roughness.jpg",
+    () => wakeStationLoop(3)
+  );
   [concreteNormal, concreteRough].forEach((t) => {
     t.wrapS = RepeatWrapping;
     t.wrapT = RepeatWrapping;
@@ -1115,19 +1106,20 @@ function bootChiaroscuroStation(canvasEl) {
   });
 
   const barkNormal = texLoader.load("./assets/textures/Bark007/Bark007_1K-JPG_NormalGL.jpg");
+  const useSecondaryMaps = !softwarePacing;
 
   const centralSlabMat = new MeshStandardMaterial({
     map: concreteAlbedo,
     normalMap: concreteNormal,
     normalScale: new Vector2(0.42, 0.42),
-    roughnessMap: concreteRough,
+    roughnessMap: useSecondaryMaps ? concreteRough : null,
     roughness: 0.86,
     metalness: 0.04,
   });
 
   const outerLedgeMat = new MeshStandardMaterial({
     map: concreteAlbedo,
-    normalMap: concreteNormal,
+    normalMap: useSecondaryMaps ? concreteNormal : null,
     normalScale: new Vector2(0.38, 0.38),
     color: 0xa8a49c,
     roughness: 0.88,
@@ -1136,7 +1128,7 @@ function bootChiaroscuroStation(canvasEl) {
 
   const slabWallMat = new MeshStandardMaterial({
     color: 0x45413d,
-    normalMap: concreteNormal,
+    normalMap: useSecondaryMaps ? concreteNormal : null,
     roughness: 0.9,
     metalness: 0.05,
   });
@@ -1158,17 +1150,23 @@ function bootChiaroscuroStation(canvasEl) {
   });
 
   const hallWallMat = new MeshStandardMaterial({ color: 0x111111, roughness: 0.94 });
+  const pilasterGeo = new BoxGeometry(0.45, 12, 0.32);
+  const pilasterInst = new InstancedMesh(pilasterGeo, hallWallMat, 18);
+  const instM = new Matrix4();
+  let pIdx = 0;
   [-9.6, 9.6].forEach((wx) => {
     const wall = new Mesh(new BoxGeometry(0.3, 12, 36), hallWallMat);
     wall.position.set(wx, 5.2, -5.0);
     scene.add(wall);
 
     for (let pz = 7; pz >= -21; pz -= 3.5) {
-      const pilaster = new Mesh(new BoxGeometry(0.45, 12, 0.32), hallWallMat);
-      pilaster.position.set(wx > 0 ? wx - 0.2 : wx + 0.2, 5.2, pz);
-      scene.add(pilaster);
+      instM.makeTranslation(wx > 0 ? wx - 0.2 : wx + 0.2, 5.2, pz);
+      pilasterInst.setMatrixAt(pIdx, instM);
+      pIdx += 1;
     }
   });
+  pilasterInst.instanceMatrix.needsUpdate = true;
+  scene.add(pilasterInst);
 
   const railSteelMat = new MeshStandardMaterial({
     color: 0xb8b5ae,
@@ -1184,6 +1182,7 @@ function bootChiaroscuroStation(canvasEl) {
   });
   const sleeperMat = new MeshStandardMaterial({ color: 0x262422, roughness: 0.88 });
   const ballastMat = new MeshStandardMaterial({ color: 0x141312, roughness: 0.95 });
+  const sleeperGeo = new BoxGeometry(1.54, 0.06, 0.18);
 
   const buildRailwayTrack = (centerX) => {
     const bed = new Mesh(new BoxGeometry(2.24, 0.14, 36), ballastMat);
@@ -1195,18 +1194,22 @@ function bootChiaroscuroStation(canvasEl) {
       rail.position.set(centerX + ro, -0.66, -5.0);
       scene.add(rail);
 
-      // Cabeza pulida del riel que refleja la luz hacia el punto de fuga (fiel a Propuesta C)
       const crown = new Mesh(new BoxGeometry(0.056, 0.018, 36), railCrownMat);
       crown.position.set(centerX + ro, -0.6, -5.0);
       scene.add(crown);
     });
 
-    const sleeperGeo = new BoxGeometry(1.54, 0.06, 0.18);
-    for (let sz = 11.5; sz >= -21.5; sz -= 0.56) {
-      const sl = new Mesh(sleeperGeo, sleeperMat);
-      sl.position.set(centerX, -0.71, sz);
-      scene.add(sl);
+    const sleeperCoords = [];
+    for (let sz = 11.5; sz >= -21.5; sz -= 0.6) {
+      sleeperCoords.push(sz);
     }
+    const sleepersInst = new InstancedMesh(sleeperGeo, sleeperMat, sleeperCoords.length);
+    sleeperCoords.forEach((sz, idx) => {
+      instM.makeTranslation(centerX, -0.71, sz);
+      sleepersInst.setMatrixAt(idx, instM);
+    });
+    sleepersInst.instanceMatrix.needsUpdate = true;
+    scene.add(sleepersInst);
   };
 
   buildRailwayTrack(-3.45);
@@ -1219,13 +1222,13 @@ function bootChiaroscuroStation(canvasEl) {
   };
 
   /* ========================================================================
-     3. [01] TREN METROPOLITANO DE 3 VAGONES EN CARBON MATE SOBRE VIA IZQUIERDA
+     3. [01] TREN METROPOLITANO EN CARBON MATE SOBRE VIA IZQUIERDA
      ======================================================================== */
   const trainGroup = new Group();
   trainGroup.position.set(-3.45, -0.61, -0.35);
   scene.add(trainGroup);
 
-  const metroConsist = buildArchitecturalMetroConsist(metalNormal, metalRough);
+  const metroConsist = buildArchitecturalMetroConsist(metalNormal, metalRough, useSecondaryMaps);
   trainGroup.add(metroConsist);
 
   const trainCabGlow = new PointLight(0xd21f2b, 0.35, 3.2, 1.8);
@@ -1386,6 +1389,7 @@ function bootChiaroscuroStation(canvasEl) {
     loadSilverGelatinTexture(spec.photo, (bwTex) => {
       photoMat.map = bwTex;
       photoMat.needsUpdate = true;
+      wakeStationLoop(4);
     });
 
     const photoPlane = new Mesh(new PlaneGeometry(spec.w - 0.03, spec.h - 0.03), photoMat);
@@ -1426,7 +1430,6 @@ function bootChiaroscuroStation(canvasEl) {
     slashMesh.rotation.z = spec.slashAngle;
     board.add(slashMesh);
 
-    // Estarcido S | C 100% horizontal (rotation.z = 0) flotando 2mm sobre la cresta del impasto en Bastidor 01
     if (spec.withSicStencil) {
       const stencilPlane = new Mesh(
         new PlaneGeometry(0.68, 0.3),
@@ -1469,7 +1472,7 @@ function bootChiaroscuroStation(canvasEl) {
     color: 0xe6e2d8,
     roughness: 0.72,
     metalness: 0.04,
-    normalMap: concreteNormal,
+    normalMap: useSecondaryMaps ? concreteNormal : null,
   });
   const plinthMesh = new Mesh(new BoxGeometry(1.06, 0.24, 1.06), plinthMat);
   plinthMesh.position.y = 0.12;
@@ -1486,24 +1489,23 @@ function bootChiaroscuroStation(canvasEl) {
       emissiveIntensity: 0.22,
       roughness: 0.34,
       metalness: 0.06,
-      normalMap: concreteNormal,
+      normalMap: useSecondaryMaps ? concreteNormal : null,
       normalScale: new Vector2(0.18, 0.18),
     }),
     silence: new MeshStandardMaterial({
       color: 0xece8df,
       roughness: 0.86,
       metalness: 0.02,
-      normalMap: concreteNormal,
+      normalMap: useSecondaryMaps ? concreteNormal : null,
     }),
     trace: new MeshStandardMaterial({
       color: 0x1d1c1b,
       roughness: 0.6,
       metalness: 0.24,
-      normalMap: barkNormal,
+      normalMap: useSecondaryMaps ? barkNormal : null,
     }),
   };
 
-  // Escultura de respaldo expresionista mientras termina la descarga de gesture-signal.glb
   const fallbackSculpture = new Group();
   [
     { y: -0.45, rx: 0.2, rz: -0.35, sx: 0.36, sy: 0.72, sz: 0.28 },
@@ -1555,9 +1557,9 @@ function bootChiaroscuroStation(canvasEl) {
     if (loaderPct) loaderPct.textContent = "GALERÍA 3D LISTA";
     loaderOverlay?.classList.add("is-done");
     document.body.dataset.universeReady = "true";
+    wakeStationLoop(6);
   };
 
-  // Fallback de seguridad en caso de red lenta; normalmente ensurePlinthSculptureLoaded finaliza al montar el GLB
   window.setTimeout(finishInitialBoot, 7000);
 
   function ensurePlinthSculptureLoaded(key, isInitial = false) {
@@ -1587,6 +1589,7 @@ function bootChiaroscuroStation(canvasEl) {
         sculptureModels[key] = model;
         sculptureStage.add(model);
         if (activePlinthKey === key) fallbackSculpture.visible = false;
+        wakeStationLoop(6);
         if (isInitial) finishInitialBoot();
       },
       undefined,
@@ -1597,8 +1600,6 @@ function bootChiaroscuroStation(canvasEl) {
     );
   }
 
-  // Cargar unicamente la escultura activa inicial (Signal, 9.4 MB) sin competir por ancho de banda;
-  // Silence y Trace se cargan bajo demanda cuando el visitante las selecciona en el pedestal.
   ensurePlinthSculptureLoaded("signal", true);
 
   function setPlinthSculpture(nextKey) {
@@ -1716,10 +1717,26 @@ function bootChiaroscuroStation(canvasEl) {
   let trainImpulse = 0;
   let craterSeismic = 0;
 
+  const projVec = new Vector3();
+  let lastT = performance.now();
+  let raf = 0;
+  let softTimer = 0;
+  let wakeFrames = 10;
+
+  function wakeLoop(frames = 6) {
+    wakeFrames = Math.max(wakeFrames, frames);
+    if (!raf && !softTimer && !document.hidden) {
+      lastT = performance.now();
+      raf = requestAnimationFrame(animate);
+    }
+  }
+  wakeStationLoop = wakeLoop;
+
   function setCuratorSheetOpen(open) {
     if (!monographEl) return;
     monographEl.classList.toggle("is-collapsed", !open);
     toggleMonographBtn?.setAttribute("aria-pressed", String(open));
+    wakeLoop(4);
   }
 
   function syncActionLabel() {
@@ -1735,31 +1752,19 @@ function bootChiaroscuroStation(canvasEl) {
     }
   }
 
-  function renderSubselector() {
-    if (!subselectorEl) return;
-    const work = STATION_WORKS[activeWorkIndex];
-    if (work?.id === "signal") {
-      subselectorEl.hidden = false;
-      subselectorEl.innerHTML = Object.values(PLINTH_SCULPTURE_SPECS)
-        .map(
-          (sc) =>
-            `<button type="button" class="uni-subchip" data-plinth-key="${sc.key}" aria-pressed="${sc.key === activePlinthKey}">${sc.chipLabel}</button>`
-        )
-        .join("");
-      subselectorEl.querySelectorAll("[data-plinth-key]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          setPlinthSculpture(btn.getAttribute("data-plinth-key") || "signal");
-        });
-      });
-    } else if (work?.id === "lienzos") {
-      subselectorEl.hidden = false;
-      subselectorEl.innerHTML = GALLERY_CANVAS_SPECS.map(
-        (cv, i) =>
-          `<button type="button" class="uni-subchip" data-canvas-idx="${i}" aria-pressed="${i === activeCanvasIndex}">${cv.label}</button>`
-      ).join("");
-      subselectorEl.querySelectorAll("[data-canvas-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeCanvasIndex = Number(btn.getAttribute("data-canvas-idx") || 0);
+  if (subselectorEl) {
+    const handleSubselectorTrigger = (e) => {
+      const btn = e.target?.closest?.("button.uni-subchip");
+      if (!btn) return;
+      if (btn.hasAttribute("data-plinth-key")) {
+        const nextKey = btn.getAttribute("data-plinth-key") || "signal";
+        if (nextKey !== activePlinthKey) {
+          setPlinthSculpture(nextKey);
+        }
+      } else if (btn.hasAttribute("data-canvas-idx")) {
+        const nextIdx = Number(btn.getAttribute("data-canvas-idx") || 0);
+        if (nextIdx !== activeCanvasIndex) {
+          activeCanvasIndex = nextIdx;
           const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex];
           targetVec.set(...cv.target);
           orbitYaw = cv.orbit.yaw;
@@ -1768,10 +1773,48 @@ function bootChiaroscuroStation(canvasEl) {
           hangingCanvases[activeCanvasIndex].vel += 0.14;
           session.sfx.playAnalogDetent(0.5);
           refreshCuratorSheet();
+          wakeLoop(12);
+        }
+      }
+    };
+    subselectorEl.addEventListener("pointerdown", handleSubselectorTrigger);
+    subselectorEl.addEventListener("click", handleSubselectorTrigger);
+  }
+
+  function renderSubselector() {
+    if (!subselectorEl) return;
+    const work = STATION_WORKS[activeWorkIndex];
+    if (work?.id === "signal") {
+      subselectorEl.hidden = false;
+      if (subselectorEl.dataset.mode !== "signal") {
+        subselectorEl.dataset.mode = "signal";
+        subselectorEl.innerHTML = Object.values(PLINTH_SCULPTURE_SPECS)
+          .map(
+            (sc) =>
+              `<button type="button" class="uni-subchip" data-plinth-key="${sc.key}" aria-pressed="${sc.key === activePlinthKey}">${sc.chipLabel}</button>`
+          )
+          .join("");
+      } else {
+        subselectorEl.querySelectorAll("[data-plinth-key]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-plinth-key") === activePlinthKey));
         });
-      });
+      }
+    } else if (work?.id === "lienzos") {
+      subselectorEl.hidden = false;
+      if (subselectorEl.dataset.mode !== "lienzos") {
+        subselectorEl.dataset.mode = "lienzos";
+        subselectorEl.innerHTML = GALLERY_CANVAS_SPECS.map(
+          (cv, i) =>
+            `<button type="button" class="uni-subchip" data-canvas-idx="${i}" aria-pressed="${i === activeCanvasIndex}">${cv.label}</button>`
+        ).join("");
+      } else {
+        subselectorEl.querySelectorAll("[data-canvas-idx]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.getAttribute("data-canvas-idx")) === activeCanvasIndex));
+        });
+      }
     } else {
       subselectorEl.hidden = true;
+      subselectorEl.dataset.mode = "";
       subselectorEl.innerHTML = "";
     }
   }
@@ -1789,6 +1832,7 @@ function bootChiaroscuroStation(canvasEl) {
     syncActionLabel();
     renderSubselector();
     syncMonographPlayLabel();
+    wakeLoop(8);
   }
 
   function returnToOverview() {
@@ -1810,6 +1854,7 @@ function bootChiaroscuroStation(canvasEl) {
       c.el.classList.remove("is-active");
       c.el.classList.toggle("is-featured", STATION_WORKS[c.idx].featuredInOverview);
     });
+    wakeLoop(14);
   }
 
   function focusWork(index, { openSheet = true, canvasSubIdx = null } = {}) {
@@ -1854,6 +1899,7 @@ function bootChiaroscuroStation(canvasEl) {
     if (statusEl) statusEl.textContent = `[${work.code}] ${getCurrentWorkEffectiveMeta().title} en foco.`;
     if (openSheet) setCuratorSheetOpen(true);
     session.sfx.playAnalogDetent(activeWorkIndex / STATION_WORKS.length);
+    wakeLoop(14);
   }
 
   function runWorkAction(actionType) {
@@ -1888,6 +1934,7 @@ function bootChiaroscuroStation(canvasEl) {
           : "Escultura restituida sobre su núcleo.";
       }
     }
+    wakeLoop(14);
   }
 
   function setCamMode(mode) {
@@ -1906,6 +1953,7 @@ function bootChiaroscuroStation(canvasEl) {
       tourClock = 0;
       setCuratorSheetOpen(false);
     }
+    wakeLoop(10);
   }
 
   resetCamBtn?.addEventListener("click", returnToOverview);
@@ -1983,12 +2031,14 @@ function bootChiaroscuroStation(canvasEl) {
     if (session.audio.paused) {
       session.togglePlay();
     }
+    wakeLoop(6);
   });
 
   const setHudClean = (clean) => {
     document.body.classList.toggle("uni-hud-clean", clean);
     toggleHudBtn?.setAttribute("aria-pressed", String(clean));
     if (hudFabBtn) hudFabBtn.hidden = !clean;
+    wakeLoop(4);
   };
   toggleHudBtn?.addEventListener("click", () =>
     setHudClean(!document.body.classList.contains("uni-hud-clean"))
@@ -2017,6 +2067,7 @@ function bootChiaroscuroStation(canvasEl) {
     lastY = e.clientY;
     movedPx = 0;
     canvasEl.setPointerCapture?.(e.pointerId);
+    wakeLoop(6);
   });
 
   canvasEl.addEventListener("pointermove", (e) => {
@@ -2037,6 +2088,7 @@ function bootChiaroscuroStation(canvasEl) {
         orbitYaw = MathUtils.clamp(orbitYaw - dx * 0.0048, -1.65, 1.65);
         orbitPitch = MathUtils.clamp(orbitPitch + dy * 0.0038, -0.02, 0.62);
       }
+      wakeLoop(6);
       return;
     }
 
@@ -2049,11 +2101,13 @@ function bootChiaroscuroStation(canvasEl) {
         if (ud.canvasIdx !== lastHoveredCanvas) {
           lastHoveredCanvas = ud.canvasIdx;
           hangingCanvases[ud.canvasIdx].vel += 0.085;
+          wakeLoop(10);
         }
       } else if (ud.kind === "crystal" && typeof ud.shardIdx === "number") {
         canvasEl.setAttribute("data-cursor", "CRÁTER AUDIO-REACTIVO");
         crystalShards[ud.shardIdx].hoverBoost = 1.0;
         lastHoveredCanvas = -1;
+        wakeLoop(6);
       } else if (ud.kind === "plinth") {
         canvasEl.setAttribute("data-cursor", PLINTH_SCULPTURE_SPECS[activePlinthKey].title);
         lastHoveredCanvas = -1;
@@ -2061,6 +2115,7 @@ function bootChiaroscuroStation(canvasEl) {
         canvasEl.setAttribute("data-cursor", "TREN EN TRÁNSITO");
         trainCabGlow.intensity = 2.2;
         lastHoveredCanvas = -1;
+        wakeLoop(4);
       }
     } else {
       lastHoveredCanvas = -1;
@@ -2098,6 +2153,7 @@ function bootChiaroscuroStation(canvasEl) {
         }
       }
     }
+    wakeLoop(4);
   };
 
   canvasEl.addEventListener("pointerup", endCanvasDrag);
@@ -2116,6 +2172,7 @@ function bootChiaroscuroStation(canvasEl) {
       if (camMode !== "orbit") return;
       e.preventDefault();
       orbitDist = MathUtils.clamp(orbitDist + Math.sign(e.deltaY) * 0.85, 3.4, 17.5);
+      wakeLoop(8);
     },
     { passive: false }
   );
@@ -2133,6 +2190,7 @@ function bootChiaroscuroStation(canvasEl) {
         returnToOverview();
       }
     }
+    wakeLoop(6);
   });
 
   window.addEventListener("keyup", (e) => {
@@ -2155,6 +2213,7 @@ function bootChiaroscuroStation(canvasEl) {
       padKnob.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
       joyX = px / maxR;
       joyY = py / maxR;
+      wakeLoop(6);
     };
     padBase.addEventListener("pointerdown", (e) => {
       padActive = true;
@@ -2210,22 +2269,18 @@ function bootChiaroscuroStation(canvasEl) {
   const resize = () => {
     const w = Math.max(320, window.innerWidth);
     const h = Math.max(320, window.innerHeight);
-    renderer.setPixelRatio(softwarePacing ? 0.76 : Math.min(window.devicePixelRatio || 1, 1.65));
+    renderer.setPixelRatio(softwarePacing ? 0.62 : Math.min(window.devicePixelRatio || 1, 1.65));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    wakeLoop(4);
   };
   window.addEventListener("resize", resize, { passive: true });
   resize();
 
   /* ========================================================================
-     10. BUCLE PRINCIPAL CON AUDIO 3 BANDAS Y FISICA PENDULAR / CRISTALINA
+     10. BUCLE PRINCIPAL CON AUDIO 3 BANDAS Y REPOSO DEMAND-DRIVEN EN SOFTWARE
      ======================================================================== */
-  const projVec = new Vector3();
-  let lastT = performance.now();
-  let raf = 0;
-  let softTimer = 0;
-
   function animate(now) {
     raf = 0;
     if (document.hidden) return;
@@ -2267,15 +2322,15 @@ function bootChiaroscuroStation(canvasEl) {
         targetVec.set(0.15 * Math.sin(tourClock), 1.35, -1.8 + Math.cos(tourClock * 0.5) * 1.8);
       }
 
-      const kLerp = Math.min(1, dt * 5.6);
-      if (currentTarget.distanceToSquared(targetVec) < 0.00004) {
+      const kLerp = Math.min(1, dt * 6.4);
+      if (currentTarget.distanceToSquared(targetVec) < 0.0001) {
         currentTarget.copy(targetVec);
       } else {
         currentTarget.lerp(targetVec, kLerp);
       }
-      curYaw = Math.abs(orbitYaw - curYaw) < 0.0005 ? orbitYaw : curYaw + (orbitYaw - curYaw) * kLerp;
-      curPitch = Math.abs(orbitPitch - curPitch) < 0.0005 ? orbitPitch : curPitch + (orbitPitch - curPitch) * kLerp;
-      curDist = Math.abs(orbitDist - curDist) < 0.002 ? orbitDist : curDist + (orbitDist - curDist) * kLerp;
+      curYaw = Math.abs(orbitYaw - curYaw) < 0.0008 ? orbitYaw : curYaw + (orbitYaw - curYaw) * kLerp;
+      curPitch = Math.abs(orbitPitch - curPitch) < 0.0008 ? orbitPitch : curPitch + (orbitPitch - curPitch) * kLerp;
+      curDist = Math.abs(orbitDist - curDist) < 0.003 ? orbitDist : curDist + (orbitDist - curDist) * kLerp;
 
       camera.position.set(
         currentTarget.x + Math.sin(curYaw) * Math.cos(curPitch) * curDist,
@@ -2295,7 +2350,7 @@ function bootChiaroscuroStation(canvasEl) {
       sh.hoverBoost = Math.max(0, sh.hoverBoost - dt * 2.4);
       const bandVal = sh.band === 0 ? bass : sh.band === 1 ? mid : trans;
       const targetScaleY =
-        1 + bandVal * 0.42 + craterSeismic * 0.34 + sh.hoverBoost * 0.22 + Math.sin(tSec * 1.6 + sh.phase) * 0.02;
+        1 + bandVal * 0.42 + craterSeismic * 0.34 + sh.hoverBoost * 0.22 + (softwarePacing ? 0 : Math.sin(tSec * 1.6 + sh.phase) * 0.02);
       sh.mesh.scale.y += (targetScaleY - sh.mesh.scale.y) * Math.min(1, dt * 11);
       sh.pivot.rotation.z = sh.baseTilt - sh.hoverBoost * 0.08 - craterSeismic * 0.06;
     });
@@ -2303,9 +2358,9 @@ function bootChiaroscuroStation(canvasEl) {
     // Fisica pendular amortiguada de los 4 Bastidores B/N suspendidos
     hangingCanvases.forEach((hc) => {
       const spring = -hc.angle * 3.8;
-      hc.vel = (hc.vel + spring * dt) * Math.exp(-dt * 1.6);
+      hc.vel = (hc.vel + spring * dt) * Math.exp(-dt * 1.8);
       hc.angle += hc.vel * dt;
-      const ambientBreath = Math.sin(tSec * 0.65 + hc.phase) * 0.008;
+      const ambientBreath = softwarePacing ? 0 : Math.sin(tSec * 0.65 + hc.phase) * 0.008;
       hc.ceilingPivot.rotation.z = hc.angle + ambientBreath;
       hc.slashMat.emissiveIntensity = 0.08 + bass * 0.28 + Math.min(0.28, Math.abs(hc.vel) * 1.1);
     });
@@ -2321,7 +2376,9 @@ function bootChiaroscuroStation(canvasEl) {
     const targetSpread = plinthExpanded ? 1.0 : 0;
     plinthSpread += (targetSpread - plinthSpread) * Math.min(1, dt * 6.2);
 
-    sculptureStage.rotation.y += dt * (0.14 + mid * 0.28);
+    if (!softwarePacing || bands.playing) {
+      sculptureStage.rotation.y += dt * (0.14 + mid * 0.28);
+    }
     sculptureStage.scale.setScalar((1 + plinthRecoil * 0.08 + bass * 0.06) * plinthSwapScale);
 
     plinthShards.forEach((sh, idx) => {
@@ -2336,7 +2393,9 @@ function bootChiaroscuroStation(canvasEl) {
       }
     });
 
-    dustPoints.rotation.y += dt * 0.018;
+    if (!softwarePacing) {
+      dustPoints.rotation.y += dt * 0.018;
+    }
 
     renderer.render(scene, camera);
 
@@ -2376,10 +2435,20 @@ function bootChiaroscuroStation(canvasEl) {
     const renderMs = performance.now() - frameStart;
     if (renderMs > 26 && !softwarePacing) {
       softwarePacing = true;
-      renderer.setPixelRatio(0.75);
+      renderer.setPixelRatio(0.62);
     }
 
     if (softwarePacing) {
+      if (wakeFrames > 0) wakeFrames -= 1;
+      const camMoving =
+        currentTarget.distanceToSquared(targetVec) > 0.0002 ||
+        Math.abs(curYaw - orbitYaw) > 0.002 ||
+        Math.abs(curPitch - orbitPitch) > 0.002 ||
+        Math.abs(curDist - orbitDist) > 0.01;
+      const plinthAnimating =
+        plinthRecoil > 0.02 ||
+        Math.abs(plinthSwapScale - 1) > 0.01 ||
+        Math.abs(plinthSpread - targetSpread) > 0.015;
       const busy =
         draggingCanvas ||
         camMode === "walk" ||
@@ -2387,15 +2456,15 @@ function bootChiaroscuroStation(canvasEl) {
         bands.playing ||
         trainImpulse > 0.02 ||
         craterSeismic > 0.02 ||
-        Math.abs(curYaw - orbitYaw) > 0.002 ||
-        Math.abs(curDist - orbitDist) > 0.01 ||
-        hangingCanvases.some((hc) => Math.abs(hc.vel) > 0.01);
-      const waitMs = busy ? 78 : 185;
-      if (!softTimer) {
+        camMoving ||
+        plinthAnimating ||
+        hangingCanvases.some((hc) => Math.abs(hc.vel) > 0.014);
+
+      if ((busy || wakeFrames > 0) && !softTimer) {
         softTimer = window.setTimeout(() => {
           softTimer = 0;
           if (!document.hidden && !raf) raf = requestAnimationFrame(animate);
-        }, waitMs);
+        }, 82);
       }
     } else {
       raf = requestAnimationFrame(animate);
@@ -2408,9 +2477,8 @@ function bootChiaroscuroStation(canvasEl) {
       raf = 0;
       if (softTimer) clearTimeout(softTimer);
       softTimer = 0;
-    } else if (!raf && !softTimer) {
-      lastT = performance.now();
-      raf = requestAnimationFrame(animate);
+    } else {
+      wakeLoop(6);
     }
   });
 
