@@ -2584,3 +2584,32 @@ body.sic-atelier-expanded .sic-global-player {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Pase 2: Especificidad SILENCE en Papel Algodon y Ajuste Above-the-Fold del Hero ---------- */
+.sic-wall--v08.sic-surface-silence,
+.sic-triad--v08.sic-surface-silence,
+.sic-ambiguous--v08.sic-surface-silence {
+  background-color: var(--sic-paper);
+  color: var(--sic-void);
+  background-image:
+    radial-gradient(rgba(9, 9, 9, 0.045) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(9, 9, 9, 0.028) 0.6px, transparent 0.6px),
+    linear-gradient(180deg, #f5f3ee 0%, #efece4 100%);
+  background-size: 26px 26px, 17px 17px, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0;
+}
+
+.sic-hero {
+  min-height: calc(100svh - var(--sic-global-bar-h));
+  padding-top: calc(var(--sic-global-nav-h) + clamp(16px, 2.5vh, 32px));
+  padding-bottom: clamp(22px, 3vh, 36px);
+}
+
+.sic-hero .sic-display-xl {
+  font-size: clamp(2.8rem, 5.8vw, 5.3rem);
+  line-height: 0.9;
+}
+
+.sic-hero__slab {
+  gap: clamp(12px, 1.8vh, 20px);
+}

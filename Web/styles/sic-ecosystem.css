@@ -76,18 +76,18 @@
   z-index: 100;
   height: var(--sic-global-nav-h);
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  padding-inline: var(--sic-gutter);
-  background: rgba(9, 9, 9, 0.95);
+  gap: clamp(8px, 1.15vw, 18px);
+  padding-inline: clamp(14px, 2vw, 28px);
+  background: #090909;
   border-bottom: 1px solid var(--sic-line-on-dark);
   color: var(--sic-paper);
   transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
 }
 
 html[data-nav-tone="paper"] .sic-global-nav {
-  background: rgba(243, 241, 235, 0.96);
+  background: #f3f1eb;
   color: var(--sic-void);
   border-bottom-color: var(--sic-line-on-paper);
 }
@@ -96,12 +96,12 @@ html[data-nav-tone="paper"] .sic-global-nav {
 .sic-v08-mark {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   text-decoration: none;
   font-family: var(--sic-font-mono);
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: inherit;
   white-space: nowrap;
 }
@@ -125,24 +125,23 @@ html[data-signal="active"] .sic-v08-mark__i,
 .sic-global-routes {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding-left: clamp(8px, 1.4vw, 20px);
-  border-left: 1px solid currentColor;
-  border-left-color: rgba(150, 146, 140, 0.28);
+  gap: 0;
+  padding-left: clamp(8px, 1vw, 14px);
+  border-left: 1px solid rgba(150, 146, 140, 0.28);
 }
 
 .sic-global-route {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: var(--sic-global-nav-h);
-  padding-inline: clamp(8px, 1vw, 14px);
+  padding-inline: clamp(6px, 0.72vw, 11px);
   text-decoration: none;
   font-family: var(--sic-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.65rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: inherit;
   opacity: 0.68;
@@ -152,7 +151,7 @@ html[data-signal="active"] .sic-v08-mark__i,
 
 .sic-global-route em {
   font-style: normal;
-  font-size: 0.625rem;
+  font-size: 0.6rem;
   opacity: 0.62;
 }
 
@@ -173,8 +172,8 @@ html[data-signal="active"] .sic-v08-mark__i,
 .sic-global-route.is-current::after {
   content: "";
   position: absolute;
-  left: 8px;
-  right: 8px;
+  left: 6px;
+  right: 6px;
   bottom: 0;
   height: 2px;
   background: var(--sic-crimson);
@@ -185,25 +184,25 @@ html[data-signal="active"] .sic-v08-mark__i,
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.4vw, 20px);
+  gap: clamp(8px, 1vw, 15px);
+  min-width: 0;
   font-family: var(--sic-font-mono);
-  font-size: 0.675rem;
-  letter-spacing: 0.11em;
+  font-size: 0.625rem;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  overflow: hidden;
 }
 
 .sic-global-subnav a,
 .sic-global-subnav button {
   background: none;
   border: 0;
-  padding: 4px 2px;
+  padding: 4px 1px;
   text-decoration: none;
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
   color: inherit;
-  opacity: 0.64;
+  opacity: 0.68;
   cursor: pointer;
   border-bottom: 1px solid transparent;
   transition: opacity 140ms ease, border-color 140ms ease, color 140ms ease;
@@ -222,20 +221,26 @@ html[data-signal="active"] .sic-v08-mark__i,
 .sic-global-right {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sic-kvs-readout {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
+  gap: 5px;
+  padding: 4px 7px;
   border: 1px solid rgba(150, 146, 140, 0.28);
   font-family: var(--sic-font-mono);
-  font-size: 0.625rem;
-  letter-spacing: 0.14em;
+  font-size: 0.59rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+@media (max-width: 1380px) {
+  .sic-kvs-readout {
+    display: none;
+  }
 }
 
 .sic-kvs-readout__dot {
@@ -254,19 +259,22 @@ html[data-kvs-state="signal"] .sic-kvs-readout__dot {
 .sic-global-listen-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding-inline: 12px;
+  gap: 7px;
+  height: 30px;
+  max-width: 196px;
+  padding-inline: 10px;
   border: 1px solid var(--sic-crimson);
   background: transparent;
   color: inherit;
   font-family: var(--sic-font-mono);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition: background-color 140ms ease, color 140ms ease;
 }
 

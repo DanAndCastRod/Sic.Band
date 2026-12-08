@@ -620,20 +620,15 @@ export function initSicEcosystem(options = {}) {
     if (urlObj.origin !== window.location.origin) return;
     if (urlObj.pathname === window.location.pathname && urlObj.search === window.location.search) return;
 
-    const isEcosystemPage = /(?:index|laboratory|universe)\.html$/i.test(urlObj.pathname) || urlObj.pathname.endsWith("/");
+    const isEcosystemPage =
+      /(?:index|laboratory|universe)(?:\.html)?$/i.test(urlObj.pathname) || urlObj.pathname === "/" || urlObj.pathname.endsWith("/");
     if (!isEcosystemPage) return;
 
     e.preventDefault();
     navigateWithShutter(urlObj.href);
   });
 
-  // Inicializar pista y, si venia sonando desde la otra pagina, intentar reanudar suavemente
-  loadTrackByIndex(activeIndex, { autoplay: false, preserveTime: true });
-  if (resumeArmed) {
-    playCurrent();
-  }
-
-  return {
+  const api = {
     audio,
     analyzer,
     sfx,
@@ -651,4 +646,21 @@ export function initSicEcosystem(options = {}) {
       if (sfxActive) sfx.setEnabled(true);
     },
   };
+
+  // Inicializar pista sin disparar TDZ sobre `const session = initSicEcosystem(...)`
+  const trInit = getActiveTrack();
+  if (audio.src !== trInit.url) {
+    audio.src = trInit.url;
+    analyzer.setTrack(trInit.url);
+  }
+  syncUi();
+
+  queueMicrotask(() => {
+    onTrackChange?.(getActiveTrack(), activeIndex, api);
+    if (resumeArmed) {
+      playCurrent();
+    }
+  });
+
+  return api;
 }

@@ -1241,3 +1241,16 @@ canvas {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Pase 2: Scroll-Margin Bajo Cinta Sticky y Altura Above-the-Fold del Cuarto Oscuro ---------- */
+.lab-station {
+  scroll-margin-top: calc(var(--sic-global-nav-h) + 44px);
+}
+
+@media (min-width: 960px) {
+  .lab-darkroom-stage canvas {
+    max-height: 50svh;
+    width: auto;
+    margin-inline: auto;
+  }
+}
