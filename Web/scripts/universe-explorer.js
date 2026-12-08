@@ -78,13 +78,13 @@ const GALLERY_CANVAS_SPECS = [
     copy: "Fotografía monumental en haluro de plata suspendida sobre la vía derecha, atravesada por una carga diagonal de acrílico bermellón húmedo con marca estarcida S | C.",
     photo: "./assets/v17/live-francisco-bajo-960.webp",
     trackKey: "uroboros",
-    z: 2.25,
-    w: 2.16,
-    h: 2.8,
-    slashAngle: 0.62,
+    z: 1.75,
+    w: 2.1,
+    h: 2.76,
+    slashAngle: 0.6,
     slashScale: 1.0,
     withSicStencil: true,
-    target: [3.25, 2.06, 2.25],
+    target: [3.25, 2.06, 1.75],
     orbit: { yaw: -1.16, pitch: 0.04, dist: 4.05 },
   },
   {
@@ -95,13 +95,13 @@ const GALLERY_CANVAS_SPECS = [
     copy: "Segundo gran lienzo suspendido por cables tensores de acero. El relieve tridimensional de espátula roja responde a la luz rasante cenital y oscila físicamente.",
     photo: "./assets/v17/live-juan-ataque-760.webp",
     trackKey: "animal",
-    z: -0.55,
-    w: 2.12,
-    h: 2.76,
+    z: -0.92,
+    w: 2.08,
+    h: 2.74,
     slashAngle: -0.44,
     slashScale: 0.96,
     withSicStencil: false,
-    target: [3.25, 2.06, -0.55],
+    target: [3.25, 2.06, -0.92],
     orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
   },
   {
@@ -112,13 +112,13 @@ const GALLERY_CANVAS_SPECS = [
     copy: "Tercer bastidor en suspensión sobre el foso ferroviario derecho. Contraste de cuarto oscuro cortado por crestas húmedas de bermellón en relieve.",
     photo: "./assets/v17/live-daniel-4750-760.webp",
     trackKey: "mssWhite",
-    z: -3.32,
-    w: 2.08,
-    h: 2.72,
+    z: -3.48,
+    w: 2.04,
+    h: 2.7,
     slashAngle: 0.56,
     slashScale: 0.94,
     withSicStencil: false,
-    target: [3.25, 2.06, -3.32],
+    target: [3.25, 2.06, -3.48],
     orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
   },
   {
@@ -130,8 +130,8 @@ const GALLERY_CANVAS_SPECS = [
     photo: "./assets/v17/banda-shuffle-stage.webp",
     trackKey: "desdeSol",
     z: -5.98,
-    w: 2.04,
-    h: 2.68,
+    w: 2.02,
+    h: 2.66,
     slashAngle: -0.52,
     slashScale: 0.92,
     withSicStencil: false,
@@ -577,7 +577,11 @@ function loadSilverGelatinTexture(url, onReady) {
  * Brochazo impasto organico de oleo/acrilico sangre de toro con cabeza redondeada de carga espesa,
  * surcos oscuros chiaroscuro entre cerdas y puntas rasgadas de cerda seca (fiel a Propuesta C).
  */
-function createBristleImpastoTextures({ seed = 1 } = {}) {
+function createBristleImpastoTextures({
+  withSicStencil = false,
+  slashAngle = 0,
+  seed = 1,
+} = {}) {
   const W = 896;
   const H = 320;
   const colCanvas = document.createElement("canvas");
@@ -663,42 +667,32 @@ function createBristleImpastoTextures({ seed = 1 } = {}) {
     cg.moveTo(48, H * 0.64);
     cg.bezierCurveTo(190, H * 0.75, 420, H * 0.72, 610, H * 0.63);
     cg.stroke();
+
+    // 4. Estarcido tipografico S | C horizontal directo sobre la pintura humeda de Bastidor 01
+    // En Canvas2D (+Y abajo), rotar +slashAngle compensa rotation.z = +slashAngle en WebGL (+Y arriba).
+    if (withSicStencil) {
+      cg.save();
+      cg.translate(W * 0.49, H * 0.49);
+      cg.rotate(slashAngle);
+      cg.font = '700 84px "Inter", "Helvetica Neue", Arial, sans-serif';
+      cg.textAlign = "center";
+      cg.textBaseline = "middle";
+      cg.shadowColor = "rgba(12, 2, 3, 0.68)";
+      cg.shadowBlur = 8;
+      cg.fillStyle = "rgba(246, 243, 236, 0.97)";
+      cg.fillText("S", -74, 0);
+      cg.fillText("C", 74, 0);
+      cg.shadowBlur = 3;
+      cg.fillStyle = "#D21F2B";
+      cg.fillRect(-3.5, -35, 7, 70);
+      cg.restore();
+    }
   }
 
   const colorTex = new CanvasTexture(colCanvas);
   colorTex.colorSpace = SRGBColorSpace;
   const bumpTex = new CanvasTexture(bumpCanvas);
   return { colorTex, bumpTex };
-}
-
-/**
- * Estarcido tipografico S | C 100% horizontal y nitido sobre el primer bastidor (fiel a Propuesta C).
- */
-function createUprightSicStencilTexture() {
-  const W = 512;
-  const H = 224;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const g = c.getContext("2d");
-  if (g) {
-    g.clearRect(0, 0, W, H);
-    g.font = '600 108px "Oswald", "Helvetica Neue", Arial, sans-serif';
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.shadowColor = "rgba(12, 2, 3, 0.72)";
-    g.shadowBlur = 10;
-    g.fillStyle = "rgba(244, 241, 234, 0.96)";
-    g.fillText("S", W * 0.5 - 92, H * 0.52);
-    g.fillText("C", W * 0.5 + 92, H * 0.52);
-
-    g.shadowBlur = 4;
-    g.fillStyle = "#C91922";
-    g.fillRect(W * 0.5 - 4, H * 0.52 - 46, 8, 92);
-  }
-  const tex = new CanvasTexture(c);
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
 }
 
 /**
@@ -1357,7 +1351,6 @@ function bootChiaroscuroStation(canvasEl) {
      ======================================================================== */
   const wireMat = new MeshBasicMaterial({ color: 0x8a8680 });
   const frameBackMat = new MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.86 });
-  const uprightSicTex = createUprightSicStencilTexture();
   const hangingCanvases = [];
 
   GALLERY_CANVAS_SPECS.forEach((spec, idx) => {
@@ -1397,6 +1390,8 @@ function bootChiaroscuroStation(canvasEl) {
     board.add(photoPlane);
 
     const { colorTex, bumpTex } = createBristleImpastoTextures({
+      withSicStencil: spec.withSicStencil,
+      slashAngle: spec.slashAngle,
       seed: idx + 1,
     });
 
@@ -1429,19 +1424,6 @@ function bootChiaroscuroStation(canvasEl) {
     slashMesh.position.set(0, -0.06, 0.046);
     slashMesh.rotation.z = spec.slashAngle;
     board.add(slashMesh);
-
-    if (spec.withSicStencil) {
-      const stencilPlane = new Mesh(
-        new PlaneGeometry(0.68, 0.3),
-        new MeshBasicMaterial({
-          map: uprightSicTex,
-          transparent: true,
-          depthWrite: false,
-        })
-      );
-      stencilPlane.position.set(-0.04, -0.04, 0.105);
-      board.add(stencilPlane);
-    }
 
     const entry = {
       idx,
