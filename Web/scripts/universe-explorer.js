@@ -66,9 +66,9 @@ const STATION_NODES = [
     actionLabel: "Rasguear 6 Cuerdas",
     actionType: "strum",
     labHeadline: "LA IDEA SE VUELVE MATERIA EN LA PLATAFORMA 03.",
-    markerPos: [-1.8, 0.45, 4.4],
-    target: [-0.1, 1.65, -2.0],
-    orbit: { yaw: 0.03, pitch: 0.14, dist: 15.4 },
+    markerPos: [-2.15, 0.35, 1.9],
+    target: [1.35, 1.7, -1.9],
+    orbit: { yaw: -0.12, pitch: 0.16, dist: 16.2 },
     walkPos: [-0.6, 1.7, 8.6],
   },
   {
@@ -102,7 +102,7 @@ const STATION_NODES = [
     actionLabel: "Detonar Pulso",
     actionType: "crater",
     labHeadline: "FRECUENCIAS CONGELADAS EN OBSIDIANA Y BERMELLÓN.",
-    markerPos: [-0.35, 2.05, 3.1],
+    markerPos: [-0.35, 0.95, 3.75],
     target: [-0.35, 1.1, 3.1],
     orbit: { yaw: -0.32, pitch: 0.22, dist: 6.1 },
     walkPos: [-1.8, 1.7, 6.6],
@@ -396,6 +396,11 @@ function bootStation(canvasEl) {
   faultLight.position.set(1.75, 0.8, -0.8);
   scene.add(faultLight);
 
+  // Luz rasante lateral fria para esculpir el volumen de la locomotora izquierda contra el vacio
+  const trainRimLight = new DirectionalLight(0xe6edf7, 1.45);
+  trainRimLight.position.set(-11.5, 6.8, 3.8);
+  scene.add(trainRimLight);
+
   // Texturas PBR locales (Concrete032 + PaintedMetal004 + Bark007)
   const texLoader = new TextureLoader();
   const concreteNormal = texLoader.load("./assets/textures/Concrete032/Concrete032_1K-JPG_NormalGL.jpg");
@@ -443,6 +448,15 @@ function bootStation(canvasEl) {
     roughnessMap: metalRough,
   });
 
+  // Grafito satinado para que el cuerpo de la locomotora refleje la luz cenital y rasante sin envMap HDRI
+  const trainGraphiteMat = new MeshStandardMaterial({
+    color: 0x45423e,
+    roughness: 0.4,
+    metalness: 0.16,
+    normalMap: metalNormal,
+    normalScale: new Vector2(0.65, 0.65),
+  });
+
   const railChromeMat = new MeshStandardMaterial({
     color: 0xb9b6b0,
     roughness: 0.24,
@@ -455,6 +469,14 @@ function bootStation(canvasEl) {
     emissiveIntensity: 0.35,
     roughness: 0.32,
     metalness: 0.08,
+  });
+
+  const crimsonTrainSlashMat = new MeshStandardMaterial({
+    color: 0xd91e2a,
+    emissive: 0x6a060c,
+    emissiveIntensity: 0.64,
+    roughness: 0.28,
+    metalness: 0.06,
   });
 
   const obsidianCrystalMat = new MeshStandardMaterial({
@@ -478,6 +500,11 @@ function bootStation(canvasEl) {
   const leftSlab = new Mesh(new BoxGeometry(5.8, 1.35, 28), slabLeftMat);
   leftSlab.position.set(-1.75, -0.675, -2.5);
   scene.add(leftSlab);
+
+  // Bordillo tactil de anden junto a la trinchera ferroviaria izquierda
+  const leftCurb = new Mesh(new BoxGeometry(0.34, 0.22, 28), slabLeftMat);
+  leftCurb.position.set(-4.48, 0.11, -2.5);
+  scene.add(leftCurb);
 
   const rightSlab = new Mesh(new BoxGeometry(3.2, 1.35, 28), slabRightMat);
   rightSlab.position.set(3.9, -0.675, -2.5);
@@ -505,9 +532,9 @@ function bootStation(canvasEl) {
   faultCore.position.set(1.72, -1.24, -2.5);
   scene.add(faultCore);
 
-  // Tipografia constructivista grabada directamente sobre la losa blanca (Propuesta B)
+  // Tipografia constructivista grabada directamente sobre la losa blanca libre de HUD inferior (Propuesta B)
   const floorTypePlane = new Mesh(
-    new PlaneGeometry(4.3, 2.15),
+    new PlaneGeometry(3.7, 1.85),
     new MeshBasicMaterial({
       map: createFloorTypographyTexture(),
       transparent: true,
@@ -515,7 +542,7 @@ function bootStation(canvasEl) {
     })
   );
   floorTypePlane.rotation.x = -Math.PI * 0.5;
-  floorTypePlane.position.set(-2.05, 0.012, 5.4);
+  floorTypePlane.position.set(-2.15, 0.015, 1.75);
   scene.add(floorTypePlane);
 
   /* ========================================================================
@@ -553,14 +580,14 @@ function bootStation(canvasEl) {
   scene.add(trainGroup);
 
   // Silueta base inmediata mientras carga sic_rodin_train.glb
-  const trainFallback = new Mesh(new BoxGeometry(2.45, 2.55, 10.2), darkSteelMat);
+  const trainFallback = new Mesh(new BoxGeometry(2.45, 2.55, 10.2), trainGraphiteMat);
   trainFallback.position.y = 1.32;
   trainGroup.add(trainFallback);
 
   // Brochazo escultorico 3D de acrilico bermellon cruzando el lomo del tren (Propuesta A)
-  const trainSlash = new Mesh(createImpastoSlashGeometry(3.8, 0.72, 0.14), crimsonImpastoMat);
-  trainSlash.position.set(0.35, 2.25, 0.5);
-  trainSlash.rotation.set(0.38, 0.52, -0.44);
+  const trainSlash = new Mesh(createImpastoSlashGeometry(4.6, 0.96, 0.18), crimsonTrainSlashMat);
+  trainSlash.position.set(0.62, 2.36, 0.55);
+  trainSlash.rotation.set(0.36, 0.54, -0.42);
   trainGroup.add(trainSlash);
   registerNodeHit(trainSlash, 1);
 
@@ -596,7 +623,7 @@ function bootStation(canvasEl) {
       const model = gltf.scene;
       model.traverse((ch) => {
         if (ch.isMesh) {
-          ch.material = darkSteelMat;
+          ch.material = trainGraphiteMat;
         }
       });
       const box = new Box3().setFromObject(model);
@@ -761,7 +788,7 @@ function bootStation(canvasEl) {
 
   faultCables.forEach((cb) => updateCableGeometry(cb, 0));
 
-  function pluckCable(idx, power = 0.92) {
+  function pluckCable(idx, power = 0.92, reportStatus = false) {
     const cb = faultCables[idx];
     if (!cb) return;
     const now = performance.now();
@@ -771,6 +798,9 @@ function bootStation(canvasEl) {
     cb.ribbonMat.color.setHex(0xff424e);
     session.enableSfxNow();
     session.sfx.playCablePluck(idx, power);
+    if (reportStatus && statusEl) {
+      statusEl.textContent = `Cuerda 0${idx + 1} en Re menor (Drop-D) pulsada sobre la falla tectónica.`;
+    }
   }
 
   function strumAllCables() {
@@ -1165,6 +1195,21 @@ function bootStation(canvasEl) {
     toggleMonographBtn?.setAttribute("aria-pressed", String(visible));
   }
 
+  function syncNodeActionLabel(node = STATION_NODES[activeNodeIndex]) {
+    if (!nodeInteractBtn || !node) return;
+    if (node.actionType === "expand-signal") {
+      nodeInteractBtn.textContent = sculptures.signal?.expanded
+        ? "Contraer Fragmentos"
+        : "Expandir Fragmentos";
+    } else if (node.actionType === "expand-all") {
+      nodeInteractBtn.textContent = sculptures.silence?.expanded
+        ? "Contraer Materia"
+        : "Expandir Materia";
+    } else {
+      nodeInteractBtn.textContent = node.actionLabel;
+    }
+  }
+
   function selectNode(index, { openCard = false } = {}) {
     activeNodeIndex = ((index % STATION_NODES.length) + STATION_NODES.length) % STATION_NODES.length;
     const node = STATION_NODES[activeNodeIndex];
@@ -1190,7 +1235,7 @@ function bootStation(canvasEl) {
     }
     if (nodeTagEl) nodeTagEl.textContent = node.tag;
     if (nodeCopyEl) nodeCopyEl.textContent = node.copy;
-    if (nodeInteractBtn) nodeInteractBtn.textContent = node.actionLabel;
+    syncNodeActionLabel(node);
     if (nodeLabLink) {
       nodeLabLink.href = `laboratory.html?from=station#prensa`;
     }
@@ -1224,6 +1269,7 @@ function bootStation(canvasEl) {
         sc.expanded = !sc.expanded;
         sc.recoil = 1.0;
         session.sfx.playImpact(0.9);
+        syncNodeActionLabel();
         if (statusEl) {
           statusEl.textContent = sc.expanded
             ? "Gesto: Signal expandido — fragmentos suspendidos en órbita abierta."
@@ -1245,6 +1291,7 @@ function bootStation(canvasEl) {
         }
       });
       session.sfx.playImpact(0.95);
+      syncNodeActionLabel();
       if (statusEl) {
         statusEl.textContent = next
           ? "Tríada escultórica expandida en el vacío."
@@ -1415,7 +1462,7 @@ function bootStation(canvasEl) {
       canvasEl.setAttribute("data-cursor", `CUERDA 0${cIdx + 1}`);
       if (cIdx !== lastHoveredCable) {
         lastHoveredCable = cIdx;
-        pluckCable(cIdx, 0.78);
+        pluckCable(cIdx, 0.78, true);
       }
     } else {
       lastHoveredCable = -1;
@@ -1424,6 +1471,11 @@ function bootStation(canvasEl) {
   });
 
   const endCanvasDrag = (e) => {
+    try {
+      if (e?.pointerId !== undefined) canvasEl.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
     if (!draggingCanvas) return;
     draggingCanvas = false;
 
@@ -1434,7 +1486,7 @@ function bootStation(canvasEl) {
       if (hit) {
         const ud = hit.object.userData || {};
         if (typeof ud.cableIndex === "number") {
-          pluckCable(ud.cableIndex, 1.0);
+          pluckCable(ud.cableIndex, 1.0, true);
         }
         if (ud.sculptureKey && sculptures[ud.sculptureKey]) {
           const sc = sculptures[ud.sculptureKey];
@@ -1445,6 +1497,7 @@ function bootStation(canvasEl) {
         }
         if (typeof ud.nodeIdx === "number") {
           selectNode(ud.nodeIdx, { openCard: true });
+          syncNodeActionLabel();
           if (ud.sculptureKey && statusEl) {
             const sc = sculptures[ud.sculptureKey];
             statusEl.textContent = sc.expanded
@@ -1457,8 +1510,13 @@ function bootStation(canvasEl) {
   };
 
   canvasEl.addEventListener("pointerup", endCanvasDrag);
-  canvasEl.addEventListener("pointercancel", () => {
+  canvasEl.addEventListener("pointercancel", (e) => {
     draggingCanvas = false;
+    try {
+      if (e?.pointerId !== undefined) canvasEl.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
   });
 
   canvasEl.addEventListener(
@@ -1512,11 +1570,16 @@ function bootStation(canvasEl) {
     padBase.addEventListener("pointermove", (e) => {
       if (padActive) updatePad(e);
     });
-    const resetPad = () => {
+    const resetPad = (e) => {
       padActive = false;
       joyX = 0;
       joyY = 0;
       padKnob.style.transform = "translate(0, 0)";
+      try {
+        if (e?.pointerId !== undefined) padBase.releasePointerCapture?.(e.pointerId);
+      } catch {
+        // Ignorar si ya fue liberado
+      }
     };
     padBase.addEventListener("pointerup", resetPad);
     padBase.addEventListener("pointercancel", resetPad);
@@ -1535,6 +1598,10 @@ function bootStation(canvasEl) {
     }
   } else {
     selectNode(0, { openCard: window.innerWidth > 900 });
+    curYaw = orbitYaw;
+    curPitch = orbitPitch;
+    curDist = orbitDist;
+    currentTarget.copy(targetVec);
   }
 
   const resize = () => {
@@ -1597,11 +1664,15 @@ function bootStation(canvasEl) {
         targetVec.set(0, 1.7, -2.2 + Math.cos(tourClock) * 1.8);
       }
 
-      const kLerp = Math.min(1, dt * 5.5);
-      currentTarget.lerp(targetVec, kLerp);
-      curYaw += (orbitYaw - curYaw) * kLerp;
-      curPitch += (orbitPitch - curPitch) * kLerp;
-      curDist += (orbitDist - curDist) * kLerp;
+      const kLerp = Math.min(1, dt * 5.8);
+      if (currentTarget.distanceToSquared(targetVec) < 0.00004) {
+        currentTarget.copy(targetVec);
+      } else {
+        currentTarget.lerp(targetVec, kLerp);
+      }
+      curYaw = Math.abs(orbitYaw - curYaw) < 0.0006 ? orbitYaw : curYaw + (orbitYaw - curYaw) * kLerp;
+      curPitch = Math.abs(orbitPitch - curPitch) < 0.0006 ? orbitPitch : curPitch + (orbitPitch - curPitch) * kLerp;
+      curDist = Math.abs(orbitDist - curDist) < 0.002 ? orbitDist : curDist + (orbitDist - curDist) * kLerp;
 
       camera.position.set(
         currentTarget.x + Math.sin(curYaw) * Math.cos(curPitch) * curDist,
@@ -1669,21 +1740,38 @@ function bootStation(canvasEl) {
 
     dustPoints.rotation.y += dt * 0.025;
 
-    // 5. Render y proyeccion de marcadores 3D [01]-[07]
+    // 5. Render y proyeccion de marcadores 3D [01]-[07] (ocultando marcadores detras de la monografia abierta)
     renderer.render(scene, camera);
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    const cardOpen =
+      monographEl &&
+      !monographEl.classList.contains("is-collapsed") &&
+      !document.body.classList.contains("uni-hud-clean");
+    const cardRect = cardOpen ? monographEl.getBoundingClientRect() : null;
+
     markerDomItems.forEach((m) => {
       projVec.copy(m.world).project(camera);
       const behind = projVec.z > 1 || projVec.z < -1;
-      const sx = (projVec.x * 0.5 + 0.5) * vw;
-      const sy = (-projVec.y * 0.5 + 0.5) * vh;
-      const inBounds = !behind && sx > 24 && sx < vw - 40 && sy > 64 && sy < vh - 58;
-      m.el.style.opacity = inBounds ? "1" : "0";
-      m.el.style.pointerEvents = inBounds ? "auto" : "none";
-      if (inBounds) {
-        m.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+      const sx = Math.round((projVec.x * 0.5 + 0.5) * vw);
+      const sy = Math.round((-projVec.y * 0.5 + 0.5) * vh);
+      const underCard =
+        cardRect &&
+        sx + 68 >= cardRect.left - 8 &&
+        sx <= cardRect.right + 8 &&
+        sy + 18 >= cardRect.top - 8 &&
+        sy - 22 <= cardRect.bottom + 8;
+      const inBounds = !behind && !underCard && sx > 24 && sx < vw - 52 && sy > 64 && sy < vh - 58;
+      if (m.lastVis !== inBounds) {
+        m.lastVis = inBounds;
+        m.el.style.opacity = inBounds ? "1" : "0";
+        m.el.style.pointerEvents = inBounds ? "auto" : "none";
+      }
+      if (inBounds && (m.lastX !== sx || m.lastY !== sy)) {
+        m.lastX = sx;
+        m.lastY = sy;
+        m.el.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
       }
     });
 

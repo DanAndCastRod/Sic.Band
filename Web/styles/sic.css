@@ -2613,3 +2613,50 @@ body.sic-atelier-expanded .sic-global-player {
 .sic-hero__slab {
   gap: clamp(12px, 1.8vh, 20px);
 }
+
+/* ---------- Pase 3: Plato de Vinilo 100% Expuesto (360 Grados Tactiles) & Z-Index del Indice Hero ---------- */
+.sic-v08-index {
+  position: relative;
+  z-index: 6;
+}
+
+.sic-turntable--v08 .sic-vinyl-deck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.sic-turntable--v08 .sic-vinyl-sleeve {
+  width: 126px;
+  flex-shrink: 0;
+  z-index: 1;
+  box-shadow: none;
+  border: 1px solid rgba(243, 241, 235, 0.26);
+}
+
+.sic-turntable--v08 .sic-vinyl-disc {
+  position: relative;
+  left: auto;
+  z-index: 3;
+  width: 204px;
+  flex-shrink: 0;
+  transform: none;
+}
+
+.sic-turntable--v08.is-spinning .sic-vinyl-disc {
+  animation: sicSpinOpen 3.2s linear infinite;
+}
+
+@keyframes sicSpinOpen {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sic-turntable--v08 .sic-tonearm {
+  right: 2px;
+  top: -10px;
+  z-index: 4;
+}

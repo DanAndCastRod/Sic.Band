@@ -566,7 +566,17 @@ export function initAtelier3D(opts = {}) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  let isSoftwareGpu = false;
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const rName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+    isSoftwareGpu = /swiftshader|llvmpipe|software/i.test(rName);
+  } catch {
+    isSoftwareGpu = false;
+  }
+
+  renderer.setPixelRatio(isSoftwareGpu ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setClearColor(0x0b0a09, 1);
   renderer.outputColorSpace = SRGBColorSpace;
 
@@ -632,8 +642,8 @@ export function initAtelier3D(opts = {}) {
   frameMesh.position.z = -0.14;
   rig.add(frameMesh);
 
-  // Superficie subdividida de alta densidad (196x128)
-  const slabGeo = new PlaneGeometry(SLAB_W, SLAB_H, 196, 128);
+  // Superficie subdividida de alta densidad adaptativa (196x128 GPU nativa / 88x58 software WebGL)
+  const slabGeo = new PlaneGeometry(SLAB_W, SLAB_H, isSoftwareGpu ? 88 : 196, isSoftwareGpu ? 58 : 128);
   const slabMat = new ShaderMaterial({
     vertexShader: ATELIER_VERT,
     fragmentShader: ATELIER_FRAG,
@@ -888,11 +898,16 @@ export function initAtelier3D(opts = {}) {
     }
   });
 
-  const endPointer = () => {
+  const endPointer = (e) => {
     pointerDown = false;
     orbiting = false;
     lightingModeDrag = false;
     lastUv = null;
+    try {
+      if (e?.pointerId !== undefined) canvas.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
     canvas.style.cursor =
       interactionMode === "orbitar" ? "grab" : interactionMode === "luz" ? "move" : "crosshair";
   };

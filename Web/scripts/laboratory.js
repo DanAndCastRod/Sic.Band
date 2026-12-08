@@ -293,8 +293,13 @@ function initCollider() {
     lastPtrY = pt.y;
   });
 
-  const releaseDrag = () => {
+  const releaseDrag = (e) => {
     dragged = null;
+    try {
+      if (e?.pointerId !== undefined) canvas.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
   };
   canvas.addEventListener("pointerup", releaseDrag);
   canvas.addEventListener("pointercancel", releaseDrag);
@@ -925,8 +930,13 @@ function initShortwaveReceiver() {
     tuneFrequency(currentFreq + deltaMhz);
   });
 
-  const stopDrumDrag = () => {
+  const stopDrumDrag = (e) => {
     isDraggingDrum = false;
+    try {
+      if (e?.pointerId !== undefined) drumCanvas.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
   };
   drumCanvas.addEventListener("pointerup", stopDrumDrag);
   drumCanvas.addEventListener("pointercancel", stopDrumDrag);
@@ -1605,9 +1615,14 @@ function initCollagePress() {
     refreshPreview();
   });
 
-  const endLayerDrag = () => {
+  const endLayerDrag = (e) => {
     if (draggingLayer && statusEl) statusEl.textContent = "COMPOSICIÓN LISTA · 1200×1600 PNG";
     draggingLayer = null;
+    try {
+      if (e?.pointerId !== undefined) canvas.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
   };
   canvas.addEventListener("pointerup", endLayerDrag);
   canvas.addEventListener("pointercancel", endLayerDrag);
@@ -1970,7 +1985,12 @@ function initDarkroom() {
     renderDevelopedFrame();
   });
 
-  const finishMark = () => {
+  const finishMark = (e) => {
+    try {
+      if (e?.pointerId !== undefined) canvas.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
+    }
     if (!drawingMark) return;
     marks.push(drawingMark);
     drawingMark = null;

@@ -159,11 +159,11 @@ body[data-station-state="silence"] .uni-vf-title {
 }
 
 .uni-marker__tag {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   padding: 3px 8px;
-  background: rgba(9, 9, 9, 0.88);
+  background: rgba(9, 9, 9, 0.9);
   color: var(--sic-paper);
   border: 1px solid rgba(243, 241, 235, 0.28);
   font-family: var(--sic-font-mono);
@@ -182,16 +182,22 @@ body[data-station-state="silence"] .uni-vf-title {
 }
 
 .uni-marker__name {
-  max-width: 0;
-  overflow: hidden;
+  position: absolute;
+  left: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 8px;
+  background: rgba(9, 9, 9, 0.94);
+  border: 1px solid var(--sic-crimson);
+  color: var(--sic-paper);
+  pointer-events: none;
   opacity: 0;
-  transition: max-width 200ms ease, opacity 160ms ease;
+  transition: opacity 150ms ease;
 }
 
 .uni-marker:hover .uni-marker__name,
 .uni-marker:focus-visible .uni-marker__name,
 .uni-marker.is-active .uni-marker__name {
-  max-width: 170px;
   opacity: 1;
 }
 
@@ -623,20 +629,36 @@ body.uni-walk-active .uni-mobile-pad {
     left: 12px;
     bottom: calc(var(--sic-global-bar-h) + 58px);
     width: auto;
-    max-height: 44svh;
-    box-shadow: 6px 6px 0 rgba(9, 9, 9, 0.8);
+    max-height: 36svh;
+    padding: 12px 14px;
+    gap: 8px;
+    box-shadow: 4px 4px 0 rgba(9, 9, 9, 0.8);
   }
 
   .uni-monograph__figure img {
-    height: 112px;
+    height: 74px;
   }
 
   .uni-state-bar {
     left: 12px;
     right: 12px;
     bottom: calc(var(--sic-global-bar-h) + 8px);
+    flex-wrap: nowrap;
     justify-content: space-between;
-    padding: 6px 10px;
+    gap: 8px;
+    height: 38px;
+    padding: 4px 10px;
+  }
+
+  .uni-kvs-btn {
+    font-size: 0.96rem;
+    padding: 1px 3px;
+  }
+
+  .uni-reset-link {
+    padding: 3px 7px;
+    font-size: 0.56rem;
+    white-space: nowrap;
   }
 
   .uni-compact-compass {

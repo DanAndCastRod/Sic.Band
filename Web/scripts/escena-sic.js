@@ -400,6 +400,9 @@ export async function createEscenaSic(opts) {
   } catch {
     isSoftwareGpu = false;
   }
+  if (isSoftwareGpu) {
+    renderer.setPixelRatio(0.68);
+  }
 
   // ---------- Pass 1: Fondo pictorico reactivo ----------
   const trailCanvas = makeBrushCanvas();
@@ -1020,13 +1023,21 @@ export async function createEscenaSic(opts) {
         inspectMode)
     ) {
       if (isSoftwareGpu) {
+        const activeMotion =
+          dragging ||
+          playingTarget > 0.05 ||
+          slashBoost > 0.02 ||
+          burstLife > 0.01 ||
+          impactFlash > 0.01 ||
+          transitionPhase > 0.01;
+        const waitMs = activeMotion ? 80 : 190;
         if (!softTimer) {
           softTimer = window.setTimeout(() => {
             softTimer = 0;
             if (!dead && inView && !document.hidden && !raf) {
               raf = requestAnimationFrame(render);
             }
-          }, 36);
+          }, waitMs);
         }
       } else {
         raf = requestAnimationFrame(render);

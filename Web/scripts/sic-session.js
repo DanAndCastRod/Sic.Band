@@ -288,6 +288,13 @@ export function initSicEcosystem(options = {}) {
     window.addEventListener(
       "pointermove",
       (e) => {
+        const overUi = e.target?.closest?.(
+          "button, a, input, textarea, select, label, header, aside, .sic-global-player, .uni-state-bar, .uni-marker"
+        );
+        if (overUi) {
+          reticle.classList.remove("is-visible");
+          return;
+        }
         const target = e.target?.closest?.("[data-cursor]");
         if (!target) {
           reticle.classList.remove("is-visible");
@@ -562,7 +569,12 @@ export function initSicEcosystem(options = {}) {
     scrub(e);
     gpRail.setPointerCapture?.(e.pointerId);
     const onMove = (ev) => scrub(ev);
-    const onUp = () => {
+    const onUp = (ev) => {
+      try {
+        if (ev?.pointerId !== undefined) gpRail.releasePointerCapture?.(ev.pointerId);
+      } catch {
+        // Ignorar si ya fue liberado
+      }
       gpRail.removeEventListener("pointermove", onMove);
       gpRail.removeEventListener("pointerup", onUp);
       gpRail.removeEventListener("pointercancel", onUp);

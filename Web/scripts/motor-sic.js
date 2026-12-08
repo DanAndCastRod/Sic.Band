@@ -482,16 +482,21 @@ async function initSystem() {
       lastAngle = curAngle;
 
       manualDiscAngle += (delta * 180) / Math.PI;
-      vinylDisc.style.transform = `translateY(-50%) rotate(${manualDiscAngle.toFixed(1)}deg)`;
+      vinylDisc.style.transform = `rotate(${manualDiscAngle.toFixed(1)}deg)`;
 
       // Una vuelta completa (2*PI) avanza o retrocede 22% de la pista
       const nextRatio = Math.max(0, Math.min(1, currentProgressRatio + (delta / (Math.PI * 2)) * 0.22));
       session.seekRatio(nextRatio);
     });
 
-    const endScrub = () => {
+    const endScrub = (e) => {
       if (!isScrubbingVinyl) return;
       isScrubbingVinyl = false;
+      try {
+        if (e?.pointerId !== undefined) vinylDisc.releasePointerCapture?.(e.pointerId);
+      } catch {
+        // Ignorar si ya fue liberado
+      }
       vinylDisc.classList.remove("is-scrubbing");
       vinylDisc.style.transform = "";
       if (!session.audio.paused) {
@@ -586,32 +591,9 @@ async function initSystem() {
       document.querySelectorAll("[data-atelier-bg]").forEach((b) => {
         b.setAttribute("aria-pressed", String(b.dataset.atelierBg === photoUrl));
       });
-      const target = document.getElementById("lienzo");
-      if (target) {
-        if (lenis) lenis.scrollTo(target, { offset: -58 });
-        else target.scrollIntoView({ behavior: "smooth" });
-      }
+      document.getElementById("lienzo")?.scrollIntoView({ behavior: "smooth" });
     },
   });
-
-  if (!reduced) {
-    try {
-      const mod = await import("./vendor/lenis.mjs");
-      const Lenis = mod.default;
-      lenis = new Lenis({
-        duration: 1.02,
-        smoothWheel: true,
-        touchMultiplier: 1.0,
-      });
-      const tick = (t) => {
-        lenis.raf(t);
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    } catch {
-      lenis = null;
-    }
-  }
 
   const host = document.getElementById("sic-canvas-stage");
   if (!reduced && host) {
@@ -638,19 +620,6 @@ async function initSystem() {
     }
   } else {
     root.classList.add("gl-off");
-  }
-
-  if (lenis) {
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-      anchor.addEventListener("click", (e) => {
-        const href = anchor.getAttribute("href");
-        if (!href || href.length < 2) return;
-        const target = document.querySelector(href);
-        if (!target) return;
-        e.preventDefault();
-        lenis.scrollTo(target, { offset: -58 });
-      });
-    });
   }
 }
 

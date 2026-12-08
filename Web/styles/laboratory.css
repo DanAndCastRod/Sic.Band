@@ -11,7 +11,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: calc(var(--sic-global-nav-h) + 44px);
   background: var(--sic-paper);
 }
@@ -1252,5 +1251,22 @@ canvas {
     max-height: 50svh;
     width: auto;
     margin-inline: auto;
+  }
+}
+
+/* ---------- Pase 3: Cuarto Oscuro (#espejo) 100% Visible Above-the-Fold a 1440x900 ---------- */
+@media (min-width: 960px) {
+  #espejo.lab-station {
+    padding-block: 32px 44px;
+  }
+
+  #espejo .lab-station__head {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  #espejo .lab-darkroom-stage canvas {
+    max-height: 37svh;
+    width: auto;
   }
 }
