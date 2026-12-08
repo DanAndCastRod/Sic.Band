@@ -1,383 +1,500 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-signal="silence">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>[SIC] | The Mental Laboratory</title>
-    <meta name="description" content="Laboratorio interactivo de [SIC]: contenedor visual, radio de onda corta, logica subconsciente y bio-scan en cliente.">
-    <meta name="theme-color" content="#0a0a0a">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Audiowide&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
-    <link rel="stylesheet" href="./styles/laboratory.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[ S I C ] · El Laboratorio | Cuarto Oscuro y Síntesis Sonora</title>
+  <meta name="description" content="Laboratorio interactivo de [SIC] (Sentence In Conflict): colisionador de materia tipográfica, radio de onda corta con pistas reales, prensa de afiches descargables y cuarto oscuro de alto contraste.">
+  <meta name="theme-color" content="#0A0908">
+  <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/laboratory.css">
 </head>
-<body data-lab-section="container">
-    <canvas id="void-scene" class="void-scene" aria-hidden="true"></canvas>
-    <canvas id="signal-canvas" class="signal-canvas" aria-hidden="true"></canvas>
-    <div class="noise-layer" aria-hidden="true"></div>
-    <div class="scanline-layer" aria-hidden="true"></div>
-    <div class="vignette-layer" aria-hidden="true"></div>
-    <div id="cursor-halo" class="cursor-halo" aria-hidden="true"></div>
-    <div id="subliminal-flash" class="subliminal-flash" aria-hidden="true"></div>
-    <div class="ambient-readout" aria-hidden="true">
-        <span class="panel-label">SIC / Releven node</span>
-        <strong id="ambient-title">Container lattice</strong>
-        <span id="ambient-copy">compact lattice / conflict held in suspension</span>
+<body data-lab-section="materia">
+  <a class="lab-skip" href="#contenido">Ir al laboratorio</a>
+
+  <!-- Escena 3D de camara oscura en tiempo real (Three.js vendoreado + escultura Meshy) -->
+  <canvas id="lab-3d-canvas" class="lab-3d-canvas" aria-hidden="true"></canvas>
+  <div class="lab-grain" aria-hidden="true"></div>
+  <div class="lab-vignette" aria-hidden="true"></div>
+
+  <!-- Navegacion unificada con [SIC] -->
+  <header class="lab-nav">
+    <a class="lab-brand" href="index.html">
+      <span>[SIC]</span>
+      <small>LABORATORIO</small>
+    </a>
+
+    <nav class="lab-nav__links" aria-label="Instrumentos del laboratorio">
+      <a href="#materia" data-nav-target="materia" class="is-active">01 Materia</a>
+      <a href="#radio" data-nav-target="radio">02 Onda Corta</a>
+      <a href="#prensa" data-nav-target="prensa">03 Prensa</a>
+      <a href="#espejo" data-nav-target="espejo">04 Cuarto Oscuro</a>
+    </nav>
+
+    <div class="lab-nav__actions">
+      <a class="lab-nav__pill" href="universe.html">Estación 3D</a>
+      <a class="lab-nav__pill lab-nav__pill--ghost" href="index.html">Manifiesto</a>
     </div>
+  </header>
 
-    <header class="topbar">
-        <div class="container topbar-shell">
-            <a class="back-link" href="index.html">&lt; Volver al manifiesto</a>
-            <div class="lab-mark">[SIC] / THE MENTAL LABORATORY</div>
-            <nav class="topnav" aria-label="Navegacion del laboratorio">
-                <a href="#container" data-nav-target="container">Container</a>
-                <a href="#ether" data-nav-target="ether">Ether</a>
-                <a href="#subconscious" data-nav-target="subconscious">Subconscious</a>
-                <a href="#mirror" data-nav-target="mirror">Mirror</a>
-            </nav>
+  <!-- Telemetria flotante minima de la camara 3D -->
+  <aside class="lab-telemetry" aria-hidden="true">
+    <span class="lab-telemetry__tag">CÁMARA 3D · ACTIVA</span>
+    <strong id="lab-telemetry-title">01 / COLISIONADOR DE MATERIA</strong>
+    <span id="lab-telemetry-copy">Monolito en suspensión · fricción y gravedad</span>
+  </aside>
+
+  <main id="contenido" class="lab-main">
+    <!-- PORTADA DEL LABORATORIO -->
+    <section class="lab-hero" id="top">
+      <div class="lab-wrap lab-hero__grid">
+        <div class="lab-hero__copy">
+          <p class="lab-stamp">
+            <span>[ S I C ] · PEREIRA, COLOMBIA</span>
+            <span class="lab-stamp__red">CUARTO OSCURO &amp; SÍNTESIS</span>
+          </p>
+          <h1 class="lab-display">
+            <span>EL CONFLICTO</span>
+            <span>COMO MATERIA</span>
+            <span class="lab-display__torn">EXPERIMENTAL.</span>
+          </h1>
+          <p class="lab-lead">
+            Cuatro instrumentos abiertos para intervenir el lenguaje, el sonido y la imagen de <strong>Sentence In Conflict</strong>. Lanza conceptos en el colisionador físico, sintoniza cintas reales en onda corta, imprime tu propio afiche de conflicto o entra al cuarto oscuro litográfico.
+          </p>
+          <div class="lab-hero__ctas">
+            <a class="lab-btn lab-btn--crimson" href="#materia">Entrar al Colisionador</a>
+            <a class="lab-btn lab-btn--chalk" href="#radio">Sintonizar Radio [SIC]</a>
+            <a class="lab-btn lab-btn--ghost" href="universe.html">Abrir Estación 3D</a>
+          </div>
         </div>
-    </header>
 
-    <main class="lab-main">
-        <section class="hero" id="top">
-            <div class="container hero-grid">
-                <div class="hero-copy" data-reveal>
-                    <p class="eyebrow">Simulacion de conflicto mental</p>
-                    <h1>Las ideas todavia <span>no obedecen.</span></h1>
-                    <p class="hero-lead">
-                        Este laboratorio no presenta a [SIC]. Lo descompone. Materia visual, ruido, lenguaje, presencia y espejo trabajan como partes de un mismo expediente intervenido.
-                    </p>
-                    <div class="hero-actions">
-                        <a class="button" href="#container">Entrar al campo</a>
-                        <a class="ghost-button" href="index.html#lab">Volver al manifiesto</a>
-                    </div>
-                    <div class="hero-cells">
-                        <article class="cell">
-                            <span class="label">State</span>
-                            <strong>Indeterminacy driven</strong>
-                            <span>Lo que ves no permanece fijo. El sistema responde, filtra y fractura.</span>
-                        </article>
-                        <article class="cell">
-                            <span class="label">Driver</span>
-                            <strong>Conflict as form</strong>
-                            <span>La contradiccion no es un tema. Es el motor formal del laboratorio.</span>
-                        </article>
-                        <article class="cell">
-                            <span class="label">Output</span>
-                            <strong>Presence before explanation</strong>
-                            <span>La lectura entra por el impacto sensorial antes que por la descripcion.</span>
-                        </article>
-                    </div>
+        <aside class="lab-hero__dossier" aria-label="Resumen de instrumentos del laboratorio">
+          <div class="lab-dossier__head">
+            <span class="lab-meta-red">EXPEDIENTE DE TALLER · 4 INSTRUMENTOS</span>
+            <strong>MESA INTERACTIVA EN CLIENTE</strong>
+          </div>
+          <ol class="lab-dossier__list">
+            <li>
+              <a href="#materia">
+                <span>01</span>
+                <div>
+                  <strong>Colisionador de Materia</strong>
+                  <small>Física real, hilos de tensión, gravedad / vórtice e inyección de palabras.</small>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a href="#radio">
+                <span>02</span>
+                <div>
+                  <strong>Radio de Onda Corta</strong>
+                  <small>5 frecuencias con pistas reales de [SIC], osciloscopio y velocidad de cinta.</small>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a href="#prensa">
+                <span>03</span>
+                <div>
+                  <strong>Prensa de Conflicto</strong>
+                  <small>Oráculo semántico y generador de afiches tipográficos descargables en PNG.</small>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a href="#espejo">
+                <span>04</span>
+                <div>
+                  <strong>Cuarto Oscuro · Espejo</strong>
+                  <small>4 filtros litográficos en tiempo real con cámara o fotografía de tarima.</small>
+                </div>
+              </a>
+            </li>
+          </ol>
+          <div class="lab-dossier__foot">
+            <button type="button" class="lab-mini-btn" id="lab-3d-pulse">Impulsar Escultura 3D</button>
+            <span id="lab-3d-status">Escultura 3D reactiva al puntero y al sonido</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01. COLISIONADOR DE MATERIA -->
+    <section class="lab-section" id="materia" aria-labelledby="materia-t">
+      <div class="lab-wrap">
+        <div class="lab-section__head">
+          <div>
+            <p class="lab-index-tag">01 / <em>COLISIONADOR DE MATERIA</em></p>
+            <h2 id="materia-t" class="lab-h2">LAS PALABRAS PESAN<br>CUANDO CHOCAN.</h2>
+          </div>
+          <p class="lab-section__note">
+            Arrastra y lanza cualquier bloque tipográfico, haz clic para detonar una onda expansiva o inyecta tu propia palabra en el campo de tensión física.
+          </p>
+        </div>
+
+        <div class="lab-instrument">
+          <div class="lab-toolbar" role="toolbar" aria-label="Controles de física del colisionador">
+            <div class="lab-btn-group" role="group" aria-label="Modo de gravedad">
+              <button type="button" class="lab-tool-btn" data-physics-mode="gravity" aria-pressed="true">Gravedad</button>
+              <button type="button" class="lab-tool-btn" data-physics-mode="zero" aria-pressed="false">Órbita Cero</button>
+              <button type="button" class="lab-tool-btn" data-physics-mode="vortex" aria-pressed="false">Vórtice</button>
+            </div>
+
+            <form id="collider-inject-form" class="lab-inline-form">
+              <label class="sr-only" for="collider-word-input">Inyectar palabra en el colisionador</label>
+              <input
+                id="collider-word-input"
+                class="lab-input"
+                type="text"
+                maxlength="22"
+                placeholder="Añadir palabra (ej. RUPTURA)..."
+                autocomplete="off"
+              >
+              <button type="submit" class="lab-btn lab-btn--crimson lab-btn--sm">Inyectar</button>
+            </form>
+
+            <div class="lab-btn-group">
+              <button type="button" class="lab-tool-btn" id="collider-shake">Onda de Choque</button>
+              <button type="button" class="lab-tool-btn" id="collider-reset">Restablecer</button>
+            </div>
+          </div>
+
+          <div class="lab-collider-stage">
+            <canvas
+              id="collider-canvas"
+              class="lab-collider-canvas"
+              width="1120"
+              height="520"
+              aria-label="Campo físico interactivo de bloques tipográficos de [SIC]"
+            ></canvas>
+          </div>
+
+          <div class="lab-footbar">
+            <span id="collider-status" class="lab-status">Campo activo · arrastra un bloque o haz clic para generar impacto</span>
+            <span id="collider-count" class="lab-meta-mono">14 BLOQUES · TENSIÓN NOMINAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. RADIO DE ONDA CORTA & CINTA REAL -->
+    <section class="lab-section lab-section--alt" id="radio" aria-labelledby="radio-t">
+      <div class="lab-wrap">
+        <div class="lab-section__head">
+          <div>
+            <p class="lab-index-tag">02 / <em>RADIO DE ONDA CORTA</em></p>
+            <h2 id="radio-t" class="lab-h2">LA SEÑAL EMERGE<br>DESDE LA ESTÁTICA.</h2>
+          </div>
+          <p class="lab-section__note">
+            Sintoniza el dial entre 88.0 y 108.0 MHz para interceptar cintas reales de la discografía de [SIC] mezcladas con ruido analógico de onda corta.
+          </p>
+        </div>
+
+        <div class="lab-radio-grid">
+          <div class="lab-instrument lab-radio-deck">
+            <div class="lab-radio-top">
+              <div class="lab-freq-box">
+                <span class="lab-meta-red">FRECUENCIA SINTONIZADA</span>
+                <div class="lab-freq-readout">
+                  <strong id="radio-freq-value">102.6</strong>
+                  <span>MHz</span>
+                </div>
+              </div>
+
+              <div class="lab-radio-actions">
+                <button type="button" class="lab-btn lab-btn--crimson" id="radio-power-btn" aria-pressed="false">
+                  Encender Radio
+                </button>
+                <button type="button" class="lab-tool-btn" id="radio-static-btn" aria-pressed="true">
+                  Estática: Activa
+                </button>
+              </div>
+            </div>
+
+            <!-- Osciloscopio y analizador espectral en tiempo real -->
+            <div class="lab-scope-wrap">
+              <canvas
+                id="radio-scope-canvas"
+                width="760"
+                height="168"
+                aria-label="Osciloscopio y espectro en tiempo real de la radio de onda corta"
+              ></canvas>
+              <div class="lab-scope-hud">
+                <span id="radio-lock-badge" class="lab-badge">SEÑAL EN ESPERA</span>
+                <span id="radio-strength-label" class="lab-meta-mono">BLOQUEO: 0%</span>
+              </div>
+            </div>
+
+            <!-- Dial fisico -->
+            <div class="lab-dial-shell">
+              <label class="sr-only" for="radio-dial">Dial de frecuencia en MHz</label>
+              <input
+                id="radio-dial"
+                class="lab-dial-slider"
+                type="range"
+                min="88.0"
+                max="108.0"
+                step="0.1"
+                value="102.6"
+              >
+              <div id="radio-markers" class="lab-dial-markers" aria-hidden="true"></div>
+            </div>
+
+            <!-- Controles de cinta -->
+            <div class="lab-toolbar">
+              <div class="lab-btn-group" role="group" aria-label="Velocidad de cinta">
+                <span class="lab-toolbar__label">VELOCIDAD DE CINTA</span>
+                <button type="button" class="lab-tool-btn" data-tape-speed="0.85" aria-pressed="false">0.85x Lento</button>
+                <button type="button" class="lab-tool-btn" data-tape-speed="1" aria-pressed="true">1.0x Estudio</button>
+                <button type="button" class="lab-tool-btn" data-tape-speed="1.12" aria-pressed="false">1.12x Crudo</button>
+              </div>
+              <span id="radio-time" class="lab-meta-mono">00:00 / 00:00</span>
+            </div>
+
+            <!-- Lectura de estacion activa -->
+            <div class="lab-signal-card">
+              <div class="lab-signal-card__media">
+                <img
+                  id="radio-cover"
+                  src="./assets/v17/cover-mss-white-360.webp"
+                  width="96"
+                  height="96"
+                  alt="Portada de la cinta sintonizada"
+                >
+              </div>
+              <div class="lab-signal-card__body">
+                <span class="lab-meta-red" id="radio-station-meta">102.6 MHz · SEÑAL PRINCIPAL</span>
+                <h3 id="radio-station-title">MSS WHITE — CINTA DE ESTUDIO</h3>
+                <p id="radio-station-copy">
+                  Verdad cruda, sombra y pulso contenido. Enciende la radio para escuchar la señal sobre el portador analógico.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selector rapido de 5 frecuencias -->
+          <aside class="lab-station-list" aria-label="Frecuencias interceptadas">
+            <div class="lab-station-list__head">
+              <span class="lab-meta-red">FRECUENCIAS REGISTRADAS</span>
+              <p>Pulsa una estación o arrastra el dial para cruzar el ruido.</p>
+            </div>
+            <div id="radio-station-cards" class="lab-station-cards"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. PRENSA DE CONFLICTO (ORACULO + GENERADOR DE AFICHE PNG) -->
+    <section class="lab-section" id="prensa" aria-labelledby="prensa-t">
+      <div class="lab-wrap">
+        <div class="lab-section__head">
+          <div>
+            <p class="lab-index-tag">03 / <em>PRENSA DE CONFLICTO</em></p>
+            <h2 id="prensa-t" class="lab-h2">LENGUAJE INTERVENIDO<br>Y CARTEL IMPRESO.</h2>
+          </div>
+          <p class="lab-section__note">
+            Consulta el oráculo semántico de la banda o imprime tu propia frase en la prensa brutalista de [SIC] y descárgala en formato afiche PNG.
+          </p>
+        </div>
+
+        <div class="lab-press-grid">
+          <!-- Oraculo Semantico -->
+          <article class="lab-instrument lab-oracle">
+            <div class="lab-panel-head">
+              <div>
+                <span class="lab-meta-red">ARCHIVO SEMÁNTICO</span>
+                <h3>ORÁCULO DE [SIC]</h3>
+              </div>
+              <span class="lab-meta-mono">NODO PEREIRA</span>
+            </div>
+
+            <div class="lab-prompt-chips" role="group" aria-label="Consultas rápidas al oráculo">
+              <button type="button" class="lab-chip" data-oracle-prompt="¿Qué es Ambiguous?">¿Qué es Ambiguous?</button>
+              <button type="button" class="lab-chip" data-oracle-prompt="Háblame de los tres integrantes">Los tres integrantes</button>
+              <button type="button" class="lab-chip" data-oracle-prompt="¿Qué significa la verdad y el ruido?">Verdad y ruido</button>
+              <button type="button" class="lab-chip" data-oracle-prompt="Pereira y el origen de la banda">Pereira y el origen</button>
+            </div>
+
+            <div id="oracle-log" class="lab-oracle-log" aria-live="polite"></div>
+
+            <form id="oracle-form" class="lab-oracle-form">
+              <label class="sr-only" for="oracle-input">Escribir pregunta al oráculo</label>
+              <input
+                id="oracle-input"
+                class="lab-input"
+                type="text"
+                placeholder="Pregunta sobre discos, letras, Pereira o Ambiguous..."
+                autocomplete="off"
+              >
+              <button type="submit" class="lab-btn lab-btn--crimson lab-btn--sm">Transmitir</button>
+            </form>
+          </article>
+
+          <!-- Prensa Tipografica (Generador de Afiche PNG) -->
+          <article class="lab-instrument lab-poster-press">
+            <div class="lab-panel-head">
+              <div>
+                <span class="lab-meta-red">PRENSA DE AFICHES · 900x1200 PNG</span>
+                <h3>IMPRIME TU MANIFIESTO</h3>
+              </div>
+              <span id="poster-status" class="lab-meta-mono">LISTO PARA IMPRIMIR</span>
+            </div>
+
+            <div class="lab-poster-workspace">
+              <div class="lab-poster-controls">
+                <label class="lab-field-label" for="poster-text-input">FRASE PRINCIPAL DEL AFICHE</label>
+                <textarea
+                  id="poster-text-input"
+                  class="lab-textarea"
+                  rows="3"
+                  maxlength="140"
+                >UNA IDEA NO PESA HASTA QUE ROMPE EL SILENCIO.</textarea>
+
+                <label class="lab-field-label" for="poster-sub-input">FIRMA / PIE DE EXPEDIENTE</label>
+                <input
+                  id="poster-sub-input"
+                  class="lab-input"
+                  type="text"
+                  maxlength="56"
+                  value="PEREIRA · SENTENCE IN CONFLICT"
+                >
+
+                <div class="lab-field-block">
+                  <span class="lab-field-label">ESTILO DE IMPRESIÓN</span>
+                  <div class="lab-btn-group" role="group" aria-label="Estilo del afiche">
+                    <button type="button" class="lab-tool-btn" data-poster-style="crudo" aria-pressed="true">Cartel Crudo</button>
+                    <button type="button" class="lab-tool-btn" data-poster-style="expediente" aria-pressed="false">Expediente Negro</button>
+                    <button type="button" class="lab-tool-btn" data-poster-style="bermellon" aria-pressed="false">Manifiesto Rojo</button>
+                  </div>
                 </div>
 
-                <aside class="hero-panel" data-reveal>
-                    <div class="hero-visual">
-                        <img src="./assets/sic_geometric_ambiguity.png" alt="Geometria abstracta y fragmentada del laboratorio [SIC]">
-                        <span class="hero-stamp">Pereira / active dossier</span>
-                        <div class="hero-overlay">Mental file // redacted</div>
-                        <div class="hero-readout">
-                            <span class="panel-label">System state</span>
-                            <p>Infraestructura de prueba para materia, ruido, texto y bio-scan local.</p>
-                            <div class="status-row">
-                                <span class="status-name">Mode</span>
-                                <span>Intervened document</span>
-                            </div>
-                            <div class="status-row">
-                                <span class="status-name">Accent</span>
-                                <span>Black / White / Red</span>
-                            </div>
-                            <div class="status-row">
-                                <span class="status-name">Pulse</span>
-                                <span>Unstable but controlled</span>
-                            </div>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        </section>
-
-        <section id="container" class="module-section">
-            <div class="container section-grid">
-                <div class="section-copy" data-reveal>
-                    <div class="section-meta">
-                        <p class="eyebrow">Phase 1 / The Container</p>
-                        <h2>La idea se vuelve <span>materia hostil.</span></h2>
-                        <p class="section-lead">
-                            El contenedor visual convierte palabras en objetos con peso. El cursor no navega: atraviesa el sistema y altera su campo.
-                        </p>
-                        <p class="helper">
-                            No es una nube decorativa. Es un archivo vivo de conceptos centrales: verdad, sombra, pulso, herida, borde, forma y ambiguedad.
-                        </p>
-                    </div>
-
-                    <div class="module-detail">
-                        <article class="status-card">
-                            <strong>Repulsor input</strong>
-                            <p>El puntero entra como fuerza externa. Cada gesto desplaza y recalibra el campo.</p>
-                        </article>
-                        <article class="status-card">
-                            <strong>Visual grammar</strong>
-                            <p>Reticula rigida, nodos tensionados, rojo tactico y lectura de expediente mas que de interfaz amable.</p>
-                        </article>
-                    </div>
+                <div class="lab-btn-group">
+                  <button type="button" class="lab-tool-btn" id="poster-redact-toggle" aria-pressed="false">Censura Táctica</button>
+                  <button type="button" class="lab-tool-btn" id="poster-sample-btn">Frase Aleatoria</button>
+                  <button type="button" class="lab-btn lab-btn--crimson lab-btn--sm" id="poster-download-btn">Descargar Afiche PNG</button>
                 </div>
+              </div>
 
-                <article class="module-shell" data-reveal>
-                    <div class="stage-head">
-                        <div>
-                            <span class="panel-label">Idea collider</span>
-                            <h3>Campo de conceptos en friccion</h3>
-                        </div>
-                        <span id="stage-status" class="footnote">scan / standby</span>
-                    </div>
-                    <div id="idea-field" class="idea-field" aria-label="Campo interactivo de ideas"></div>
-                    <div class="stage-controls">
-                        <button id="scatter-button" class="ghost-button" type="button">Inject disturbance</button>
-                        <span class="footnote">Mueve el cursor o haz click para desestabilizar el campo y forzar colision.</span>
-                    </div>
-                </article>
+              <div class="lab-poster-preview">
+                <canvas
+                  id="poster-canvas"
+                  width="600"
+                  height="800"
+                  aria-label="Vista previa en vivo del afiche tipográfico de [SIC]"
+                ></canvas>
+              </div>
             </div>
-        </section>
+          </article>
+        </div>
+      </div>
+    </section>
 
-        <section id="ether" class="module-section">
-            <div class="container section-grid">
-                <div class="section-copy" data-reveal>
-                    <div class="section-meta">
-                        <p class="eyebrow">Phase 2 / The Ether</p>
-                        <h2>La senal aparece <span>dentro del ruido.</span></h2>
-                        <p class="section-lead">
-                            Este modulo trabaja como una radio de onda corta conceptual. No busca una cancion completa sino fragmentos de claridad parcial.
-                        </p>
-                        <p class="helper">
-                            Activa audio para encender el cuarto. El ruido baja cuando una frecuencia logra fijar una lectura temporal del sistema.
-                        </p>
-                    </div>
+    <!-- 04. CUARTO OSCURO · ESPEJO LITOGRÁFICO -->
+    <section class="lab-section lab-section--alt" id="espejo" aria-labelledby="espejo-t">
+      <div class="lab-wrap">
+        <div class="lab-section__head">
+          <div>
+            <p class="lab-index-tag">04 / <em>CUARTO OSCURO</em></p>
+            <h2 id="espejo-t" class="lab-h2">REVELADO EN VIVO<br>DE ALTO CONTRASTE.</h2>
+          </div>
+          <p class="lab-section__note">
+            Procesamiento 100% local en tu navegador: nada sale de tu dispositivo. Activa tu cámara o prueba los revelados litográficos sobre fotografía real en tarima.
+          </p>
+        </div>
 
-                    <div class="module-detail">
-                        <article class="status-card">
-                            <strong>Carrier</strong>
-                            <p>Ruido blanco, drone bajo y tono filtrado para producir presencia continua aun antes del lock.</p>
-                        </article>
-                        <article class="status-card">
-                            <strong>Homing logic</strong>
-                            <p>La claridad no es binaria. El sistema cruza volumen, filtro y texto segun proximidad a la frecuencia correcta.</p>
-                        </article>
-                    </div>
-                </div>
-
-                <article class="module-shell" data-reveal>
-                    <div class="dial-head">
-                        <div>
-                            <span class="panel-label">Shortwave tuner</span>
-                            <h3>Frecuencia conceptual 88.0 - 108.0</h3>
-                        </div>
-                    </div>
-
-                    <div class="dial-row">
-                        <div class="freq-display">
-                            <span id="freq-value" class="freq-value">98.4</span>
-                            <span class="freq-unit">MHz</span>
-                        </div>
-                        <div class="hero-actions">
-                            <button id="audio-toggle" class="control-button" type="button">Activate signal</button>
-                            <button id="mute-toggle" class="ghost-button" type="button" disabled>Mute output</button>
-                        </div>
-                    </div>
-
-                    <input id="freq-slider" class="freq-slider" type="range" min="88" max="108" step="0.1" value="98.4" aria-label="Control de frecuencia">
-
-                    <div id="station-track" class="station-track" aria-hidden="true"></div>
-
-                    <div class="meter-shell">
-                        <div class="meter-head">
-                            <span class="meter-label">Signal strength</span>
-                            <span id="signal-strength" class="footnote">0%</span>
-                        </div>
-                        <div class="meter-bars" aria-hidden="true">
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                            <span class="meter-bar"></span>
-                        </div>
-                    </div>
-
-                    <div class="signal-output">
-                        <span class="panel-label">Nearest station</span>
-                        <h3 id="signal-title">NO LOCK / STATIC DOMINATES</h3>
-                        <p id="signal-copy">La frecuencia sigue fuera de fase. El ruido sostiene el cuarto mientras la senal apenas insinua forma.</p>
-                        <div class="source-readout">
-                            <span class="status-name">Source tape</span>
-                            <span id="signal-source" class="signal-source-copy">MSS WHITE / archival carrier armed</span>
-                        </div>
-                        <ul id="signal-log" class="signal-log">
-                            <li>carrier / diffuse</li>
-                            <li>clarity / insufficient</li>
-                            <li>directive / continue tuning</li>
-                        </ul>
-                    </div>
-
-                    <div class="station-deck-shell">
-                        <div class="meter-head">
-                            <span class="meter-label">Intercepted stations</span>
-                            <span class="footnote">drag the dial or use arrow keys</span>
-                        </div>
-                        <div id="station-deck" class="station-deck" aria-live="polite"></div>
-                    </div>
-                </article>
+        <div class="lab-mirror-grid">
+          <div class="lab-instrument lab-mirror-stage-card">
+            <div class="lab-toolbar" role="toolbar" aria-label="Filtros del cuarto oscuro">
+              <div class="lab-btn-group" role="group" aria-label="Revelado litográfico">
+                <button type="button" class="lab-tool-btn" data-mirror-filter="litografia" aria-pressed="true">Litografía Bermellón</button>
+                <button type="button" class="lab-tool-btn" data-mirror-filter="carbon" aria-pressed="false">Carbón y Tiza</button>
+                <button type="button" class="lab-tool-btn" data-mirror-filter="fantasma" aria-pressed="false">Doble Exposición</button>
+                <button type="button" class="lab-tool-btn" data-mirror-filter="trama" aria-pressed="false">Trama 35mm</button>
+              </div>
+              <button type="button" class="lab-tool-btn" id="mirror-censor-btn" aria-pressed="true">Barras de Censura</button>
             </div>
-        </section>
 
-        <section id="subconscious" class="module-section">
-            <div class="container section-grid">
-                <div class="section-copy" data-reveal>
-                    <div class="section-meta">
-                        <p class="eyebrow">Phase 3 / The Subconscious</p>
-                        <h2>La maquina responde, <span>pero nunca limpio.</span></h2>
-                        <p class="section-lead">
-                            El laboratorio no entrega copy promocional. Devuelve una lectura oblicua, intervenida y apenas estable de lo que se le entrega.
-                        </p>
-                        <p class="helper">
-                            El oraculo trabaja con campos semanticos del sistema [SIC]. El filtro convierte cualquier afirmacion en una superficie mas dura y ambigua.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="sub-grid" data-reveal>
-                    <article class="console-panel">
-                        <div class="console-head">
-                            <div>
-                                <span class="panel-label">Oracle</span>
-                                <h3>USER@SIC_LAB:~$</h3>
-                            </div>
-                            <span class="footnote">semantic machine</span>
-                        </div>
-                        <div id="oracle-output" class="terminal-output" aria-live="polite"></div>
-                        <form id="oracle-form" class="oracle-form">
-                            <input id="oracle-input" class="oracle-input" type="text" placeholder="Pregunta por verdad, herida, banda o futuro">
-                            <button class="button" type="submit">Transmit</button>
-                        </form>
-                    </article>
-
-                    <article class="filter-panel">
-                        <div class="filter-head">
-                            <div>
-                                <span class="panel-label">Truth filter</span>
-                                <h3>Type your truth here</h3>
-                            </div>
-                            <span class="footnote">upper / distort / inject</span>
-                        </div>
-                        <textarea id="truth-input" class="truth-input" placeholder="Escribe una afirmacion y deja que el sistema la vuelva borde."></textarea>
-                        <div class="filter-actions">
-                            <button id="truth-process" class="button" type="button">Process truth</button>
-                            <button id="truth-sample" class="ghost-button" type="button">Load sample</button>
-                        </div>
-                        <pre id="truth-output" class="filter-output" aria-live="polite"></pre>
-                    </article>
-                </div>
+            <div class="lab-mirror-frame">
+              <canvas
+                id="mirror-canvas"
+                width="720"
+                height="500"
+                aria-label="Salida revelada en tiempo real del cuarto oscuro de [SIC]"
+              ></canvas>
+              <video id="mirror-video" playsinline muted hidden></video>
             </div>
-        </section>
 
-        <section id="mirror" class="module-section">
-            <div class="container section-grid mirror-grid">
-                <div class="section-copy" data-reveal>
-                    <div class="section-meta">
-                        <p class="eyebrow">Phase 4 / The Mirror</p>
-                        <h2>El sujeto entra al sistema <span>como evidencia.</span></h2>
-                        <p class="section-lead">
-                            El bio-scan convierte la camara en umbral: blanco y negro extremo, sombra roja y rastro fantasma para devolver otra version del visitante.
-                        </p>
-                        <p class="helper">
-                            El procesamiento ocurre en cliente. Nada sale del terminal. El modulo existe para romper la cuarta pared sin romper la privacidad.
-                        </p>
-                    </div>
-
-                    <div class="mirror-actions">
-                        <button id="mirror-start" class="button" type="button">Initiate bio-scan</button>
-                        <button id="mirror-stop" class="ghost-button" type="button">Cut feed</button>
-                    </div>
-                    <div class="mirror-note">INITIATING BIO-SCAN // NO DATA LEAVES THIS TERMINAL</div>
-                </div>
-
-                <article class="mirror-panel" data-reveal>
-                    <div class="mirror-head">
-                        <div>
-                            <span class="panel-label">Mirror of duality</span>
-                            <h3>Threshold feed</h3>
-                        </div>
-                        <span id="subject-code" class="subject-code">SUBJECT // IDLE</span>
-                    </div>
-                    <div class="mirror-stage">
-                        <canvas id="mirror-canvas" class="mirror-canvas" width="640" height="480" aria-label="Salida procesada del bio-scan"></canvas>
-                        <div class="mirror-grid-overlay" aria-hidden="true"></div>
-                    </div>
-                    <video id="mirror-video" playsinline muted hidden></video>
-                    <div class="mirror-status">
-                        <div class="mirror-status-row">
-                            <span class="status-name">Mode</span>
-                            <span id="mirror-status-copy">camera offline</span>
-                        </div>
-                        <div class="mirror-status-row">
-                            <span class="status-name">Privacy</span>
-                            <span id="privacy-state">local only</span>
-                        </div>
-                        <div class="mirror-status-row">
-                            <span class="status-name">Threat</span>
-                            <span id="mirror-threat">standby</span>
-                        </div>
-                        <div class="mirror-status-row">
-                            <span class="status-name">Overlay</span>
-                            <span id="mirror-overlay-state">censor bars / idle</span>
-                        </div>
-                        <div class="mirror-status-row">
-                            <span class="status-name">Shadow delay</span>
-                            <span>ghost frame / 6 ticks</span>
-                        </div>
-                    </div>
-                </article>
+            <div class="lab-footbar">
+              <span id="mirror-status" class="lab-status">Cuarto oscuro en espera · activa tu cámara o prueba el revelado en vivo</span>
+              <span id="mirror-privacy" class="lab-meta-mono">PROCESO 100% LOCAL</span>
             </div>
-        </section>
+          </div>
 
-        <section class="footer-section">
-            <div class="container footer-grid">
-                <article class="footer-card" data-reveal>
-                    <span class="panel-label">Phase map</span>
-                    <h3>Container / Ether / Subconscious / Mirror</h3>
-                    <p>Cuatro protocolos sobre una misma gramatica: tension, contraste, ruido, evidencia y pulso. Dentro de Releven, [SIC] opera aqui como nodo de alta friccion conceptual.</p>
-                </article>
-                <article class="footer-card" data-reveal>
-                    <span class="panel-label">Operational note</span>
-                    <h3>El lab sigue abierto</h3>
-                    <p>Esta version ya ejecuta escena, senal, texto y bio-scan. Los siguientes refinamientos pueden profundizar fisica real, audio mas complejo y visuales adicionales.</p>
-                </article>
-                <article class="footer-card" data-reveal>
-                    <span class="panel-label">Exit / return</span>
-                    <h3>Reingresar al sistema principal</h3>
-                    <p><a href="index.html">Volver al sitio principal</a></p>
-                    <p><a href="universe.html">Abrir plataforma 3 en 3D</a></p>
-                    <p><a href="index.html#senal">Abrir senal de contacto</a></p>
-                    <p><a href="#top">Volver al inicio del laboratorio</a></p>
-                </article>
+          <aside class="lab-instrument lab-mirror-controls">
+            <div class="lab-panel-head">
+              <div>
+                <span class="lab-meta-red">CONTROL DE REVELADO</span>
+                <h3>FUENTE Y EXPOSICIÓN</h3>
+              </div>
             </div>
-        </section>
-    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-    <script src="./scripts/laboratory.js" defer></script>
-    <script type="module" src="./scripts/laboratory-immersive.js"></script>
+            <div class="lab-mirror-btns">
+              <button type="button" class="lab-btn lab-btn--crimson" id="mirror-cam-btn">Activar Cámara Local</button>
+              <button type="button" class="lab-btn lab-btn--chalk" id="mirror-demo-btn">Probar con Toma en Vivo</button>
+              <button type="button" class="lab-tool-btn" id="mirror-stop-btn" disabled>Cortar Señal</button>
+            </div>
+
+            <div class="lab-slider-block">
+              <div class="lab-slider-head">
+                <label for="mirror-threshold">UMBRAL DE CONTRASTE</label>
+                <strong id="mirror-threshold-val">128</strong>
+              </div>
+              <input id="mirror-threshold" class="lab-dial-slider" type="range" min="60" max="205" step="1" value="128">
+            </div>
+
+            <div class="lab-mirror-metrics">
+              <div>
+                <span>FUENTE</span>
+                <strong id="mirror-source-label">EN ESPERA</strong>
+              </div>
+              <div>
+                <span>FILTRO</span>
+                <strong id="mirror-filter-label">LITOGRAFÍA BERMELLÓN</strong>
+              </div>
+              <div>
+                <span>PRIVACIDAD</span>
+                <strong>CERO ENVÍO A SERVIDOR</strong>
+              </div>
+            </div>
+
+            <button type="button" class="lab-btn lab-btn--crimson" id="mirror-capture-btn">
+              Capturar Retrato PNG
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    <div class="lab-wrap lab-footer__grid">
+      <div>
+        <strong class="lab-footer__mark">[ S I C ] · SENTENCE IN CONFLICT</strong>
+        <p>Laboratorio experimental y archivo sonoro. Pereira, Risaralda, Colombia.</p>
+      </div>
+      <div class="lab-footer__links">
+        <a href="index.html">Manifiesto y Discografía</a>
+        <a href="universe.html">Estación 3D · Plataforma 3</a>
+        <a href="#top">Volver arriba</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/laboratory-immersive.js"></script>
+  <script type="module" src="./scripts/laboratory.js"></script>
 </body>
 </html>
