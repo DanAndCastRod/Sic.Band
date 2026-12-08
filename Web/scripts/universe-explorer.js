@@ -402,8 +402,6 @@ const renderer = new WebGLRenderer({
 renderer.outputColorSpace = SRGBColorSpace;
 renderer.toneMapping = ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = !isCoarse;
-renderer.shadowMap.type = PCFSoftShadowMap;
 
 let isSoftwareGpu = false;
 try {
@@ -414,6 +412,9 @@ try {
 } catch {
   isSoftwareGpu = false;
 }
+
+renderer.shadowMap.enabled = !isCoarse && !isSoftwareGpu;
+renderer.shadowMap.type = PCFSoftShadowMap;
 
 const scene = new Scene();
 scene.background = new Color(ATMOSPHERES.noche.sky);
