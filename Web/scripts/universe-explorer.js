@@ -86,8 +86,8 @@ const STATION_NODES = [
     copy: "Arquitectura de concreto, acero y luz rasante donde convergen el tren de tránsito, la fortaleza de cristal, los discos y el tótem escultórico de Sentence In Conflict.",
     image: "./assets/v17/banda-shuffle-stage.webp",
     trackKey: "mssWhite",
-    target: [0, 1.8, -0.8],
-    orbit: { yaw: 0.42, pitch: 0.28, dist: 16.5 },
+    target: [0.4, 1.9, 0.2],
+    orbit: { yaw: Math.PI + 0.36, pitch: 0.22, dist: 15.8 },
     walkPos: [-9.2, 1.65, 1.8],
   },
   {
@@ -113,7 +113,7 @@ const STATION_NODES = [
     image: "./assets/v17/kvs17-altb-impasto.webp",
     trackKey: "uroboros",
     target: [0.0, 2.2, 0.3],
-    orbit: { yaw: -0.35, pitch: 0.24, dist: 7.4 },
+    orbit: { yaw: Math.PI - 0.38, pitch: 0.22, dist: 7.4 },
     walkPos: [-2.4, 1.65, 2.4],
   },
   {
@@ -138,8 +138,8 @@ const STATION_NODES = [
     copy: "Batería frontal de Juan Pablo Hurtado, bajo de cinco cuerdas de Francisco Valencia y guitarra y voz de Daniel Castañeda en igualdad de peso escénico.",
     image: "./assets/v17/trace-dmp06423-960.webp",
     trackKey: "animal",
-    target: [0.0, 2.5, 5.95],
-    orbit: { yaw: 0.0, pitch: 0.08, dist: 6.4 },
+    target: [0.0, 2.45, 5.95],
+    orbit: { yaw: Math.PI, pitch: 0.04, dist: 5.4 },
     walkPos: [0.0, 1.65, 2.6],
   },
   {
@@ -152,7 +152,7 @@ const STATION_NODES = [
     image: "./assets/v17/cover-mss-white-360.webp",
     trackKey: "mssWhite",
     target: [-6.4, 2.4, 5.95],
-    orbit: { yaw: -0.14, pitch: 0.08, dist: 4.9 },
+    orbit: { yaw: Math.PI + 0.14, pitch: 0.04, dist: 4.5 },
     walkPos: [-6.4, 1.65, 2.8],
   },
   {
@@ -165,7 +165,7 @@ const STATION_NODES = [
     image: "./assets/v17/cover-desde-sol-360.webp",
     trackKey: "desdeSol",
     target: [-3.2, 2.4, 5.95],
-    orbit: { yaw: -0.08, pitch: 0.08, dist: 4.9 },
+    orbit: { yaw: Math.PI + 0.08, pitch: 0.04, dist: 4.5 },
     walkPos: [-3.2, 1.65, 2.8],
   },
   {
@@ -178,7 +178,7 @@ const STATION_NODES = [
     image: "./assets/v17/cover-al-reves-360.webp",
     trackKey: "alReves",
     target: [3.2, 2.4, 5.95],
-    orbit: { yaw: 0.08, pitch: 0.08, dist: 4.9 },
+    orbit: { yaw: Math.PI - 0.08, pitch: 0.04, dist: 4.5 },
     walkPos: [3.2, 1.65, 2.8],
   },
   {
@@ -191,7 +191,7 @@ const STATION_NODES = [
     image: "./assets/v17/cover-ambiguous-360.webp",
     trackKey: "uroboros",
     target: [6.4, 2.4, 5.95],
-    orbit: { yaw: 0.14, pitch: 0.08, dist: 4.9 },
+    orbit: { yaw: Math.PI - 0.14, pitch: 0.04, dist: 4.5 },
     walkPos: [6.4, 1.65, 2.8],
   },
   {
@@ -204,7 +204,7 @@ const STATION_NODES = [
     image: "./assets/v17/plate-02-trace-remains.webp",
     trackKey: "desdeSol",
     target: [-6.4, 1.15, 2.1],
-    orbit: { yaw: 0.48, pitch: 0.38, dist: 4.6 },
+    orbit: { yaw: Math.PI + 0.42, pitch: 0.36, dist: 4.5 },
     walkPos: [-4.6, 1.65, 1.5],
   },
 ];
@@ -552,6 +552,7 @@ const signBoard = new Mesh(
   })
 );
 signBoard.position.set(-8.6, 4.4, -0.4);
+signBoard.rotation.y = Math.PI;
 scene.add(signBoard);
 registerPickable(signBoard, "estacion");
 
