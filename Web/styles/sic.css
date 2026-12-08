@@ -2008,3 +2008,579 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   V08 EDITORIAL SYSTEM UPGRADES — RITMO SILENCE / SIGNAL / TRACE
+   ========================================================================== */
+
+/* Indice escultorico minimalista del Hero (sustituye el antiguo dock de 6 botones) */
+.sic-v08-index {
+  justify-self: end;
+  align-self: end;
+  width: min(370px, 100%);
+  display: grid;
+  gap: 0;
+  background: rgba(9, 9, 9, 0.86);
+  border: 1px solid rgba(243, 241, 235, 0.22);
+  color: var(--sic-paper);
+}
+
+.sic-v08-index__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(243, 241, 235, 0.16);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: rgba(243, 241, 235, 0.68);
+}
+
+.sic-v08-inspect-link {
+  padding: 3px 8px;
+  border: 1px solid rgba(243, 241, 235, 0.34);
+  background: transparent;
+  color: var(--sic-paper);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sic-v08-inspect-link:hover,
+.sic-v08-inspect-link[aria-pressed="true"] {
+  border-color: var(--sic-crimson);
+  background: var(--sic-crimson);
+}
+
+.sic-v08-index__list {
+  display: grid;
+}
+
+.sic-v08-state-row {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(243, 241, 235, 0.12);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, padding-left 150ms ease;
+}
+
+.sic-v08-state-row:hover {
+  background: rgba(243, 241, 235, 0.05);
+}
+
+.sic-v08-state-row[aria-pressed="true"] {
+  background: rgba(210, 31, 43, 0.12);
+  border-left: 3px solid var(--sic-crimson);
+  padding-left: 11px;
+}
+
+.sic-v08-state-row__num {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--sic-crimson);
+  padding-top: 2px;
+}
+
+.sic-v08-state-row__body {
+  display: grid;
+  gap: 2px;
+}
+
+.sic-v08-state-row__body strong {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+}
+
+.sic-v08-state-row__body small {
+  font-family: var(--text);
+  font-size: 0.78rem;
+  color: rgba(243, 241, 235, 0.64);
+  line-height: 1.35;
+}
+
+.sic-v08-index__status {
+  padding: 9px 14px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: rgba(243, 241, 235, 0.68);
+}
+
+/* ---------- Secciones SILENCE en Papel Algodon V08 ---------- */
+.sic-index-tag--ink {
+  color: var(--sic-ink-muted);
+}
+
+.sic-index-tag--ink em {
+  color: var(--sic-crimson);
+}
+
+.sic-h2--ink {
+  color: var(--sic-void);
+}
+
+.sic-h2--ink span {
+  color: var(--sic-crimson);
+}
+
+.sic-lead-paper {
+  color: #36332f;
+  font-size: 1rem;
+  line-height: 1.62;
+  max-width: 58ch;
+}
+
+.sic-wall--v08 {
+  border-top: 2px solid var(--sic-void);
+  border-bottom: 2px solid var(--sic-void);
+}
+
+.sic-portrait-tear--v08 {
+  position: relative;
+  background: #fff;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--sic-void);
+  transform: none;
+}
+
+.sic-portrait-tear--v08 figcaption {
+  color: var(--sic-void);
+  border-top: 1px solid rgba(9, 9, 9, 0.16);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+/* Tocadiscos tactil con brazo fonocaptor */
+.sic-turntable--v08 {
+  background: var(--sic-void);
+  color: var(--sic-paper);
+  border: 1px solid var(--sic-void);
+}
+
+.sic-vinyl-deck {
+  position: relative;
+}
+
+.sic-vinyl-disc {
+  cursor: grab;
+  touch-action: none;
+}
+
+.sic-vinyl-disc.is-scrubbing {
+  cursor: grabbing;
+}
+
+.sic-tonearm {
+  position: absolute;
+  right: -12px;
+  top: -8px;
+  width: 96px;
+  height: 144px;
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 76.6% 13.3%;
+  transform: rotate(0deg);
+  transition: transform 180ms ease-out;
+}
+
+.sic-vinyl-info__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sic-vinyl-hint {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(243, 241, 235, 0.56);
+}
+
+/* Tarjetas discograficas sobre papel V08 (sin inclinacion caricaturesca) */
+.sic-artifact--v08 {
+  background: #fbfaf7;
+  color: var(--sic-void);
+  border: 1px solid var(--sic-void);
+  transform: none;
+  margin-top: 0;
+}
+
+.sic-artifact--v08 .sic-artifact__top p {
+  color: #46423d;
+}
+
+.sic-artifact--v08 .sic-track-list {
+  border-top-color: rgba(9, 9, 9, 0.2);
+}
+
+.sic-artifact--v08 .sic-track-btn {
+  color: var(--sic-void);
+  border-bottom-color: rgba(9, 9, 9, 0.14);
+}
+
+.sic-artifact--v08 .sic-track-btn:hover {
+  background: rgba(9, 9, 9, 0.05);
+}
+
+.sic-artifact--v08 .sic-track-btn[aria-pressed="true"] {
+  background: var(--sic-void);
+  color: var(--sic-paper);
+}
+
+.sic-artifact--v08 .sic-btn-mini {
+  border-color: var(--sic-void);
+  background: transparent;
+  color: var(--sic-void);
+}
+
+.sic-artifact--v08 .sic-btn-mini:hover {
+  background: var(--sic-void);
+  color: var(--sic-paper);
+}
+
+.sic-artifact--v08 .sic-link {
+  color: var(--sic-void);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- 03. Bastidor Impasto 3D (Caballete Oscuro Limpio + Paleta de 3 Medios) ---------- */
+.sic-atelier--studio {
+  background: #0b0a09;
+  color: var(--sic-paper);
+  border-bottom: 2px solid var(--sic-void);
+}
+
+.sic-head-raw--dark {
+  border-bottom-color: rgba(243, 241, 235, 0.18);
+}
+
+.sic-head-raw--dark .sic-note-raw {
+  color: rgba(243, 241, 235, 0.72);
+}
+
+.sic-atelier-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(300px, 0.58fr);
+  gap: clamp(22px, 3vw, 44px);
+  align-items: start;
+}
+
+.sic-atelier-frame--clean {
+  background: #0f0e0d;
+  border: 1px solid rgba(243, 241, 235, 0.2);
+  padding: 14px;
+  gap: 12px;
+}
+
+.sic-atelier-topstrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(243, 241, 235, 0.12);
+}
+
+.sic-atelier-subjects,
+.sic-atelier-loads,
+.sic-atelier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sic-atelier-strip-label {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  color: rgba(243, 241, 235, 0.54);
+  margin-right: 4px;
+}
+
+.sic-subject-chip {
+  padding: 5px 10px;
+  border: 1px solid rgba(243, 241, 235, 0.18);
+  background: transparent;
+  color: rgba(243, 241, 235, 0.78);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease;
+}
+
+.sic-subject-chip:hover {
+  border-color: var(--sic-paper);
+  color: var(--sic-paper);
+}
+
+.sic-subject-chip[aria-pressed="true"] {
+  background: var(--sic-paper);
+  color: var(--sic-void);
+  border-color: var(--sic-paper);
+  font-weight: 700;
+}
+
+.sic-palette-side {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  background: #11100f;
+  border: 1px solid rgba(243, 241, 235, 0.18);
+}
+
+.sic-palette-side__head {
+  display: grid;
+  gap: 6px;
+}
+
+.sic-palette-side__head h3 {
+  font-family: var(--display);
+  font-size: 1.55rem;
+  letter-spacing: 0.02em;
+}
+
+.sic-palette-side__head p {
+  font-size: 0.88rem;
+  color: rgba(243, 241, 235, 0.68);
+}
+
+.sic-pigment-selector {
+  display: grid;
+  gap: 10px;
+}
+
+.sic-pigment-card {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid rgba(243, 241, 235, 0.18);
+  background: #0a0908;
+  color: var(--sic-paper);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.sic-pigment-card:hover {
+  border-color: rgba(243, 241, 235, 0.55);
+}
+
+.sic-pigment-card[aria-pressed="true"] {
+  border-color: var(--sic-crimson);
+  border-left-width: 4px;
+  background: rgba(210, 31, 43, 0.12);
+}
+
+.sic-pigment-card img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 1px solid rgba(243, 241, 235, 0.25);
+}
+
+.sic-pigment-card div {
+  display: grid;
+  gap: 2px;
+}
+
+.sic-pigment-card span {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--sic-crimson);
+}
+
+.sic-pigment-card strong {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.sic-pigment-card small {
+  font-size: 0.76rem;
+  color: rgba(243, 241, 235, 0.65);
+  line-height: 1.32;
+}
+
+.sic-palette-export {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(243, 241, 235, 0.14);
+}
+
+.sic-palette-export .sic-btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+body.sic-atelier-expanded .sic-global-nav,
+body.sic-atelier-expanded .sic-global-player {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- 04. Triptico Editorial V08 de Integrantes (SILENCE) ---------- */
+.sic-triad--v08 {
+  border-bottom: 2px solid var(--sic-void);
+}
+
+.sic-v08-triad-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(18px, 3vw, 48px);
+  align-items: end;
+  margin-bottom: clamp(32px, 4.5vw, 52px);
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--sic-void);
+}
+
+.sic-member-card--v08 {
+  background: transparent;
+  border: 0;
+  color: var(--sic-void);
+}
+
+.sic-member-card--v08:hover,
+.sic-member-card--v08.is-active {
+  box-shadow: none;
+}
+
+.sic-member-card--v08 .sic-member-card__media {
+  overflow: visible;
+  padding: 8px;
+  background: #090909;
+  border: 1px solid var(--sic-void);
+}
+
+.sic-member-card--v08 .sic-member-card__img {
+  aspect-ratio: 3 / 4.1;
+  filter: grayscale(1) contrast(1.14);
+}
+
+.sic-member-card--v08 .sic-member-card__body {
+  padding: 16px 2px 6px;
+}
+
+.sic-member-card--v08 .sic-member-card__name {
+  color: var(--sic-void);
+}
+
+.sic-member-card--v08 .sic-member-card__body p {
+  color: #3a3632;
+}
+
+.sic-v08-axis {
+  display: block;
+  width: 34px;
+  height: 2px;
+  background: var(--sic-void);
+  margin-block: 2px 4px;
+}
+
+.sic-v08-axis--red,
+.sic-member-card--v08.is-active .sic-v08-axis {
+  background: var(--sic-crimson);
+  width: 52px;
+}
+
+.sic-member-card--v08 .sic-btn-mini {
+  border-color: rgba(9, 9, 9, 0.42);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--sic-void);
+  text-decoration: none;
+}
+
+.sic-member-card--v08 .sic-btn-mini:hover {
+  background: var(--sic-void);
+  border-color: var(--sic-void);
+  color: var(--sic-paper);
+}
+
+.sic-btn-mini--link {
+  display: inline-flex;
+  align-items: center;
+  border-color: var(--sic-crimson) !important;
+  color: var(--sic-crimson) !important;
+}
+
+.sic-btn-mini--link:hover {
+  background: var(--sic-crimson) !important;
+  color: var(--sic-paper) !important;
+}
+
+.sic-triad-board--v08 .sic-stage-callout {
+  background: var(--sic-void);
+  color: var(--sic-paper);
+}
+
+.sic-triad-board--v08 .sic-polaroid-raw {
+  position: relative;
+  transform: none;
+  border: 1px solid var(--sic-void);
+}
+
+/* ---------- 06. Ambiguous y Portales sobre Papel V08 ---------- */
+.sic-ambiguous--v08 {
+  border-top: 2px solid var(--sic-void);
+}
+
+.sic-portal-slab--v08 {
+  background: #fbfaf7;
+  color: var(--sic-void);
+  border: 1px solid var(--sic-void);
+  border-left: 5px solid var(--sic-void);
+}
+
+.sic-portal-slab--v08 p {
+  color: #3d3935;
+}
+
+.sic-portal-slab--v08:hover {
+  background: var(--sic-void);
+  color: var(--sic-paper);
+  border-left-color: var(--sic-crimson);
+}
+
+.sic-portal-slab--v08:hover p {
+  color: rgba(243, 241, 235, 0.75);
+}
+
+@media (max-width: 1020px) {
+  .sic-v08-index {
+    justify-self: start;
+  }
+
+  .sic-atelier-studio-grid,
+  .sic-v08-triad-header {
+    grid-template-columns: 1fr;
+  }
+}

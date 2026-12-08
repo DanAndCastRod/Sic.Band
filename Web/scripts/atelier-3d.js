@@ -274,100 +274,26 @@ function tintStamp(stampCanvas, r, g, b, alpha = 1.0) {
   return c;
 }
 
-function buildFloatingSculptureStrokes(disposables) {
+function buildGalleryStretcherEdge(disposables) {
   const track = (obj) => {
     disposables.push(obj);
     return obj;
   };
   const group = new Group();
-  const items = [];
 
-  const crimsonMat = track(
+  const linenMat = track(
     new MeshStandardMaterial({
-      color: 0xc40805,
-      emissive: 0x3d0201,
-      emissiveIntensity: 0.38,
-      roughness: 0.32,
-      metalness: 0.12,
+      color: 0xdad5ca,
+      roughness: 0.88,
+      metalness: 0.02,
     })
   );
-  const obsidianMat = track(
-    new MeshStandardMaterial({
-      color: 0x151311,
-      roughness: 0.54,
-      metalness: 0.24,
-    })
-  );
-  const chalkMat = track(
-    new MeshStandardMaterial({
-      color: 0xf3f1eb,
-      roughness: 0.58,
-      metalness: 0.05,
-    })
-  );
+  const linenEdgeGeo = track(new BoxGeometry(SLAB_W + 0.05, SLAB_H + 0.05, 0.14));
+  const linenEdge = new Mesh(linenEdgeGeo, linenMat);
+  linenEdge.position.z = -0.072;
+  group.add(linenEdge);
 
-  // Hoja de espatula roja biselada flotando en 3D sobre la esquina superior derecha
-  const knifeCrimsonShape = new Shape();
-  knifeCrimsonShape.moveTo(-0.62, -0.06);
-  knifeCrimsonShape.quadraticCurveTo(-0.08, 0.16, 0.68, 0.04);
-  knifeCrimsonShape.lineTo(0.52, -0.14);
-  knifeCrimsonShape.quadraticCurveTo(-0.12, -0.02, -0.62, -0.06);
-  const knifeCrimsonGeo = track(
-    new ExtrudeGeometry(knifeCrimsonShape, {
-      depth: 0.035,
-      bevelEnabled: true,
-      bevelThickness: 0.012,
-      bevelSize: 0.014,
-      bevelSegments: 2,
-    })
-  );
-  const knifeA = new Mesh(knifeCrimsonGeo, crimsonMat);
-  knifeA.position.set(1.88, 1.18, 0.34);
-  knifeA.rotation.set(0.18, -0.32, -0.36);
-  knifeA.userData = { baseZ: 0.34, phase: 0.4 };
-  group.add(knifeA);
-  items.push(knifeA);
-
-  // Lamina de empaste en tiza cruda flotando en la esquina inferior izquierda
-  const bladeShape = new Shape();
-  bladeShape.moveTo(-0.52, -0.09);
-  bladeShape.lineTo(0.54, 0.07);
-  bladeShape.lineTo(0.41, 0.2);
-  bladeShape.lineTo(-0.58, 0.03);
-  bladeShape.closePath();
-  const bladeGeo = track(
-    new ExtrudeGeometry(bladeShape, {
-      depth: 0.042,
-      bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.014,
-      bevelSegments: 2,
-    })
-  );
-  const bladeB = new Mesh(bladeGeo, chalkMat);
-  bladeB.position.set(-1.92, -1.14, 0.32);
-  bladeB.rotation.set(0.22, 0.26, 0.38);
-  bladeB.userData = { baseZ: 0.32, phase: 1.9 };
-  group.add(bladeB);
-  items.push(bladeB);
-
-  // Tres esquirlas minerales flotantes en paralaje 3D alrededor del bastidor
-  const shardGeo = track(new IcosahedronGeometry(0.13, 0));
-  const shardConfigs = [
-    { pos: [-2.22, 1.18, 0.36], scale: [1.35, 0.38, 0.72], mat: crimsonMat, phase: 2.6 },
-    { pos: [2.18, -1.16, 0.38], scale: [1.45, 0.42, 0.68], mat: obsidianMat, phase: 3.8 },
-    { pos: [-0.32, 1.46, 0.26], scale: [1.15, 0.32, 0.58], mat: chalkMat, phase: 5.1 },
-  ];
-  for (const cfg of shardConfigs) {
-    const s = new Mesh(shardGeo, cfg.mat);
-    s.position.set(...cfg.pos);
-    s.scale.set(...cfg.scale);
-    s.userData = { baseZ: cfg.pos[2], phase: cfg.phase };
-    group.add(s);
-    items.push(s);
-  }
-
-  return { group, items, crimsonMat };
+  return { group };
 }
 
 export function initAtelier3D(opts = {}) {
@@ -375,7 +301,7 @@ export function initAtelier3D(opts = {}) {
   const canvas = document.getElementById("sic-atelier-canvas");
   if (!host || !canvas) return null;
 
-  const { onStroke, onShardTouch, onMusicPaintToggle } = opts;
+  const { onStroke, onMusicPaintToggle } = opts;
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const frameEl = host.closest(".sic-atelier-frame");
@@ -384,6 +310,7 @@ export function initAtelier3D(opts = {}) {
   const loadBtns = Array.from(document.querySelectorAll("[data-brush-load]"));
   const viewBtns = Array.from(document.querySelectorAll("[data-atelier-view]"));
   const bgBtns = Array.from(document.querySelectorAll("[data-atelier-bg]"));
+  const orbitToggleBtn = document.getElementById("sic-atelier-orbit-toggle");
   const burstBtn = document.getElementById("sic-atelier-burst");
   const resetViewBtn = document.getElementById("sic-atelier-center");
   const undoBtn = document.getElementById("sic-atelier-undo");
@@ -406,20 +333,21 @@ export function initAtelier3D(opts = {}) {
 
   const rawStamps = createOrganicBrushStamps();
   const smoothRidge = createSmoothRidgeStamp();
-  const crimsonStamps = rawStamps.map((s) => tintStamp(s, 198, 10, 6, 0.96));
-  const vermilionStamps = rawStamps.map((s) => tintStamp(s, 226, 26, 18, 0.88));
-  const oxbloodStamps = rawStamps.map((s) => tintStamp(s, 128, 5, 4, 0.92));
-  const chalkStamps = rawStamps.map((s) => tintStamp(s, 243, 241, 235, 0.94));
-  const carbonStamps = rawStamps.map((s) => tintStamp(s, 18, 16, 15, 0.96));
+  const crimsonStamps = rawStamps.map((s) => tintStamp(s, 204, 20, 26, 0.96));
+  const vermilionStamps = rawStamps.map((s) => tintStamp(s, 224, 32, 38, 0.88));
+  const oxbloodStamps = rawStamps.map((s) => tintStamp(s, 122, 7, 10, 0.92));
+  const chalkStamps = rawStamps.map((s) => tintStamp(s, 243, 241, 235, 0.97));
+  const plasterStamps = rawStamps.map((s) => tintStamp(s, 228, 224, 214, 0.94));
+  const carbonStamps = rawStamps.map((s) => tintStamp(s, 16, 15, 14, 0.96));
 
   // Sellos suaves de relieve 3D (R = altura con labio de espatula, G = brillo humedo/mate, B = mascara)
-  const heightWetRidge = tintStamp(smoothRidge, 248, 245, 255, 0.78);
-  const heightMatteRidge = tintStamp(smoothRidge, 218, 65, 255, 0.76);
+  const heightWetRidge = tintStamp(smoothRidge, 250, 242, 255, 0.82);
+  const heightMatteRidge = tintStamp(smoothRidge, 226, 58, 255, 0.8);
 
   const LOAD_SCALES = {
-    fino: { size: 0.62, ridgeAlpha: 0.68, label: "Carga fina" },
-    medio: { size: 1.0, ridgeAlpha: 0.95, label: "Carga media" },
-    espeso: { size: 1.46, ridgeAlpha: 1.0, label: "Empaste espeso" },
+    fino: { size: 0.64, ridgeAlpha: 0.72, label: "Carga fina" },
+    medio: { size: 1.04, ridgeAlpha: 0.96, label: "Carga media" },
+    espeso: { size: 1.48, ridgeAlpha: 1.0, label: "Empaste espeso" },
   };
 
   let activeTool = "espatula";
@@ -434,6 +362,7 @@ export function initAtelier3D(opts = {}) {
   let lastMusicPaintAt = 0;
   let strokeCounter = 0;
   let expanded = false;
+  let currentBackdropUrl = "./assets/v17/banda-shuffle-stage.webp";
 
   // Historial Undo (hasta 12 pasos)
   const MAX_UNDO = 12;
@@ -487,28 +416,26 @@ export function initAtelier3D(opts = {}) {
     const loadCfg = LOAD_SCALES[brushLoad] || LOAD_SCALES.medio;
     const idx = strokeCounter % rawStamps.length;
     const jitterAng = angle + Math.sin(strokeCounter * 1.3) * 0.14;
-    const sizeX = (68 + (strokeCounter % 4) * 9) * widthScale * loadCfg.size;
-    const sizeY = (40 + (strokeCounter % 3) * 7) * widthScale * loadCfg.size;
+    const sizeX = (72 + (strokeCounter % 4) * 10) * widthScale * loadCfg.size;
+    const sizeY = (42 + (strokeCounter % 3) * 8) * widthScale * loadCfg.size;
 
     if (tool === "rasgar") {
-      // Rasga y levanta la pintura exponiendo la fotografia en vivo debajo
       paintCtx.save();
       paintCtx.globalCompositeOperation = "destination-out";
       paintCtx.translate(mx, my);
       paintCtx.rotate(jitterAng);
-      paintCtx.drawImage(rawStamps[idx], -sizeX * 0.56, -sizeY * 0.54, sizeX * 1.12, sizeY * 1.08);
+      paintCtx.drawImage(rawStamps[idx], -sizeX * 0.58, -sizeY * 0.56, sizeX * 1.16, sizeY * 1.12);
       paintCtx.restore();
 
       heightCtx.save();
       heightCtx.globalCompositeOperation = "destination-out";
       heightCtx.translate(mx, my);
       heightCtx.rotate(jitterAng);
-      heightCtx.drawImage(rawStamps[idx], -sizeX * 0.54, -sizeY * 0.52, sizeX * 1.08, sizeY * 1.04);
+      heightCtx.drawImage(rawStamps[idx], -sizeX * 0.55, -sizeY * 0.54, sizeX * 1.1, sizeY * 1.08);
       heightCtx.restore();
       return;
     }
 
-    // 1. Pasta acrilica densa, cremosa y marmoleada como oleo real sobre lienzo
     paintCtx.save();
     paintCtx.translate(mx, my);
     paintCtx.rotate(jitterAng);
@@ -516,7 +443,7 @@ export function initAtelier3D(opts = {}) {
     if (tool === "espatula") {
       const baseStamp = strokeCounter % 4 === 0 ? oxbloodStamps[idx] : crimsonStamps[idx];
       paintCtx.drawImage(baseStamp, -sizeX * 0.5, -sizeY * 0.5, sizeX, sizeY);
-      paintCtx.globalAlpha = 0.76;
+      paintCtx.globalAlpha = 0.78;
       paintCtx.drawImage(
         vermilionStamps[(idx + 1) % 4],
         -sizeX * 0.42,
@@ -524,32 +451,44 @@ export function initAtelier3D(opts = {}) {
         sizeX * 0.84,
         sizeY * 0.52
       );
-      if (strokeCounter % 6 === 0) {
-        paintCtx.globalAlpha = 0.48;
+      if (strokeCounter % 7 === 0) {
+        paintCtx.globalAlpha = 0.34;
         paintCtx.drawImage(
           chalkStamps[(idx + 2) % 4],
-          -sizeX * 0.28,
-          -sizeY * 0.18,
-          sizeX * 0.56,
-          sizeY * 0.3
+          -sizeX * 0.24,
+          -sizeY * 0.16,
+          sizeX * 0.48,
+          sizeY * 0.26
         );
       }
+    } else if (tool === "yeso") {
+      paintCtx.drawImage(chalkStamps[idx], -sizeX * 0.54, -sizeY * 0.52, sizeX * 1.08, sizeY * 1.04);
+      paintCtx.globalAlpha = 0.65;
+      paintCtx.drawImage(plasterStamps[(idx + 1) % 4], -sizeX * 0.4, -sizeY * 0.36, sizeX * 0.8, sizeY * 0.72);
     } else {
-      paintCtx.drawImage(carbonStamps[idx], -sizeX * 0.52, -sizeY * 0.5, sizeX * 1.04, sizeY);
+      // Yeso hueso y carbon seco (estetica V08 SILENCE / MATTER)
+      paintCtx.drawImage(chalkStamps[idx], -sizeX * 0.52, -sizeY * 0.5, sizeX * 1.04, sizeY);
+      paintCtx.globalAlpha = 0.72;
+      paintCtx.drawImage(
+        plasterStamps[(idx + 1) % 4],
+        -sizeX * 0.44,
+        -sizeY * 0.38,
+        sizeX * 0.88,
+        sizeY * 0.72
+      );
       if (strokeCounter % 2 === 0) {
-        paintCtx.globalAlpha = 0.78;
+        paintCtx.globalAlpha = 0.68;
         paintCtx.drawImage(
-          chalkStamps[(idx + 2) % 4],
-          -sizeX * 0.38,
-          -sizeY * 0.3,
-          sizeX * 0.76,
-          sizeY * 0.54
+          carbonStamps[(idx + 2) % 4],
+          -sizeX * 0.34,
+          -sizeY * 0.24,
+          sizeX * 0.68,
+          sizeY * 0.42
         );
       }
     }
     paintCtx.restore();
 
-    // 2. Cresta suave 3D con labio elevado de espatula para brillo especular realista
     heightCtx.save();
     heightCtx.translate(mx, my);
     heightCtx.rotate(jitterAng);
@@ -572,16 +511,16 @@ export function initAtelier3D(opts = {}) {
     const dx = x1 - x0;
     const dy = y1 - y0;
     const dist = Math.hypot(dx, dy);
-    const steps = Math.max(1, Math.ceil(dist / 7));
+    const steps = Math.max(1, Math.ceil(dist / 6.5));
     const baseAngle = Math.atan2(dy, dx);
-    const speedFactor = MathUtils.clamp(1.22 - dist / 190, 0.72, 1.24) * pressure;
+    const speedFactor = MathUtils.clamp(1.22 - dist / 190, 0.74, 1.26) * pressure;
 
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const wobble = Math.sin(t * Math.PI) * (Math.random() - 0.5) * 3.2;
+      const wobble = Math.sin(t * Math.PI) * (Math.random() - 0.5) * 3.0;
       const px = x0 + dx * t - Math.sin(baseAngle) * wobble;
       const py = y0 + dy * t + Math.cos(baseAngle) * wobble;
-      const taper = 1 - Math.pow(Math.abs(t - 0.35), 2.2) * 0.22;
+      const taper = 1 - Math.pow(Math.abs(t - 0.35), 2.2) * 0.2;
       stampImpastoDab(px, py, baseAngle, speedFactor * taper, tool);
     }
 
@@ -596,13 +535,16 @@ export function initAtelier3D(opts = {}) {
     heightCtx.clearRect(0, 0, MAP_W, MAP_H);
 
     const prevLoad = brushLoad;
+    brushLoad = "espeso";
+    paintOrganicStroke(0.0, 0.96, 0.44, 0.79, "yeso", 1.32);
+    paintOrganicStroke(0.58, 0.97, 1.0, 0.73, "yeso", 1.3);
+    paintOrganicStroke(0.0, 0.22, 0.4, 0.02, "yeso", 1.3);
+    paintOrganicStroke(0.66, 0.03, 1.0, 0.26, "carbon", 1.2);
     brushLoad = "medio";
-    paintOrganicStroke(0.02, 0.94, 0.38, 0.68, "carbon", 1.25);
-    paintOrganicStroke(0.66, 0.96, 0.98, 0.58, "espatula", 1.28);
-    paintOrganicStroke(0.03, 0.28, 0.34, 0.04, "espatula", 1.18);
-    paintOrganicStroke(0.68, 0.06, 0.97, 0.36, "carbon", 1.2);
-    paintOrganicStroke(0.12, 0.88, 0.44, 0.78, "espatula", 0.95);
-    paintOrganicStroke(0.22, 0.52, 0.78, 0.48, "rasgar", 1.35);
+    paintOrganicStroke(0.07, 0.14, 0.39, 0.42, "espatula", 1.25);
+    paintOrganicStroke(0.69, 0.87, 0.96, 0.59, "espatula", 1.22);
+    paintOrganicStroke(0.18, 0.54, 0.84, 0.48, "rasgar", 1.45);
+    paintOrganicStroke(0.24, 0.64, 0.76, 0.38, "rasgar", 1.35);
     brushLoad = prevLoad;
   };
 
@@ -625,19 +567,19 @@ export function initAtelier3D(opts = {}) {
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-  renderer.setClearColor(0x090807, 1);
+  renderer.setClearColor(0x0b0a09, 1);
   renderer.outputColorSpace = SRGBColorSpace;
 
   const scene = new Scene();
-  const camera = new PerspectiveCamera(36, MAP_W / MAP_H, 0.1, 30);
-  camera.position.set(0, 0, 5.85);
+  const camera = new PerspectiveCamera(35, MAP_W / MAP_H, 0.1, 30);
+  camera.position.set(0, 0, 5.75);
 
-  scene.add(new AmbientLight(0xf3f1eb, 0.78));
-  const dirLight = new DirectionalLight(0xf3f1eb, 2.35);
+  scene.add(new AmbientLight(0xf3f1eb, 0.82));
+  const dirLight = new DirectionalLight(0xf3f1eb, 2.45);
   dirLight.position.set(2.5, 2.9, 4.3);
   scene.add(dirLight);
 
-  const redRim = new PointLight(0xbb0603, 15, 13, 1.65);
+  const redRim = new PointLight(0xd21f2b, 12, 13, 1.7);
   redRim.position.set(-2.7, 1.45, 2.7);
   scene.add(redRim);
 
@@ -674,36 +616,24 @@ export function initAtelier3D(opts = {}) {
   };
 
   const rig = new Group();
-  let targetRotY = -0.19;
-  let targetRotX = 0.11;
+  let targetRotY = -0.1;
+  let targetRotX = 0.06;
   rig.rotation.set(targetRotX, targetRotY, 0);
   scene.add(rig);
 
-  // Bastidor trasero 3D de madera carbonizada y bisel metalico bermellon
-  const frameGeo = new BoxGeometry(SLAB_W + 0.18, SLAB_H + 0.18, 0.24);
+  // Bastidor trasero de madera oscura de galeria (sin bordes neon ni poligonos sueltos)
+  const frameGeo = new BoxGeometry(SLAB_W + 0.14, SLAB_H + 0.14, 0.22);
   const frameMat = new MeshStandardMaterial({
-    color: 0x1a1715,
-    roughness: 0.72,
-    metalness: 0.24,
+    color: 0x151311,
+    roughness: 0.82,
+    metalness: 0.12,
   });
   const frameMesh = new Mesh(frameGeo, frameMat);
-  frameMesh.position.z = -0.13;
+  frameMesh.position.z = -0.14;
   rig.add(frameMesh);
 
-  const rimGeo = new BoxGeometry(SLAB_W + 0.22, SLAB_H + 0.22, 0.04);
-  const rimMat = new MeshStandardMaterial({
-    color: 0xbb0603,
-    emissive: 0x3b0201,
-    emissiveIntensity: 0.5,
-    roughness: 0.42,
-    metalness: 0.3,
-  });
-  const rimMesh = new Mesh(rimGeo, rimMat);
-  rimMesh.position.z = -0.035;
-  rig.add(rimMesh);
-
-  // Superficie subdividida 3D donde el empaste extruye fisicamente los vertices
-  const slabGeo = new PlaneGeometry(SLAB_W, SLAB_H, 160, 104);
+  // Superficie subdividida de alta densidad (196x128)
+  const slabGeo = new PlaneGeometry(SLAB_W, SLAB_H, 196, 128);
   const slabMat = new ShaderMaterial({
     vertexShader: ATELIER_VERT,
     fragmentShader: ATELIER_FRAG,
@@ -713,50 +643,26 @@ export function initAtelier3D(opts = {}) {
   const slabMesh = new Mesh(slabGeo, slabMat);
   rig.add(slabMesh);
 
-  // Plano invisible exacto para proyectar el puntero sobre el lienzo inclinado en 3D
   const hitPlaneMesh = new Mesh(
     new PlaneGeometry(SLAB_W, SLAB_H),
     new MeshStandardMaterial({ visible: false, side: DoubleSide })
   );
   rig.add(hitPlaneMesh);
 
-  // Reticula diegetica sutil para el modo Luz Rasante Libre
-  const reticleGeo = new RingGeometry(0.18, 0.21, 40);
-  const reticleMat = new MeshBasicMaterial({
-    color: 0xf3f1eb,
-    transparent: true,
-    opacity: 0,
-    side: DoubleSide,
-    depthWrite: false,
-  });
-  const lightReticle = new Mesh(reticleGeo, reticleMat);
-  lightReticle.position.set(0.6, 0.4, 0.26);
-  rig.add(lightReticle);
-
-  // Trazos y esquirlas escultoricas 3D flotando en paralaje alrededor del bastidor
   const disposables = [
     frameGeo,
     frameMat,
-    rimGeo,
-    rimMat,
     slabGeo,
     slabMat,
     hitPlaneMesh.geometry,
     hitPlaneMesh.material,
-    reticleGeo,
-    reticleMat,
   ];
-  const sculptures = buildFloatingSculptureStrokes(disposables);
-  sculptures.items.forEach((item) => {
-    item.userData.pushZ = 0;
-    item.userData.velZ = 0;
-    item.userData.spinVel = 0;
-    item.userData.lastTouch = 0;
-  });
-  rig.add(sculptures.group);
+  const stretcher = buildGalleryStretcherEdge(disposables);
+  rig.add(stretcher.group);
 
   let currentPhotoTex = null;
   const loadPhotoBackdrop = (src) => {
+    currentBackdropUrl = src;
     texLoader.load(src, (tex) => {
       tex.colorSpace = SRGBColorSpace;
       tex.wrapS = ClampToEdgeWrapping;
@@ -809,35 +715,14 @@ export function initAtelier3D(opts = {}) {
     return null;
   };
 
-  // Empuje elastico sobre las esquirlas 3D flotantes al tocarlas o rozarlas
-  const pokeFloatingShards = (clientX, clientY, strong = false) => {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return false;
-    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects(sculptures.items, false);
-    if (!hits.length) return false;
-    const mesh = hits[0].object;
-    const now = performance.now();
-    if (!strong && now - (mesh.userData.lastTouch || 0) < 220) return true;
-    mesh.userData.lastTouch = now;
-    mesh.userData.velZ = (mesh.userData.velZ || 0) + (strong ? 2.6 : 1.45);
-    mesh.userData.spinVel = (mesh.userData.spinVel || 0) + (strong ? 5.2 : 2.8) * (Math.random() > 0.5 ? 1 : -1);
-    onShardTouch?.();
-    markDirty();
-    return true;
-  };
-
   const applyRakingLightFromPointer = (clientX, clientY) => {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = MathUtils.clamp(((clientX - rect.left) / rect.width) * 2 - 1, -1.35, 1.35);
     const ny = MathUtils.clamp(-((clientY - rect.top) / rect.height) * 2 + 1, -1.35, 1.35);
-    uniforms.uLightXY.value.set(nx * 1.55, ny * 1.55);
-    dirLight.position.set(nx * 3.8, ny * 3.2, 3.6);
-    redRim.position.set(-nx * 3.0, -ny * 2.1, 2.7);
-    lightReticle.position.set(nx * (SLAB_W * 0.45), ny * (SLAB_H * 0.45), 0.26);
+    uniforms.uLightXY.value.set(nx * 1.45, ny * 1.45);
+    dirLight.position.set(nx * 3.6, ny * 3.1, 3.8);
+    redRim.position.set(-nx * 2.8, -ny * 2.0, 2.7);
     markDirty();
   };
 
@@ -849,7 +734,7 @@ export function initAtelier3D(opts = {}) {
     const u1 = MathUtils.clamp(u0 + Math.cos(ang) * span, 0.04, 0.96);
     const v1 = MathUtils.clamp(v0 + Math.sin(ang) * span, 0.04, 0.96);
     const roll = Math.random();
-    const chosen = roll < 0.56 ? "espatula" : roll < 0.88 ? "carbon" : "rasgar";
+    const chosen = roll < 0.54 ? "espatula" : roll < 0.84 ? "carbon" : "rasgar";
     paintOrganicStroke(u0, v0, u1, v1, chosen, 0.9 + audioTransient * 0.55);
     burstImpulse = Math.max(burstImpulse, 0.55 + audioTransient * 0.35);
   };
@@ -858,11 +743,11 @@ export function initAtelier3D(opts = {}) {
     const rect = host.getBoundingClientRect();
     const w = Math.max(280, Math.round(rect.width || MAP_W));
     const h = expanded
-      ? Math.max(320, Math.round(rect.height || window.innerHeight * 0.72))
+      ? Math.max(320, Math.round(rect.height || window.innerHeight * 0.74))
       : Math.max(240, Math.round(w * (MAP_H / MAP_W)));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.position.z = w < 540 ? 6.35 : expanded ? 5.25 : 5.85;
+    camera.position.z = w < 540 ? 6.2 : expanded ? 5.15 : 5.65;
     camera.updateProjectionMatrix();
     markDirty();
   };
@@ -880,7 +765,6 @@ export function initAtelier3D(opts = {}) {
     uniforms.uAudioLevel.value += (targetAudio - uniforms.uAudioLevel.value) * Math.min(1, dt * 10);
     uniforms.uBassLevel.value += (targetBass - uniforms.uBassLevel.value) * Math.min(1, dt * 11);
 
-    // Pintura automatica reactiva al pulso de la cancion cuando el modo esta activo
     if (musicPaintEnabled && audioPlaying && audioTransient > 0.56 && now - lastMusicPaintAt > 310) {
       lastMusicPaintAt = now;
       paintMusicReactiveStroke();
@@ -893,37 +777,7 @@ export function initAtelier3D(opts = {}) {
     rig.rotation.x += dxRot * Math.min(1, dt * 9);
     rig.rotation.y += dyRot * Math.min(1, dt * 9);
 
-    // Reticula diegetica de luz rasante
-    const targetReticleOp = interactionMode === "luz" ? 0.62 : 0;
-    reticleMat.opacity += (targetReticleOp - reticleMat.opacity) * Math.min(1, dt * 10);
-    if (reticleMat.opacity > 0.01) {
-      lightReticle.rotation.z += dt * 1.1;
-    }
-
-    let shardsMoving = false;
-    sculptures.items.forEach((mesh, idx) => {
-      const ph = mesh.userData.phase + uniforms.uTime.value * 1.3;
-      const pulse = uniforms.uBassLevel.value * 0.28 + uniforms.uAudioLevel.value * 0.14 + burstImpulse * 0.34;
-
-      // Resorte elastico en Z y rotacion para las esquirlas empujables
-      mesh.userData.velZ = (mesh.userData.velZ - mesh.userData.pushZ * 26 * dt) * Math.exp(-dt * 6.5);
-      mesh.userData.pushZ += mesh.userData.velZ * dt;
-      mesh.userData.spinVel *= Math.exp(-dt * 4.5);
-      if (Math.abs(mesh.userData.pushZ) > 0.002 || Math.abs(mesh.userData.spinVel) > 0.01) {
-        shardsMoving = true;
-      }
-
-      if (!reduced) {
-        mesh.position.z =
-          (mesh.userData.baseZ || 0.3) + Math.sin(ph) * 0.04 + pulse + mesh.userData.pushZ;
-        mesh.rotation.z +=
-          (burstImpulse * 1.8 + audioMid * 0.55 + mesh.userData.spinVel) *
-          dt *
-          (idx % 2 === 0 ? 1 : -1);
-      }
-    });
-    sculptures.crimsonMat.emissiveIntensity = 0.4 + uniforms.uBassLevel.value * 0.95 + burstImpulse * 0.7;
-    redRim.intensity = 13 + uniforms.uBassLevel.value * 20 + burstImpulse * 16;
+    redRim.intensity = 10 + uniforms.uBassLevel.value * 18 + burstImpulse * 14;
 
     renderer.render(scene, camera);
 
@@ -931,8 +785,6 @@ export function initAtelier3D(opts = {}) {
       Math.abs(dxRot) > 0.001 ||
       Math.abs(dyRot) > 0.001 ||
       burstImpulse > 0.01 ||
-      shardsMoving ||
-      reticleMat.opacity > 0.01 ||
       (audioPlaying && !reduced);
 
     if (stillMoving) {
@@ -959,7 +811,7 @@ export function initAtelier3D(opts = {}) {
 
     if (orbiting) {
       canvas.style.cursor = "grabbing";
-      if (statusEl) statusEl.textContent = "Inclinando bastidor 3D — observa el volumen real de la pintura";
+      if (statusEl) statusEl.textContent = "Inclinando bastidor 3D — observa la sombra física del empaste";
       markDirty();
       return;
     }
@@ -967,15 +819,10 @@ export function initAtelier3D(opts = {}) {
     if (lightingModeDrag) {
       canvas.style.cursor = "move";
       applyRakingLightFromPointer(e.clientX, e.clientY);
-      if (statusEl) statusEl.textContent = "Luz rasante libre — arrastra sobre el bastidor para esculpir brillos y sombras";
       return;
     }
 
-    // Permitir empujar una esquirla 3D flotante si se toca directamente
-    if (pokeFloatingShards(e.clientX, e.clientY, true)) {
-      if (statusEl) statusEl.textContent = "Esquirla 3D impulsada sobre el relieve";
-    }
-
+    applyRakingLightFromPointer(e.clientX, e.clientY);
     const uv = projectToSlabUv(e.clientX, e.clientY);
     if (uv) {
       pushUndoSnapshot();
@@ -991,9 +838,9 @@ export function initAtelier3D(opts = {}) {
       onStroke?.(activeTool);
       if (statusEl) {
         const msg = {
-          espatula: `Espátula roja (${LOAD_SCALES[brushLoad].label.toLowerCase()}) aplicada`,
-          carbon: `Carbón y tiza (${LOAD_SCALES[brushLoad].label.toLowerCase()}) aplicados`,
-          rasgar: "Pintura rasgada sobre fotografía en vivo",
+          espatula: "Acrílico bermellón en relieve depositado sobre el bastidor",
+          carbon: "Yeso hueso y carbón seco aplicados sobre el bastidor",
+          rasgar: "Materia rasgada revelando la toma en plata/gelatina",
         };
         statusEl.textContent = msg[activeTool] || "Trazo en relieve aplicado";
       }
@@ -1005,20 +852,11 @@ export function initAtelier3D(opts = {}) {
     if (rect.width && rect.height) {
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      if (interactionMode === "luz") {
-        if (pointerDown || lightingModeDrag) {
-          applyRakingLightFromPointer(e.clientX, e.clientY);
-        }
-      } else {
-        uniforms.uLightXY.value.set(nx * 1.15, ny * 1.15);
-        if (!orbiting && interactionMode === "pintar" && !reduced) {
-          targetRotY = MathUtils.clamp(-0.1 + nx * 0.2, -0.34, 0.34);
-          targetRotX = MathUtils.clamp(0.06 - ny * 0.15, -0.26, 0.26);
-        }
-      }
-      if (!pointerDown) {
-        pokeFloatingShards(e.clientX, e.clientY, false);
+      // Luz rasante continua guiada por el cursor para esculpir brillos humedos al instante
+      applyRakingLightFromPointer(e.clientX, e.clientY);
+      if (!orbiting && interactionMode === "pintar" && !reduced) {
+        targetRotY = MathUtils.clamp(-0.08 + nx * 0.18, -0.32, 0.32);
+        targetRotX = MathUtils.clamp(0.05 - ny * 0.14, -0.24, 0.24);
       }
       markDirty();
     }
@@ -1069,14 +907,15 @@ export function initAtelier3D(opts = {}) {
       interactionMode = "pintar";
       toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
       viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v.dataset.atelierView === "pintar")));
+      orbitToggleBtn?.setAttribute("aria-pressed", "false");
       canvas.style.cursor = "crosshair";
       if (statusEl) {
         const labels = {
-          espatula: "Espátula roja húmeda en relieve 3D",
-          carbon: "Pasta mate de carbón y tiza",
-          rasgar: "Raspado físico hasta la toma en vivo",
+          espatula: "Acrílico bermellón húmedo en relieve 3D",
+          carbon: "Yeso hueso y carbón seco en relieve",
+          rasgar: "Raspado físico hasta la toma en plata/gelatina",
         };
-        statusEl.textContent = `Herramienta activa: ${labels[activeTool] || activeTool}`;
+        statusEl.textContent = `${labels[activeTool] || activeTool}`;
       }
       markDirty();
     });
@@ -1095,31 +934,39 @@ export function initAtelier3D(opts = {}) {
     });
   });
 
-  // Selector entre Pintar, Girar 3D y Luz Rasante Libre
+  // Conmutador unico de Orbita 3D para paleta minimalista de taller
+  orbitToggleBtn?.addEventListener("click", () => {
+    const nextOrbit = interactionMode !== "orbitar";
+    interactionMode = nextOrbit ? "orbitar" : "pintar";
+    orbitToggleBtn.setAttribute("aria-pressed", String(nextOrbit));
+    canvas.style.cursor = nextOrbit ? "grab" : "crosshair";
+    targetRotY = nextOrbit ? -0.34 : -0.1;
+    targetRotX = nextOrbit ? 0.2 : 0.06;
+    if (statusEl) {
+      statusEl.textContent = nextOrbit
+        ? "Órbita 3D activa — arrastra el bastidor para explorar las sombras del empaste"
+        : "Modo pintura activo — traza directamente o usa clic derecho para inclinar";
+    }
+    markDirty();
+  });
+
+  // Selector heredado entre Pintar, Girar 3D y Luz Rasante Libre
   viewBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       interactionMode = btn.dataset.atelierView || "pintar";
       viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v === btn)));
+      orbitToggleBtn?.setAttribute("aria-pressed", String(interactionMode === "orbitar"));
       canvas.style.cursor =
         interactionMode === "orbitar" ? "grab" : interactionMode === "luz" ? "move" : "crosshair";
       if (interactionMode === "orbitar") {
         targetRotY = -0.38;
         targetRotX = 0.22;
-        if (statusEl) {
-          statusEl.textContent = "Modo 3D activo — arrastra con un dedo o ratón para girar el relieve";
-        }
       } else if (interactionMode === "luz") {
         targetRotY = -0.22;
         targetRotX = 0.14;
-        if (statusEl) {
-          statusEl.textContent = "Luz rasante libre activa — desliza sobre el bastidor para mover el foco y revelar relieves";
-        }
       } else {
-        targetRotY = -0.12;
-        targetRotX = 0.08;
-        if (statusEl) {
-          statusEl.textContent = "Modo pintura en relieve 3D activo — traza directamente sobre el bastidor";
-        }
+        targetRotY = -0.1;
+        targetRotX = 0.06;
       }
       markDirty();
     });
@@ -1368,6 +1215,17 @@ export function initAtelier3D(opts = {}) {
     triggerBurst,
     undo,
     setExpanded,
+    exportDataUrl() {
+      try {
+        renderer.render(scene, camera);
+        return canvas.toDataURL("image/png");
+      } catch {
+        return "";
+      }
+    },
+    getCurrentBackdrop() {
+      return currentBackdropUrl;
+    },
     isGyroEnabled() {
       return gyroEnabled;
     },

@@ -1,0 +1,676 @@
+/* ==========================================================================
+   [ S I C ] — Sistema Editorial Compartido V08 (SILENCE / SIGNAL / TRACE)
+   Unifica navegacion arquitectonica, regleta sonora persistente, superficies
+   de papel algodon / haluro de plata, cortina de ruta y reticula contextual
+   a traves de:
+     01 Manifiesto (index.html)
+     02 El Laboratorio (laboratory.html)
+     03 Estacion 3D (universe.html)
+   Paleta estricta: Negro #090909 | Papel Hueso #F3F1EB | Bermellon #D21F2B
+   Cero esquinas redondeadas · Cero sombras blandas · Cero emojis
+   ========================================================================== */
+
+:root {
+  --sic-void: #090909;
+  --sic-obsidian: #111010;
+  --sic-paper: #f3f1eb;
+  --sic-paper-deep: #e7e3d8;
+  --sic-crimson: #d21f2b;
+  --sic-crimson-dark: #bb0603;
+  --sic-ink-muted: #4b4742;
+  --sic-chalk-muted: rgba(243, 241, 235, 0.66);
+  --sic-line-on-dark: rgba(243, 241, 235, 0.16);
+  --sic-line-on-paper: rgba(9, 9, 9, 0.16);
+
+  --sic-font-display: "Anton", Impact, "Arial Black", sans-serif;
+  --sic-font-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sic-font-mono: "IBM Plex Mono", "Courier New", monospace;
+
+  --sic-global-nav-h: 56px;
+  --sic-global-bar-h: 48px;
+  --sic-gutter: clamp(16px, 3.6vw, 52px);
+}
+
+/* ---------- Superficies Editoriales V08 (SILENCE vs SIGNAL) ---------- */
+.sic-surface-silence {
+  position: relative;
+  background-color: var(--sic-paper);
+  color: var(--sic-void);
+  background-image:
+    radial-gradient(rgba(9, 9, 9, 0.045) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(9, 9, 9, 0.028) 0.6px, transparent 0.6px),
+    linear-gradient(180deg, #f5f3ee 0%, #efece4 100%);
+  background-size: 26px 26px, 17px 17px, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0;
+}
+
+.sic-surface-signal {
+  position: relative;
+  background-color: var(--sic-void);
+  color: var(--sic-paper);
+  background-image:
+    radial-gradient(rgba(243, 241, 235, 0.03) 0.75px, transparent 0.75px),
+    linear-gradient(180deg, #090909 0%, #0d0c0b 100%);
+  background-size: 24px 24px, 100% 100%;
+}
+
+/* Cinta de enmascarar de archivo real (V08 masking tape) */
+.sic-v08-tape {
+  position: absolute;
+  width: 84px;
+  height: 22px;
+  background: rgba(232, 226, 211, 0.82);
+  border-left: 1px dashed rgba(9, 9, 9, 0.22);
+  border-right: 1px dashed rgba(9, 9, 9, 0.22);
+  box-shadow: 0 1px 0 rgba(9, 9, 9, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- Cabecera Global Unificada ---------- */
+.sic-global-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: var(--sic-global-nav-h);
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  padding-inline: var(--sic-gutter);
+  background: rgba(9, 9, 9, 0.95);
+  border-bottom: 1px solid var(--sic-line-on-dark);
+  color: var(--sic-paper);
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+html[data-nav-tone="paper"] .sic-global-nav {
+  background: rgba(243, 241, 235, 0.96);
+  color: var(--sic-void);
+  border-bottom-color: var(--sic-line-on-paper);
+}
+
+/* Emblema [ S I C ] con I central reactiva a la senal */
+.sic-v08-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  font-family: var(--sic-font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.sic-v08-mark__bracket {
+  opacity: 0.82;
+}
+
+.sic-v08-mark__i {
+  font-style: normal;
+  display: inline-block;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+html[data-signal="active"] .sic-v08-mark__i,
+.sic-v08-mark:hover .sic-v08-mark__i {
+  color: var(--sic-crimson);
+}
+
+/* Rutas primarias del ecosistema: 01 Manifiesto · 02 Laboratorio · 03 Estacion 3D */
+.sic-global-routes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: clamp(8px, 1.4vw, 20px);
+  border-left: 1px solid currentColor;
+  border-left-color: rgba(150, 146, 140, 0.28);
+}
+
+.sic-global-route {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--sic-global-nav-h);
+  padding-inline: clamp(8px, 1vw, 14px);
+  text-decoration: none;
+  font-family: var(--sic-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.68;
+  transition: opacity 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+
+.sic-global-route em {
+  font-style: normal;
+  font-size: 0.625rem;
+  opacity: 0.62;
+}
+
+.sic-global-route:hover {
+  opacity: 1;
+}
+
+.sic-global-route.is-current {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.sic-global-route.is-current em {
+  color: var(--sic-crimson);
+  opacity: 1;
+}
+
+.sic-global-route.is-current::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: var(--sic-crimson);
+}
+
+/* Sub-anclas contextuales de la pagina activa */
+.sic-global-subnav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  font-family: var(--sic-font-mono);
+  font-size: 0.675rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+
+.sic-global-subnav a,
+.sic-global-subnav button {
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  text-decoration: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  opacity: 0.64;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: opacity 140ms ease, border-color 140ms ease, color 140ms ease;
+  white-space: nowrap;
+}
+
+.sic-global-subnav a:hover,
+.sic-global-subnav button:hover,
+.sic-global-subnav a.is-active,
+.sic-global-subnav button[aria-pressed="true"] {
+  opacity: 1;
+  border-bottom-color: var(--sic-crimson);
+}
+
+/* Estado conceptual + disparador de audio + boton movil */
+.sic-global-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sic-kvs-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid rgba(150, 146, 140, 0.28);
+  font-family: var(--sic-font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sic-kvs-readout__dot {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+html[data-signal="active"] .sic-kvs-readout__dot,
+html[data-kvs-state="signal"] .sic-kvs-readout__dot {
+  background: var(--sic-crimson);
+  opacity: 1;
+}
+
+.sic-global-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-inline: 12px;
+  border: 1px solid var(--sic-crimson);
+  background: transparent;
+  color: inherit;
+  font-family: var(--sic-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sic-global-listen-btn:hover,
+html[data-signal="active"] .sic-global-listen-btn {
+  background: var(--sic-crimson);
+  color: var(--sic-paper);
+}
+
+.sic-global-listen-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--sic-crimson);
+}
+
+html[data-signal="active"] .sic-global-listen-dot,
+.sic-global-listen-btn:hover .sic-global-listen-dot {
+  background: var(--sic-paper);
+}
+
+.sic-global-menu-btn {
+  display: none;
+  height: 32px;
+  padding-inline: 11px;
+  border: 1px solid rgba(150, 146, 140, 0.42);
+  background: transparent;
+  color: inherit;
+  font-family: var(--sic-font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Cajon movil editorial a pantalla completa */
+.sic-global-drawer {
+  position: fixed;
+  inset: var(--sic-global-nav-h) 0 var(--sic-global-bar-h) 0;
+  z-index: 98;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px var(--sic-gutter);
+  background: var(--sic-paper);
+  color: var(--sic-void);
+  border-top: 2px solid var(--sic-void);
+  overflow-y: auto;
+}
+
+.sic-global-drawer.is-open {
+  display: flex;
+}
+
+.sic-global-drawer__routes {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--sic-line-on-paper);
+}
+
+.sic-global-drawer__routes a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--sic-line-on-paper);
+  text-decoration: none;
+  font-family: var(--sic-font-display);
+  font-size: clamp(1.7rem, 6vw, 2.4rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--sic-void);
+}
+
+.sic-global-drawer__routes a small {
+  font-family: var(--sic-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--sic-crimson);
+}
+
+.sic-global-drawer__sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding-top: 18px;
+  font-family: var(--sic-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.sic-global-drawer__sub a {
+  text-decoration: none;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--sic-line-on-paper);
+}
+
+/* ---------- Regleta Sonora Persistente Transversal ---------- */
+.sic-global-player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  height: var(--sic-global-bar-h);
+  display: grid;
+  grid-template-columns: auto auto minmax(140px, 1fr) auto auto auto;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 18px);
+  padding-inline: var(--sic-gutter);
+  background: rgba(9, 9, 9, 0.96);
+  border-top: 1px solid var(--sic-line-on-dark);
+  color: var(--sic-paper);
+  font-family: var(--sic-font-mono);
+  font-size: 0.68rem;
+}
+
+.sic-gp-play {
+  height: 30px;
+  min-width: 102px;
+  padding-inline: 12px;
+  border: 1px solid var(--sic-crimson);
+  background: transparent;
+  color: var(--sic-paper);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.sic-gp-play:hover,
+html[data-signal="active"] .sic-gp-play {
+  background: var(--sic-crimson);
+}
+
+.sic-gp-step-group {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.sic-gp-step {
+  width: 28px;
+  height: 30px;
+  border: 1px solid var(--sic-line-on-dark);
+  background: transparent;
+  color: var(--sic-paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sic-gp-step:hover {
+  border-color: var(--sic-crimson);
+  color: var(--sic-crimson);
+}
+
+.sic-gp-track {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sic-gp-meta-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sic-gp-title {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sic-gp-album {
+  font-size: 0.62rem;
+  color: var(--sic-chalk-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sic-gp-rail {
+  position: relative;
+  height: 5px;
+  background: rgba(243, 241, 235, 0.14);
+  cursor: pointer;
+}
+
+.sic-gp-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--sic-crimson);
+  transition: width 90ms linear;
+}
+
+.sic-gp-time {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--sic-chalk-muted);
+  white-space: nowrap;
+}
+
+.sic-gp-sfx {
+  height: 30px;
+  padding-inline: 9px;
+  border: 1px solid var(--sic-line-on-dark);
+  background: transparent;
+  color: var(--sic-chalk-muted);
+  font: inherit;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sic-gp-sfx[aria-pressed="true"] {
+  border-color: var(--sic-paper);
+  color: var(--sic-paper);
+}
+
+.sic-gp-jump {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 10px;
+  border: 1px solid var(--sic-line-on-dark);
+  text-decoration: none;
+  color: var(--sic-paper);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.sic-gp-jump:hover {
+  border-color: var(--sic-crimson);
+  color: var(--sic-crimson);
+}
+
+/* ---------- Cortina Editorial de Transicion entre Rutas (210ms) ---------- */
+.sic-route-shutter {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  background: var(--sic-void);
+  color: var(--sic-paper);
+  border-bottom: 2px solid var(--sic-crimson);
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 210ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.sic-route-shutter.is-closing {
+  transform: scaleY(1);
+  transform-origin: bottom center;
+}
+
+.sic-route-shutter.is-opening {
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.sic-route-shutter__stamp {
+  font-family: var(--sic-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+
+.sic-route-shutter.is-closing .sic-route-shutter__stamp {
+  opacity: 0.88;
+}
+
+/* ---------- Reticula Contextual Editorial (solo puntero fino) ---------- */
+.sic-cursor-reticle {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sic-cursor-reticle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 950;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 130ms ease;
+    will-change: transform;
+  }
+
+  .sic-cursor-reticle.is-visible {
+    opacity: 1;
+  }
+
+  .sic-cursor-reticle__cross {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--sic-crimson);
+  }
+
+  .sic-cursor-reticle__cross::before,
+  .sic-cursor-reticle__cross::after {
+    content: "";
+    position: absolute;
+    background: var(--sic-crimson);
+  }
+
+  .sic-cursor-reticle__cross::before {
+    left: 50%;
+    top: -4px;
+    bottom: -4px;
+    width: 1px;
+    transform: translateX(-0.5px);
+  }
+
+  .sic-cursor-reticle__cross::after {
+    top: 50%;
+    left: -4px;
+    right: -4px;
+    height: 1px;
+    transform: translateY(-0.5px);
+  }
+
+  .sic-cursor-reticle__tag {
+    padding: 2px 6px;
+    background: var(--sic-void);
+    color: var(--sic-paper);
+    border: 1px solid var(--sic-crimson);
+    font-family: var(--sic-font-mono);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Responsividad ---------- */
+@media (max-width: 1120px) {
+  .sic-global-subnav,
+  .sic-kvs-readout {
+    display: none;
+  }
+
+  .sic-global-nav {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+@media (max-width: 780px) {
+  .sic-global-routes {
+    display: none;
+  }
+
+  .sic-global-nav {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+
+  .sic-global-menu-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .sic-global-player {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+  }
+
+  .sic-gp-step-group,
+  .sic-gp-album,
+  .sic-gp-sfx,
+  .sic-gp-jump {
+    display: none;
+  }
+
+  .sic-gp-play {
+    min-width: 86px;
+    padding-inline: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sic-route-shutter {
+    display: none;
+  }
+}

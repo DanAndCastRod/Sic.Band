@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" data-signal="silence" data-scene-mode="pintura">
+<html lang="es" data-signal="silence" data-kvs-state="silence" data-nav-tone="dark" data-scene-mode="pintura">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[ S I C ] — Sentence In Conflict | Rock Alternativo desde Pereira</title>
-  <meta name="description" content="[SIC] (Sentence In Conflict): banda de rock alternativo y grunge nacida en Pereira, Colombia. Escucha su discografia completa, explora el lienzo sonoro y recorre su historia en vivo.">
-  <meta name="theme-color" content="#0A0908">
+  <title>[ S I C ] — Sentence In Conflict | Manifiesto, Discografía y Bastidor 3D</title>
+  <meta name="description" content="[SIC] (Sentence In Conflict): banda de rock alternativo y grunge nacida en Pereira, Colombia. Escucha su discografía completa, interviene el bastidor 3D y explora el ecosistema sonoro.">
+  <meta name="theme-color" content="#090909">
   <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
 
   <script>
@@ -19,58 +19,78 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/sic-ecosystem.css">
   <link rel="stylesheet" href="./styles/sic.css">
 </head>
 <body>
   <a class="skip" href="#contenido">Ir al contenido</a>
 
-  <nav class="sic-nav" aria-label="Navegación principal">
-    <a class="sic-brand" href="#hero">
-      <span>[SIC]</span>
-      <small>PEREIRA · ROCK</small>
+  <!-- Cabecera Global Unificada V08 -->
+  <header class="sic-global-nav" aria-label="Navegación del ecosistema [SIC]">
+    <a class="sic-v08-mark" href="#hero" aria-label="[SIC] Inicio">
+      <span class="sic-v08-mark__bracket">[</span>
+      <span>S</span>
+      <i class="sic-v08-mark__i">I</i>
+      <span>C</span>
+      <span class="sic-v08-mark__bracket">]</span>
     </a>
 
-    <div class="sic-nav__links">
-      <a href="#musica">Música</a>
-      <a href="#lienzo">Lienzo</a>
-      <a href="#banda">La Banda</a>
-      <a href="#historia">En Vivo</a>
+    <nav class="sic-global-routes" aria-label="Superficies principales">
+      <a class="sic-global-route is-current" href="index.html" aria-current="page"><em>01</em>Manifiesto</a>
+      <a class="sic-global-route" href="laboratory.html"><em>02</em>Laboratorio</a>
+      <a class="sic-global-route" href="universe.html"><em>03</em>Estación 3D</a>
+    </nav>
+
+    <nav class="sic-global-subnav" aria-label="Secciones de Manifiesto">
+      <a href="#musica">Discografía</a>
+      <a href="#lienzo">Bastidor 3D</a>
+      <a href="#banda">Tríada</a>
+      <a href="#historia">Archivo 35mm</a>
       <a href="#mundos">Ambiguous</a>
-      <a href="laboratory.html">Laboratorio</a>
-      <a href="universe.html">Universo 3D</a>
+    </nav>
+
+    <div class="sic-global-right">
+      <span class="sic-kvs-readout" aria-hidden="true">
+        <span class="sic-kvs-readout__dot"></span>
+        <span id="sic-kvs-state-label">SILENCE</span>
+      </span>
+      <button type="button" class="sic-global-listen-btn" id="sic-global-listen-btn" aria-pressed="false">
+        <span class="sic-global-listen-dot" aria-hidden="true"></span>
+        <span id="sic-global-listen-label">ESCUCHAR · Mss White</span>
+      </button>
+      <button type="button" class="sic-global-menu-btn" id="sic-global-menu-btn" aria-expanded="false" aria-controls="sic-global-drawer">
+        Índice
+      </button>
     </div>
+  </header>
 
-    <button type="button" class="sic-state-pill" id="sic-nav-state" title="Reproducir o pausar música de [SIC]">
-      <span class="sic-state-dot" aria-hidden="true"></span>
-      <span id="sic-nav-state-label">Escuchar [SIC]</span>
-    </button>
-
-    <button type="button" class="sic-menu-btn" aria-expanded="false" aria-controls="sic-mobile-drawer">
-      Indice
-    </button>
-  </nav>
-
-  <div id="sic-mobile-drawer" class="sic-mobile-drawer" aria-label="Menú móvil">
-    <a href="#musica">Música y Discografía</a>
-    <a href="#lienzo">Lienzo Sonoro Interactivo</a>
-    <a href="#banda">La Banda · Integrantes</a>
-    <a href="#historia">En Vivo e Historia</a>
-    <a href="#mundos">Próxima Etapa: Ambiguous</a>
-    <a href="laboratory.html">The Mental Laboratory</a>
-    <a href="universe.html">Universo 3D</a>
+  <!-- Cajon Movil Editorial V08 -->
+  <div id="sic-global-drawer" class="sic-global-drawer" aria-label="Menú móvil del ecosistema">
+    <div class="sic-global-drawer__routes">
+      <a href="index.html"><span>01 · Manifiesto</span><small>ACTUAL</small></a>
+      <a href="laboratory.html"><span>02 · El Laboratorio</span><small>4 ESTACIONES</small></a>
+      <a href="universe.html"><span>03 · Estación 3D</span><small>PLATAFORMA 03</small></a>
+    </div>
+    <div class="sic-global-drawer__sub">
+      <a href="#musica">Discografía y Vinilo</a>
+      <a href="#lienzo">Bastidor Impasto 3D</a>
+      <a href="#banda">Tríada · Integrantes</a>
+      <a href="#historia">Archivo 35mm</a>
+      <a href="#mundos">Ambiguous</a>
+    </div>
   </div>
 
   <main id="contenido">
-    <!-- 01. ESCENA PRINCIPAL: Escultura 3D + pintura impasto viva -->
-    <header class="sic-hero" id="hero">
-      <div class="sic-gl" id="sic-canvas-stage" aria-hidden="true"></div>
+    <!-- 01. ESCENA PRINCIPAL: Coreografia escultorica SILENCE / SIGNAL / TRACE -->
+    <header class="sic-hero" id="hero" data-kvs-section="signal" data-nav-section-tone="dark">
+      <div class="sic-gl" id="sic-canvas-stage" data-cursor="ESCULTURA 3D" aria-hidden="true"></div>
       <img
         id="sic-hero-fallback-img"
         class="sic-hero__fallback"
         src="./assets/v17/kvs17-altb-impasto.webp"
         width="845"
         height="665"
-        alt="Pintura expresionista en carbón, tiza y trazo rojo de [SIC]"
+        alt="Pintura expresionista en carbón, yeso y trazo rojo de [SIC]"
         loading="eager"
         decoding="async"
       >
@@ -84,13 +104,13 @@
           </p>
 
           <h1 class="sic-display-xl">
-            <span class="sic-line">ROCK EN</span>
-            <span class="sic-line">TENSIÓN.</span>
-            <span class="sic-line sic-line--torn">SIN FILTRO.</span>
+            <span class="sic-line">NO BUSQUES</span>
+            <span class="sic-line">UNA RESPUESTA.</span>
+            <span class="sic-line sic-line--torn">ENTRA EN EL CONFLICTO.</span>
           </h1>
 
           <p class="sic-hero__motto">
-            <strong>Sentence In Conflict.</strong> Trío de rock alternativo y grunge nacido en Pereira. Guitarras densas, batería frontal y un universo pictórico en tiempo real que se rasga al pulso de cada canción.
+            <strong>Una idea no pesa hasta que toca algo.</strong> Trío de rock alternativo y grunge nacido en Pereira. Guitarras densas, batería frontal y materia escultórica en tiempo real que alterna entre el silencio, la señal y el rastro.
           </p>
 
           <div class="sic-hero__primary">
@@ -98,48 +118,58 @@
               Escuchar · Mss White
             </button>
             <button type="button" class="sic-btn sic-btn--chalk" id="sic-scrape-btn">
-              Rasgar escena
+              Rasgar Materia
             </button>
-            <a class="sic-link sic-link--light" href="#musica">Ver discografía</a>
+            <a class="sic-link sic-link--light" href="universe.html">Entrar a Estación 3D</a>
           </div>
         </div>
 
-        <aside class="sic-hero__dock" aria-label="Control de escena interactiva">
-          <div class="sic-dock__label">ESCENA VIVA · 3D Y PINTURA</div>
-          <div class="sic-mode-bar" role="group" aria-label="Modos visuales del escenario">
-            <button type="button" class="sic-mode-btn" data-scene-mode="pintura" aria-pressed="true">
-              Pintura Cruda
-            </button>
-            <button type="button" class="sic-mode-btn" data-scene-mode="tarima" aria-pressed="false">
-              En Vivo
-            </button>
-            <button type="button" class="sic-mode-btn" data-scene-mode="colision" aria-pressed="false">
-              Colisión
+        <!-- Indice Escultorico V08 Minimalista (reemplaza el antiguo dock de 6 botones) -->
+        <aside class="sic-v08-index" aria-label="Estados escultóricos del escenario 3D">
+          <div class="sic-v08-index__head">
+            <span>ESTADO ESCULTÓRICO 3D</span>
+            <button type="button" class="sic-v08-inspect-link" id="sic-inspect-btn" aria-pressed="false">
+              Inspección Libre
             </button>
           </div>
-          <div class="sic-dock__subbar">
-            <button type="button" class="sic-dock__toggle" id="sic-inspect-btn" aria-pressed="false">
-              Inspeccionar 3D
+
+          <div class="sic-v08-index__list" role="group" aria-label="Cambiar estado de la escultura">
+            <button type="button" class="sic-v08-state-row sic-mode-btn" data-scene-mode="pintura" data-light-link="basalto" aria-pressed="true">
+              <span class="sic-v08-state-row__num">01</span>
+              <span class="sic-v08-state-row__body">
+                <strong>SILENCE</strong>
+                <small>Latencia, yeso crudo y espacio antes del impacto</small>
+              </span>
             </button>
-            <div class="sic-light-bar" role="group" aria-label="Iluminación de la escultura 3D">
-              <button type="button" class="sic-light-btn" data-light-preset="basalto" aria-pressed="true">Basalto</button>
-              <button type="button" class="sic-light-btn" data-light-preset="bermellon" aria-pressed="false">Bermellón</button>
-              <button type="button" class="sic-light-btn" data-light-preset="tarima" aria-pressed="false">Tarima</button>
-            </div>
+            <button type="button" class="sic-v08-state-row sic-mode-btn" data-scene-mode="tarima" data-light-link="bermellon" aria-pressed="false">
+              <span class="sic-v08-state-row__num">02</span>
+              <span class="sic-v08-state-row__body">
+                <strong>SIGNAL</strong>
+                <small>Tensión escénica, corte bermellón y descarga en vivo</small>
+              </span>
+            </button>
+            <button type="button" class="sic-v08-state-row sic-mode-btn" data-scene-mode="colision" data-light-link="tarima" aria-pressed="false">
+              <span class="sic-v08-state-row__num">03</span>
+              <span class="sic-v08-state-row__body">
+                <strong>TRACE</strong>
+                <small>Fractura mineral, archivo y huella que permanece</small>
+              </span>
+            </button>
           </div>
-          <p class="sic-dock__status" id="sic-dock-status">
-            Toca la escultura 3D para impactar o arrastra para girar.
+
+          <p class="sic-v08-index__status" id="sic-dock-status">
+            Toca la escultura 3D para fracturar o arrastra para orbitar.
           </p>
         </aside>
       </div>
     </header>
 
-    <!-- 02. DISCOGRAFIA & TOCADISCOS INTERACTIVO -->
-    <section class="sic-wall" id="musica" aria-labelledby="musica-t">
+    <!-- 02. DISCOGRAFIA & TOCADISCOS TACTIL SOBRE PAPEL ALGODON V08 (SILENCE) -->
+    <section class="sic-wall sic-surface-silence sic-wall--v08" id="musica" data-kvs-section="silence" data-nav-section-tone="paper" aria-labelledby="musica-t">
       <div class="sic-wrap">
         <div class="sic-collage-manifesto">
-          <figure class="sic-portrait-tear">
-            <div class="sic-tape sic-tape--top" aria-hidden="true"></div>
+          <figure class="sic-portrait-tear sic-portrait-tear--v08">
+            <span class="sic-v08-tape" style="top: -11px; left: 26%; transform: rotate(-3deg);" aria-hidden="true"></span>
             <img
               src="./assets/v17/trace-dmp06423-960.webp"
               width="960"
@@ -148,28 +178,37 @@
               loading="eager"
               decoding="async"
             >
-            <figcaption>JUAN PABLO · DANIEL · FRANCISCO — [SIC]</figcaption>
+            <figcaption>JUAN PABLO · DANIEL · FRANCISCO — FORMACIÓN ACTUAL [SIC]</figcaption>
           </figure>
 
           <div class="sic-collage-manifesto__copy">
-            <p class="sic-index-tag">01 / <em>DISCOGRAFÍA OFICIAL</em> · 2018 – 2025</p>
-            <h2 id="musica-t" class="sic-h2">
-              UNA IDEA NO PESA
-              <span>HASTA QUE TOCA ALGO.</span>
+            <p class="sic-index-tag sic-index-tag--ink">01 / <em>SEÑALES Y DISCOGRAFÍA</em> · 2018 – 2025</p>
+            <h2 id="musica-t" class="sic-h2 sic-h2--ink">
+              LA IDEA SE VUELVE
+              <span>MATERIA SONORA.</span>
             </h2>
-            <p class="sic-lead-dark">
-              Desde su primer EP en 2018 hasta sus lanzamientos más recientes, cada disco traduce la contradicción en electricidad. Selecciona un álbum para montar el vinilo o reproduce cualquier tema de estudio aquí mismo.
+            <p class="sic-lead-paper">
+              Selecciona cualquier placa para montarla en el plato. Arrastra directamente el disco de vinilo en sentido horario o antihorario para recorrer la canción (*scrubbing* físico) o salta a su instalación en la Estación 3D.
             </p>
           </div>
         </div>
 
-        <!-- Tocadiscos y visualizador de onda -->
-        <div class="sic-turntable" id="sic-vinyl-stage" aria-label="Reproductor visual de disco">
+        <!-- Tocadiscos tactil con brazo fonocaptor sincronizado y arrastre angular -->
+        <div class="sic-turntable sic-turntable--v08" id="sic-vinyl-stage" aria-label="Tocadiscos interactivo con arrastre angular">
           <div class="sic-vinyl-deck">
-            <div class="sic-vinyl-disc" aria-hidden="true">
+            <div class="sic-vinyl-disc" id="sic-vinyl-disc" data-cursor="GIRAR VINILO" role="slider" aria-label="Girar disco de vinilo para recorrer la canción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
               <div class="sic-vinyl-disc__grooves"></div>
               <div class="sic-vinyl-disc__label"></div>
             </div>
+
+            <!-- Brazo fonocaptor reactivo al progreso -->
+            <svg class="sic-tonearm" id="sic-tonearm" viewBox="0 0 120 180" aria-hidden="true">
+              <circle cx="92" cy="24" r="14" fill="#151311" stroke="#f3f1eb" stroke-width="1.5"/>
+              <circle cx="92" cy="24" r="5" fill="#d21f2b"/>
+              <path d="M92 24 L82 126 L64 148" fill="none" stroke="#d8d3c8" stroke-width="3.2" stroke-linecap="square"/>
+              <rect x="57" y="143" width="12" height="18" transform="rotate(24 63 152)" fill="#d21f2b"/>
+            </svg>
+
             <div class="sic-vinyl-sleeve">
               <img
                 id="sic-vinyl-cover"
@@ -184,14 +223,17 @@
           </div>
 
           <div class="sic-vinyl-info">
-            <span class="sic-meta-red" id="sic-vinyl-year">2025 · SINGLE RECIENTE</span>
+            <div class="sic-vinyl-info__top">
+              <span class="sic-meta-red" id="sic-vinyl-year">2025 · SEÑAL RECIENTE</span>
+              <span class="sic-vinyl-hint">ARRASTRA EL VINILO O PULSA LA ONDA</span>
+            </div>
             <h3 class="sic-h3" id="sic-vinyl-title">Mss White</h3>
-            <p class="sic-vinyl-track" id="sic-vinyl-track">Pista lista: Mss White</p>
+            <p class="sic-vinyl-track" id="sic-vinyl-track">Pista montada: Mss White</p>
             <p class="sic-vinyl-desc" id="sic-vinyl-desc">
               Verdad cruda, sombra y pulso contenido llevado del estudio a la tarima sin artificios.
             </p>
 
-            <div class="sic-wave-wrap">
+            <div class="sic-wave-wrap" data-cursor="BUSCAR PULSO">
               <canvas id="sic-wave-canvas" width="640" height="72" aria-label="Visualizador de forma de onda de la canción"></canvas>
             </div>
 
@@ -199,6 +241,11 @@
               <button type="button" class="sic-btn sic-btn--crimson" id="sic-vinyl-play">
                 Escuchar ahora
               </button>
+              <a
+                class="sic-link sic-link--light"
+                id="sic-vinyl-station-link"
+                href="universe.html?node=signal&amp;track=mssWhite"
+              >Ver en Estación 3D</a>
               <a
                 class="sic-link sic-link--light"
                 id="sic-vinyl-spotify"
@@ -210,12 +257,14 @@
           </div>
         </div>
 
-        <!-- Lanzamientos -->
+        <!-- Placas Discograficas V08 -->
         <div class="sic-artifacts-field">
           <!-- 01: Mss White -->
           <article
-            class="sic-artifact sic-artifact--tilt-a is-selected"
+            class="sic-artifact sic-artifact--v08 is-selected"
             data-release-card="mss-white"
+            data-release-node="signal"
+            data-release-track="mssWhite"
             data-release-cover="./assets/v17/cover-mss-white-360.webp"
             data-release-meta="2025 · SINGLE RECIENTE"
             data-release-title="Mss White"
@@ -229,10 +278,10 @@
               data-art-w="324"
               data-art-h="511"
               data-art-title="MSS WHITE — EN ESCENA"
-              data-art-desc="Afiche de presentación de Mss White: fotografía en vivo cruzada por trazo bermellón."
+              data-art-desc="Lámina editorial de Mss White: fotografía en vivo cruzada por trazo bermellón."
             >
               <img src="./assets/v17/plate-03-signal-static.webp" width="324" height="511" alt="Afiche artístico de Mss White" loading="eager" decoding="async">
-              <span>AMPLIAR AFICHE</span>
+              <span>AMPLIAR LÁMINA</span>
             </button>
 
             <div class="sic-artifact__panel">
@@ -250,6 +299,7 @@
                   type="button"
                   class="sic-track-btn"
                   aria-pressed="false"
+                  data-track-key="mssWhite"
                   data-audio="https://media.releven.cc/bands/sic/audio/2026/10/d59f1567730375188b8f497875b6c5b6.wav"
                   data-title="Mss White"
                   data-release="Mss White · Single 2025"
@@ -262,15 +312,18 @@
               </div>
               <div class="sic-artifact__links">
                 <button type="button" class="sic-btn-mini sic-artifact__focus">Montar vinilo</button>
-                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA" target="_blank" rel="noreferrer">Spotify</a>
+                <a class="sic-link" href="universe.html?node=signal&amp;track=mssWhite">Estación 3D</a>
+                <a class="sic-link" href="https://open.spotify.com/intl-es/album/2SvkcZAU0u9b3k6lJmWfJf?si=Dah5mQJ9Qi-PfbWYyLxxGA" target="_blank" rel="noreferrer">Spotify</a>
               </div>
             </div>
           </article>
 
           <!-- 02: Desde que el sol brilla (LP 2024) -->
           <article
-            class="sic-artifact sic-artifact--tilt-b"
+            class="sic-artifact sic-artifact--v08"
             data-release-card="sol"
+            data-release-node="silence"
+            data-release-track="desdeSol"
             data-release-cover="./assets/v17/cover-desde-sol-360.webp"
             data-release-meta="2024 · ÁLBUM DE ESTUDIO · 6 TEMAS"
             data-release-title="Desde que el sol brilla"
@@ -287,7 +340,7 @@
               data-art-desc="Composición visual con guitarra en vivo intervenida en acrílico rojo y trazos secos."
             >
               <img src="./assets/v17/plate-02-trace-remains.webp" width="419" height="511" alt="Arte de Desde que el sol brilla" loading="eager" decoding="async">
-              <span>AMPLIAR AFICHE</span>
+              <span>AMPLIAR LÁMINA</span>
             </button>
 
             <div class="sic-artifact__panel">
@@ -301,36 +354,39 @@
               </div>
 
               <div class="sic-track-list">
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/69e1f89d1eb2dbc236866450723243a3.wav" data-title="Desde que el sol brilla" data-release="Desde que el sol brilla · LP 2024" data-duration="05:42">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="desdeSol" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/69e1f89d1eb2dbc236866450723243a3.wav" data-title="Desde que el sol brilla" data-release="Desde que el sol brilla · LP 2024" data-duration="05:42">
                   <span>01. Desde que el sol brilla</span><span>05:42</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/3e4bcbf49346fba93a08144a5b50729a.wav" data-title="Animal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:08">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="animal" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/3e4bcbf49346fba93a08144a5b50729a.wav" data-title="Animal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:08">
                   <span>02. Animal</span><span>04:08</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/054fd2b1eee36e7b89503333799e5a91.wav" data-title="La indicada" data-release="Desde que el sol brilla · LP 2024" data-duration="02:49">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="laIndicada" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/054fd2b1eee36e7b89503333799e5a91.wav" data-title="La indicada" data-release="Desde que el sol brilla · LP 2024" data-duration="02:49">
                   <span>03. La indicada</span><span>02:49</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/163f37f62531b1c22f0c6e636d6e0245.wav" data-title="Irreal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:28">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="irreal" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/163f37f62531b1c22f0c6e636d6e0245.wav" data-title="Irreal" data-release="Desde que el sol brilla · LP 2024" data-duration="04:28">
                   <span>04. Irreal</span><span>04:28</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/19dc7c526da578d978e26c4d5ca0c137.wav" data-title="Sabes Bien!" data-release="Desde que el sol brilla · LP 2024" data-duration="04:17">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="sabesBien" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/19dc7c526da578d978e26c4d5ca0c137.wav" data-title="Sabes Bien!" data-release="Desde que el sol brilla · LP 2024" data-duration="04:17">
                   <span>05. Sabes Bien!</span><span>04:17</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/8e8cfe02bba540d6fc35ed88c6e782a6.wav" data-title="Uroboros" data-release="Desde que el sol brilla · LP 2024" data-duration="04:10">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="uroboros" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/8e8cfe02bba540d6fc35ed88c6e782a6.wav" data-title="Uroboros" data-release="Desde que el sol brilla · LP 2024" data-duration="04:10">
                   <span>06. Uroboros</span><span>04:10</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
               </div>
               <div class="sic-artifact__links">
                 <button type="button" class="sic-btn-mini sic-artifact__focus">Montar vinilo</button>
-                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ" target="_blank" rel="noreferrer">Spotify</a>
+                <a class="sic-link" href="universe.html?node=silence&amp;track=desdeSol">Estación 3D</a>
+                <a class="sic-link" href="https://open.spotify.com/intl-es/album/0KIu74uNoPhDNFz49zuDyx?si=LmcsxKT5SrqCCm0W3ljdIQ" target="_blank" rel="noreferrer">Spotify</a>
               </div>
             </div>
           </article>
 
           <!-- 03: Asi -->
           <article
-            class="sic-artifact sic-artifact--tilt-c"
+            class="sic-artifact sic-artifact--v08"
             data-release-card="asi"
+            data-release-node="lienzos"
+            data-release-track="mssWhite"
             data-release-cover="./assets/v17/cover-asi-360.webp"
             data-release-meta="2025 · SINGLE · DECLARACIÓN"
             data-release-title="Así"
@@ -343,11 +399,11 @@
               data-art-zoom="./assets/v17/plate-01-silence-speaks.webp"
               data-art-w="336"
               data-art-h="511"
-              data-art-title="ASÍ — SILENCE STILL SPEAKS"
+              data-art-title="ASÍ — EL SILENCIO TODAVÍA HABLA"
               data-art-desc="Cartel oficial en papel claro fracturado por una cruz de carbón y rojo bermellón."
             >
               <img src="./assets/v17/plate-01-silence-speaks.webp" width="336" height="511" alt="Afiche artístico de Así" loading="eager" decoding="async">
-              <span>AMPLIAR AFICHE</span>
+              <span>AMPLIAR LÁMINA</span>
             </button>
 
             <div class="sic-artifact__panel">
@@ -361,16 +417,19 @@
               </div>
               <div class="sic-artifact__links">
                 <button type="button" class="sic-btn-mini sic-artifact__focus">Ver ficha</button>
-                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">Spotify</a>
-                <a class="sic-link sic-link--light" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube</a>
+                <a class="sic-link" href="universe.html?node=lienzos">Estación 3D</a>
+                <a class="sic-link" href="https://open.spotify.com/intl-es/album/4PxnIpMCF5wOzT7vtO6JO0?si=64dq-kJ4SxqF5CNZ5jzdUw" target="_blank" rel="noreferrer">Spotify</a>
+                <a class="sic-link" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube</a>
               </div>
             </div>
           </article>
 
           <!-- 04: Al Reves (EP 2018) -->
           <article
-            class="sic-artifact sic-artifact--tilt-d"
+            class="sic-artifact sic-artifact--v08"
             data-release-card="al-reves"
+            data-release-node="trace"
+            data-release-track="alReves"
             data-release-cover="./assets/v17/cover-al-reves-360.webp"
             data-release-meta="2018 · EP DEBUT · 3 CANCIONES"
             data-release-title="Al Revés"
@@ -401,19 +460,20 @@
               </div>
 
               <div class="sic-track-list">
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/f5861271d3ae05b0fe652758f5f0866b.wav" data-title="Al revés" data-release="Al revés · EP 2018" data-duration="04:27">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="alReves" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/f5861271d3ae05b0fe652758f5f0866b.wav" data-title="Al revés" data-release="Al revés · EP 2018" data-duration="04:27">
                   <span>01. Al revés</span><span>04:27</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/48f91f541bc8b245c330d41992985de1.wav" data-title="Nuevo Corazón" data-release="Al revés · EP 2018" data-duration="04:56">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="nuevoCorazon" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/48f91f541bc8b245c330d41992985de1.wav" data-title="Nuevo Corazón" data-release="Al revés · EP 2018" data-duration="04:56">
                   <span>02. Nuevo Corazón</span><span>04:56</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
-                <button type="button" class="sic-track-btn" aria-pressed="false" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/d6c3fecf34e78d46038d462dfef4a50b.wav" data-title="El juego" data-release="Al revés · EP 2018" data-duration="04:13">
+                <button type="button" class="sic-track-btn" aria-pressed="false" data-track-key="elJuego" data-audio="https://media.releven.cc/bands/sic/audio/2026/10/d6c3fecf34e78d46038d462dfef4a50b.wav" data-title="El juego" data-release="Al revés · EP 2018" data-duration="04:13">
                   <span>03. El juego</span><span>04:13</span><span class="sic-track-btn__tag">ESCUCHAR</span>
                 </button>
               </div>
               <div class="sic-artifact__links">
                 <button type="button" class="sic-btn-mini sic-artifact__focus">Montar vinilo</button>
-                <a class="sic-link sic-link--light" href="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA" target="_blank" rel="noreferrer">Spotify</a>
+                <a class="sic-link" href="universe.html?node=trace&amp;track=alReves">Estación 3D</a>
+                <a class="sic-link" href="https://open.spotify.com/intl-es/album/4Rr1wEGeMCwCl0IN3NLufn?si=yto2li2iRAuBenzhMXcyqA" target="_blank" rel="noreferrer">Spotify</a>
               </div>
             </div>
           </article>
@@ -421,198 +481,132 @@
       </div>
     </section>
 
-    <!-- 03. BASTIDOR 3D E IMPASTO INTERACTIVO: Pintura real con relieve y giro espacial -->
-    <section class="sic-atelier" id="lienzo" aria-labelledby="lienzo-t">
+    <!-- 03. BASTIDOR PICTORICO IMPASTO 3D (CABALLETE DE ESTUDIO EN ALTO CONTRASTE) -->
+    <section class="sic-atelier sic-atelier--studio" id="lienzo" data-kvs-section="signal" data-nav-section-tone="dark" aria-labelledby="lienzo-t">
       <div class="sic-wrap">
-        <div class="sic-head-raw">
+        <div class="sic-head-raw sic-head-raw--dark">
           <div>
-            <p class="sic-index-tag">02 / <em>BASTIDOR 3D</em> · PINTURA EN RELIEVE</p>
-            <h2 id="lienzo-t" class="sic-h2">EL GESTO NO DECORA.<br>ROMPE EL SILENCIO.</h2>
+            <p class="sic-index-tag">02 / <em>BASTIDOR IMPASTO 3D</em> · MATERIA Y LUZ RASANTE</p>
+            <h2 id="lienzo-t" class="sic-h2">LA PINTURA DEJA DE SER IMAGEN.<br>SE VUELVE RELIEVE.</h2>
           </div>
           <p class="sic-note-raw">
-            Pinta con espátula húmeda o carbón real sobre el bastidor 3D, rasga la capa de acrílico hasta descubrir a cada integrante y usa <strong>Girar 3D</strong> o <strong>Sensor Móvil 3D</strong> para mover la luz rasante y el relieve inclinando tu celular.
+            Traza directamente con acrílico bermellón húmedo, yeso hueso o rasga la capa pictórica hasta exponer la plata fotográfica. La luz rasante sigue tu puntero en tiempo real sobre las crestas 3D y puedes enviar tu obra directa a la Prensa del Laboratorio.
           </p>
         </div>
 
-        <div class="sic-atelier-bench">
-          <div class="sic-atelier-frame">
-            <div class="sic-atelier-toolbar" role="toolbar" aria-label="Herramientas del bastidor 3D">
-              <div class="sic-tool-group" aria-label="Modo espacial 3D">
-                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="pintar" aria-pressed="true">Pintar Relieve</button>
-                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="orbitar" aria-pressed="false">Girar 3D</button>
-                <button type="button" class="sic-tool-btn sic-tool-btn--mode" data-atelier-view="luz" aria-pressed="false">Luz Rasante</button>
-                <button type="button" class="sic-tool-btn sic-tool-btn--gyro" id="sic-atelier-gyro" aria-pressed="false">Sensor Móvil 3D</button>
+        <div class="sic-atelier-studio-grid">
+          <!-- Caballete 3D limpio sin barras saturadas -->
+          <div class="sic-atelier-frame sic-atelier-frame--clean">
+            <div class="sic-atelier-topstrip">
+              <div class="sic-atelier-subjects" role="group" aria-label="Sujeto fotográfico bajo el yeso">
+                <span class="sic-atelier-strip-label">SUJETO:</span>
+                <button type="button" class="sic-subject-chip" data-atelier-bg="./assets/v17/banda-shuffle-stage.webp" aria-pressed="true">Trío en Shuffle</button>
+                <button type="button" class="sic-subject-chip" data-atelier-bg="./assets/v17/live-daniel-4750-760.webp" aria-pressed="false">Daniel</button>
+                <button type="button" class="sic-subject-chip" data-atelier-bg="./assets/v17/live-juan-ataque-760.webp" aria-pressed="false">Juan Pablo</button>
+                <button type="button" class="sic-subject-chip" data-atelier-bg="./assets/v17/live-francisco-bajo-960.webp" aria-pressed="false">Francisco</button>
               </div>
-              <div class="sic-tool-group" aria-label="Materia pictórica">
-                <button type="button" class="sic-tool-btn" data-brush-tool="espatula" aria-pressed="true">Espátula Roja</button>
-                <button type="button" class="sic-tool-btn" data-brush-tool="carbon" aria-pressed="false">Carbón y Tiza</button>
-                <button type="button" class="sic-tool-btn" data-brush-tool="rasgar" aria-pressed="false">Rasgar Foto</button>
-              </div>
-              <div class="sic-tool-group" aria-label="Carga de pasta">
-                <button type="button" class="sic-tool-btn" data-brush-load="fino" aria-pressed="false">Fino</button>
-                <button type="button" class="sic-tool-btn" data-brush-load="medio" aria-pressed="true">Medio</button>
-                <button type="button" class="sic-tool-btn" data-brush-load="espeso" aria-pressed="false">Espeso</button>
-              </div>
-              <div class="sic-tool-group" aria-label="Integrante en bastidor">
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/banda-shuffle-stage.webp" aria-pressed="true">Trío en Vivo</button>
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-juan-ataque-760.webp" aria-pressed="false">Juan Pablo · Batería</button>
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-francisco-bajo-960.webp" aria-pressed="false">Francisco · Bajo</button>
-                <button type="button" class="sic-tool-btn" data-atelier-bg="./assets/v17/live-daniel-4750-760.webp" aria-pressed="false">Daniel · Voz y Guitarra</button>
+
+              <div class="sic-atelier-loads" role="group" aria-label="Carga de espátula">
+                <button type="button" class="sic-subject-chip" data-brush-load="fino" aria-pressed="false">Fino</button>
+                <button type="button" class="sic-subject-chip" data-brush-load="medio" aria-pressed="true">Medio</button>
+                <button type="button" class="sic-subject-chip" data-brush-load="espeso" aria-pressed="false">Espeso</button>
               </div>
             </div>
 
-            <div class="sic-atelier-canvas-wrap" id="sic-atelier-stage">
+            <div class="sic-atelier-canvas-wrap" id="sic-atelier-stage" data-cursor="ESPÁTULA 3D">
               <canvas
                 id="sic-atelier-canvas"
                 width="768"
                 height="496"
-                aria-label="Bastidor 3D interactivo para pintar en relieve o rasgar fotografías de los integrantes de [SIC]"
+                aria-label="Bastidor 3D interactivo con relieve impasto real y luz rasante dinámica"
               ></canvas>
             </div>
 
             <div class="sic-atelier-foot">
-              <span class="sic-atelier-status" id="sic-atelier-status">Espátula roja en relieve 3D activa — arrastra sobre el bastidor o pulsa Girar 3D</span>
-              <div class="sic-tool-group">
-                <button type="button" class="sic-tool-btn sic-tool-btn--gyro" id="sic-atelier-music-paint" aria-pressed="false">Pintar con Música</button>
+              <span class="sic-atelier-status" id="sic-atelier-status">Acrílico bermellón activo — traza sobre el bastidor o usa clic derecho para inclinar en 3D</span>
+              <div class="sic-atelier-actions">
+                <button type="button" class="sic-btn-raw" id="sic-atelier-orbit-toggle" aria-pressed="false">Órbita 3D</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-music-paint" aria-pressed="false">Pulso Sonoro</button>
                 <button type="button" class="sic-btn-raw" id="sic-atelier-undo" disabled aria-disabled="true">Deshacer</button>
-                <button type="button" class="sic-btn-raw" id="sic-atelier-burst">Impacto 3D</button>
-                <button type="button" class="sic-btn-raw" id="sic-atelier-center">Centrar 3D</button>
-                <button type="button" class="sic-btn-raw" id="sic-atelier-expand" aria-pressed="false">Pantalla Completa</button>
                 <button type="button" class="sic-btn-raw" id="sic-atelier-clear">Reiniciar</button>
-                <button type="button" class="sic-btn-raw sic-btn-raw--red" id="sic-atelier-save">Descargar PNG</button>
+                <button type="button" class="sic-btn-raw" id="sic-atelier-expand" aria-pressed="false">Ampliar</button>
               </div>
             </div>
           </div>
 
-          <aside class="sic-atelier-dossier">
-            <div class="sic-matter-readout">
-              <span class="sic-meta-red">VOLUMEN ESCULTÓRICO Y EMPASTE</span>
-              <h3 class="sic-h3">PINTURA VIVA EN TRES DIMENSIONES</h3>
-              <p>
-                Cada golpe deposita acrílico bermellón, carbón mate o tiza con crestas físicas que reaccionan a la luz rasante y al pulso de las canciones. Inclina el bastidor para explorar las sombras del empaste sobre la banda.
-              </p>
+          <!-- Paleta Fisica Minimalista de 3 Pigmentos + Transferencia al Laboratorio -->
+          <aside class="sic-palette-side" aria-label="Paleta física de materia pictórica">
+            <div class="sic-palette-side__head">
+              <span class="sic-meta-red">PALETA DE MATERIA · 3 MEDIOS</span>
+              <h3>ELIGE EL GESTO FÍSICO</h3>
+              <p>Cada medio modifica la altura real de los vértices y la reflexión especular de la pintura.</p>
             </div>
 
-            <figure class="sic-macro-study">
-              <div class="sic-tape sic-tape--corner" aria-hidden="true"></div>
-              <img
-                src="./assets/v17/kvs17-matter-macro.webp"
-                width="353"
-                height="244"
-                alt="Detalle de textura real en tiza, carbón negro y bermellón"
-                loading="eager"
-                decoding="async"
-              >
-              <figcaption>PIGMENTO FÍSICO · TIZA, CARBÓN Y BERMELLÓN</figcaption>
-            </figure>
+            <div class="sic-pigment-selector" role="group" aria-label="Seleccionar materia pictórica">
+              <button type="button" class="sic-pigment-card" data-brush-tool="espatula" aria-pressed="true">
+                <img src="./assets/v17/swatch-signal.webp" width="56" height="56" alt="" loading="eager" decoding="async">
+                <div>
+                  <span>01 · SIGNAL</span>
+                  <strong>Bermellón Húmedo</strong>
+                  <small>Pasta acrílica densa con brillo especular sobre cresta.</small>
+                </div>
+              </button>
 
-            <div class="sic-pigments" aria-label="Paleta del trío">
-              <div class="sic-swatch-static">
-                <img src="./assets/v17/swatch-carbon.webp" width="63" height="63" alt="Carbón oscuro" loading="eager" decoding="async">
-                <strong>CARBÓN</strong>
-                <span>Distorsión</span>
-              </div>
-              <div class="sic-swatch-static">
-                <img src="./assets/v17/swatch-chalk.webp" width="63" height="63" alt="Papel tiza" loading="eager" decoding="async">
-                <strong>TIZA</strong>
-                <span>Respiro</span>
-              </div>
-              <div class="sic-swatch-static">
-                <img src="./assets/v17/swatch-signal.webp" width="63" height="63" alt="Rojo bermellón" loading="eager" decoding="async">
-                <strong>BERMELLÓN</strong>
-                <span>Señal</span>
-              </div>
+              <button type="button" class="sic-pigment-card" data-brush-tool="carbon" aria-pressed="false">
+                <img src="./assets/v17/swatch-chalk.webp" width="56" height="56" alt="" loading="eager" decoding="async">
+                <div>
+                  <span>02 · SILENCE</span>
+                  <strong>Yeso Hueso y Carbón</strong>
+                  <small>Imprimación mate de galería y arrastre mineral seco.</small>
+                </div>
+              </button>
+
+              <button type="button" class="sic-pigment-card" data-brush-tool="rasgar" aria-pressed="false">
+                <img src="./assets/v17/swatch-carbon.webp" width="56" height="56" alt="" loading="eager" decoding="async">
+                <div>
+                  <span>03 · TRACE</span>
+                  <strong>Rasgar hasta la Plata</strong>
+                  <small>Desgarra el yeso para descubrir la fotografía en vivo.</small>
+                </div>
+              </button>
+            </div>
+
+            <div class="sic-palette-export">
+              <button type="button" class="sic-btn sic-btn--crimson" id="sic-atelier-to-lab">
+                Montar Obra en Prensa del Lab
+              </button>
+              <button type="button" class="sic-btn sic-btn--chalk" id="sic-atelier-save">
+                Descargar Lámina PNG
+              </button>
             </div>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- 04. LA BANDA: Protagonismo compartido de los tres integrantes -->
-    <section class="sic-triad" id="banda" aria-labelledby="banda-t">
+    <!-- 04. TRIPTICO EDITORIAL V08: LA BANDA SOBRE PAPEL ALGODON (SILENCE) -->
+    <section class="sic-triad sic-surface-silence sic-triad--v08" id="banda" data-kvs-section="silence" data-nav-section-tone="paper" aria-labelledby="banda-t">
       <div class="sic-wrap">
-        <div class="sic-head-raw">
+        <div class="sic-v08-triad-header">
           <div>
-            <p class="sic-index-tag">03 / <em>LA BANDA</em> · TRES FUERZAS EN ESCENA</p>
-            <h2 id="banda-t" class="sic-h2">TRES INTEGRANTES.<br>UN MISMO CONFLICTO.</h2>
+            <p class="sic-index-tag sic-index-tag--ink">03 / <em>TRÍADA ACTUAL</em> · FORMACIÓN PEREIRA</p>
+            <h2 id="banda-t" class="sic-h2 sic-h2--ink">TRES FUNCIONES.<br>UN MISMO PULSO.</h2>
           </div>
-          <p class="sic-note-raw">
-            En [SIC] no existe relleno: la batería de Juan Pablo Hurtado, el bajo de cinco cuerdas de Francisco Valencia y la guitarra y voz de Daniel Castañeda sostienen el mismo peso escénico y compositivo.
+          <p class="sic-lead-paper">
+            Sin jerarquías accesorias: guitarra y voz de Daniel Castañeda, batería de Juan Pablo Hurtado y bajo de cinco cuerdas de Francisco Valencia sostienen el mismo peso compositivo y escénico.
           </p>
         </div>
 
-        <!-- Tres monolitos visibles en simultaneo con igual protagonismo -->
-        <div class="sic-protagonists-grid" aria-label="Integrantes de [SIC]">
+        <!-- Triptico fiel a triad_tres_funciones_v08.png -->
+        <div class="sic-protagonists-grid sic-protagonists-grid--v08" aria-label="Integrantes de [SIC]">
+          <!-- 01 Daniel Castaneda -->
           <article
-            class="sic-member-card is-active"
-            data-member-id="juan"
-            data-member-label="Juan Pablo Hurtado · Batería"
-          >
-            <div class="sic-member-card__media">
-              <img
-                class="sic-member-card__img"
-                src="./assets/v17/live-juan-ataque-760.webp"
-                data-primary-src="./assets/v17/live-juan-ataque-760.webp"
-                width="507"
-                height="760"
-                alt="Juan Pablo Hurtado golpeando la batería en directo con [SIC]"
-                loading="eager"
-                decoding="async"
-              >
-              <span class="sic-member-card__num">01 // PULSO Y RUPTURA</span>
-            </div>
-            <div class="sic-member-card__body">
-              <span class="sic-meta-red">BATERÍA · MOTOR DINÁMICO</span>
-              <h3 class="sic-member-card__name">Juan Pablo Hurtado</h3>
-              <p>
-                Ataque seco de tarola, quiebres abruptos de métrica y la descarga física que empuja al trío desde los pasajes contenidos hasta el estallido en vivo.
-              </p>
-              <div class="sic-member-card__actions">
-                <button type="button" class="sic-btn-mini" data-member-track="Animal">Escuchar en Animal</button>
-                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-juan-4839-760.webp">Otra toma en vivo</button>
-                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-juan-ataque-760.webp">Pintar en 3D</button>
-              </div>
-            </div>
-          </article>
-
-          <article
-            class="sic-member-card"
-            data-member-id="francisco"
-            data-member-label="Francisco Valencia · Bajo Eléctrico"
-          >
-            <div class="sic-member-card__media">
-              <img
-                class="sic-member-card__img"
-                src="./assets/v17/live-francisco-vertical-760.webp"
-                data-primary-src="./assets/v17/live-francisco-vertical-760.webp"
-                width="507"
-                height="760"
-                alt="Francisco Valencia ejecutando bajo eléctrico de cinco cuerdas con [SIC]"
-                loading="eager"
-                decoding="async"
-              >
-              <span class="sic-member-card__num">02 // CIMIENTO GRAVE</span>
-            </div>
-            <div class="sic-member-card__body">
-              <span class="sic-meta-red">BAJO DE 5 CUERDAS · MASA ARMÓNICA</span>
-              <h3 class="sic-member-card__name">Francisco Valencia</h3>
-              <p>
-                Graves profundos con grano saturado, contramelodías oscuras y el anclaje sísmico que abre espacio cuando la guitarra se fractura sobre el escenario.
-              </p>
-              <div class="sic-member-card__actions">
-                <button type="button" class="sic-btn-mini" data-member-track="Uroboros">Escuchar en Uroboros</button>
-                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-francisco-4818-760.webp">Otra toma en vivo</button>
-                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-francisco-bajo-960.webp">Pintar en 3D</button>
-              </div>
-            </div>
-          </article>
-
-          <article
-            class="sic-member-card"
+            class="sic-member-card sic-member-card--v08"
             data-member-id="daniel"
-            data-member-label="Daniel Castañeda · Voz y Guitarra"
+            data-member-label="Daniel Castañeda · Guitarra y Voz"
           >
             <div class="sic-member-card__media">
+              <span class="sic-v08-tape" style="top: -10px; right: 18px; transform: rotate(4deg);" aria-hidden="true"></span>
               <img
                 class="sic-member-card__img"
                 src="./assets/v17/kvs17-silence-portrait.webp"
@@ -623,24 +617,99 @@
                 loading="eager"
                 decoding="async"
               >
-              <span class="sic-member-card__num">03 // FILO Y VOZ</span>
+              <span class="sic-member-card__num">01 // ESTRUCTURA Y VOZ</span>
             </div>
             <div class="sic-member-card__body">
-              <span class="sic-meta-red">VOZ Y GUITARRA · TENSIÓN MELÓDICA</span>
+              <span class="sic-meta-red">GUITARRA Y VOZ</span>
               <h3 class="sic-member-card__name">Daniel Castañeda</h3>
+              <span class="sic-v08-axis" aria-hidden="true"></span>
               <p>
-                Riffs de distorsión cruda, dinámicas al filo del acople y la interpretación vocal que articula las contradicciones líricas de cada canción.
+                Riffs de distorsión cruda, dinámicas al filo del acople y la línea vocal que articula las contradicciones líricas de cada corte.
               </p>
               <div class="sic-member-card__actions">
                 <button type="button" class="sic-btn-mini" data-member-track="Mss White">Escuchar en Mss White</button>
-                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-daniel-4750-760.webp">Otra toma en vivo</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-daniel-4750-760.webp">Toma en Tarima</button>
                 <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-daniel-4750-760.webp">Pintar en 3D</button>
+                <a class="sic-btn-mini sic-btn-mini--link" href="laboratory.html?station=espejo&amp;photo=daniel#espejo">Cuarto Oscuro</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 Juan Pablo Hurtado -->
+          <article
+            class="sic-member-card sic-member-card--v08 is-active"
+            data-member-id="juan"
+            data-member-label="Juan Pablo Hurtado · Batería"
+          >
+            <div class="sic-member-card__media">
+              <span class="sic-v08-tape" style="top: -11px; left: 16px; transform: rotate(-4deg);" aria-hidden="true"></span>
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/live-juan-ataque-760.webp"
+                data-primary-src="./assets/v17/live-juan-ataque-760.webp"
+                width="507"
+                height="760"
+                alt="Juan Pablo Hurtado golpeando la batería en directo con [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">02 // PULSO Y ACTIVACIÓN</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">BATERÍA · MOTOR DINÁMICO</span>
+              <h3 class="sic-member-card__name">Juan Pablo Hurtado</h3>
+              <span class="sic-v08-axis sic-v08-axis--red" aria-hidden="true"></span>
+              <p>
+                Ataque seco de tarola, quiebres abruptos de métrica y la descarga física que conduce al trío desde la contención hasta el estallido.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Animal">Escuchar en Animal</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-juan-4839-760.webp">Otra Toma</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-juan-ataque-760.webp">Pintar en 3D</button>
+                <a class="sic-btn-mini sic-btn-mini--link" href="laboratory.html?station=espejo&amp;photo=juan#espejo">Cuarto Oscuro</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 Francisco Valencia -->
+          <article
+            class="sic-member-card sic-member-card--v08"
+            data-member-id="francisco"
+            data-member-label="Francisco Valencia · Bajo Eléctrico"
+          >
+            <div class="sic-member-card__media">
+              <span class="sic-v08-tape" style="bottom: 14px; right: -8px; transform: rotate(-7deg);" aria-hidden="true"></span>
+              <img
+                class="sic-member-card__img"
+                src="./assets/v17/live-francisco-vertical-760.webp"
+                data-primary-src="./assets/v17/live-francisco-vertical-760.webp"
+                width="507"
+                height="760"
+                alt="Francisco Valencia ejecutando bajo eléctrico de cinco cuerdas con [SIC]"
+                loading="eager"
+                decoding="async"
+              >
+              <span class="sic-member-card__num">03 // MASA Y FUNDAMENTO</span>
+            </div>
+            <div class="sic-member-card__body">
+              <span class="sic-meta-red">BAJO DE 5 CUERDAS</span>
+              <h3 class="sic-member-card__name">Francisco Valencia</h3>
+              <span class="sic-v08-axis" aria-hidden="true"></span>
+              <p>
+                Graves profundos con grano saturado, contramelodías oscuras y el cimiento sísmico que sostiene la arquitectura en vivo del grupo.
+              </p>
+              <div class="sic-member-card__actions">
+                <button type="button" class="sic-btn-mini" data-member-track="Uroboros">Escuchar en Uroboros</button>
+                <button type="button" class="sic-btn-mini" data-photo-alt="./assets/v17/live-francisco-4818-760.webp">Otra Toma</button>
+                <button type="button" class="sic-btn-mini" data-member-atelier="./assets/v17/live-francisco-bajo-960.webp">Pintar en 3D</button>
+                <a class="sic-btn-mini sic-btn-mini--link" href="laboratory.html?station=espejo&amp;photo=francisco#espejo">Cuarto Oscuro</a>
               </div>
             </div>
           </article>
         </div>
 
-        <div class="sic-triad-board">
+        <!-- Plano interactivo de tarima en vivo -->
+        <div class="sic-triad-board sic-triad-board--v08">
           <div class="sic-triad-canvas" id="sic-band-stage" data-focus="juan">
             <img
               src="./assets/v17/banda-shuffle-stage.webp"
@@ -652,8 +721,8 @@
             >
 
             <svg class="sic-triad-marker" id="sic-band-marker" viewBox="0 0 120 120" aria-hidden="true" style="left: 53%; top: 48%;">
-              <circle cx="60" cy="60" r="46" fill="none" stroke="#BB0603" stroke-width="5" stroke-dasharray="14 6 42 5" />
-              <path d="M20 96 L102 22" stroke="#BB0603" stroke-width="3.5" opacity="0.72" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#D21F2B" stroke-width="4" stroke-dasharray="14 6 42 5" />
+              <path d="M20 96 L102 22" stroke="#D21F2B" stroke-width="3" opacity="0.82" />
             </svg>
 
             <div class="sic-triad-tabs" role="group" aria-label="Ubicar integrante sobre la tarima">
@@ -706,16 +775,17 @@
               <span class="sic-meta-red" id="sic-band-role">BATERÍA · CENTRO DE TARIMA</span>
               <strong class="sic-h3" id="sic-band-name">Juan Pablo Hurtado</strong>
               <p>
-                Pulsa sobre cualquiera de las tres posiciones del escenario o pasa por las tarjetas superiores para localizar la arquitectura real del trío en directo.
+                Pulsa cualquiera de las tres posiciones en tarima o interactúa con las láminas superiores para escuchar cómo cada instrumento corta la mezcla en directo.
               </p>
             </div>
 
             <figure class="sic-polaroid-raw sic-polaroid-raw--wide">
+              <span class="sic-v08-tape" style="top: -10px; left: 42%; transform: rotate(2deg);" aria-hidden="true"></span>
               <img
                 src="./assets/v17/triad-dsc06220-1280.webp"
                 width="1280"
                 height="640"
-                alt="Retrato de estudio de los tres integrantes de [SIC]: Francisco Valencia, Daniel Castañeda y Juan Pablo Hurtado"
+                alt="Retrato de estudio de Francisco Valencia, Daniel Castañeda y Juan Pablo Hurtado"
                 loading="eager"
                 decoding="async"
               >
@@ -729,20 +799,19 @@
       </div>
     </section>
 
-    <!-- 05. CARRETE DE 35MM E HISTORIA EN VIVO -->
-    <section class="sic-trace" id="historia" aria-labelledby="historia-t">
+    <!-- 05. ARCHIVO DOCUMENTAL 35MM E HISTORIA EN VIVO (TRACE) -->
+    <section class="sic-trace" id="historia" data-kvs-section="trace" data-nav-section-tone="dark" aria-labelledby="historia-t">
       <div class="sic-wrap">
         <div class="sic-head-raw">
           <div>
-            <p class="sic-index-tag">04 / <em>EN VIVO Y TRAYECTORIA</em> · 35 MM</p>
-            <h2 id="historia-t" class="sic-h2">EL RASTRO PERMANECE<br>DESPUÉS DEL TOQUE.</h2>
+            <p class="sic-index-tag">04 / <em>TRACE · ARCHIVO EN VIVO</em> · 35 MM</p>
+            <h2 id="historia-t" class="sic-h2">EL RASTRO PERMANECE<br>COMO EVIDENCIA.</h2>
           </div>
           <p class="sic-note-raw">
-            Fotogramas reales en blanco y negro de conciertos, festivales del Eje Cafetero y sesiones de estudio. Elige cualquier cuadro del carrete para ampliarlo.
+            Fotogramas documentales de conciertos en Pereira, festivales del Eje Cafetero y sesiones reales de grabación. Selecciona un cuadro del carrete para inspeccionarlo.
           </p>
         </div>
 
-        <!-- Tira perforada 35mm construida en HTML/CSS puro -->
         <div class="sic-filmstrip" aria-label="Carrete fotográfico de conciertos en vivo">
           <div class="sic-sprockets" aria-hidden="true"></div>
           <div class="sic-filmstrip__frames">
@@ -857,7 +926,7 @@
         <div class="sic-trace-workspace">
           <div class="sic-darkroom-desk">
             <div class="sic-lightbox__stage">
-              <div class="sic-tape sic-tape--corner" aria-hidden="true"></div>
+              <span class="sic-v08-tape" style="top: -10px; right: 24px; transform: rotate(3deg);" aria-hidden="true"></span>
               <img
                 id="sic-lightbox-img"
                 src="./assets/v17/live-shuffle-4766-960.webp"
@@ -876,39 +945,39 @@
             </div>
           </div>
 
-          <ul class="sic-chronology" aria-label="Hitos de trayectoria de [SIC]">
+          <ul class="sic-chronology" aria-label="Hitos verificados de trayectoria de [SIC]">
             <li><time datetime="2017">2017</time><span>Nace [SIC] en Pereira a partir de ensayos crudos de rock alternativo y grunge.</span></li>
             <li><time datetime="2018-06-11">2018</time><span>Publican su primer EP, <em>Al Revés</em>, girando entre Pereira, Manizales y Roldanillo.</span></li>
-            <li><time datetime="2021">2021</time><span>Graban sesión en vivo para Área 53 en Telecafé y alcanzan el Top 12 del Festival Eje Rock.</span></li>
-            <li><time datetime="2024-02-12">2024</time><span>Lanzan su álbum de estudio <em>Desde que el sol brilla</em> (6 cortes).</span></li>
-            <li><time datetime="2025">2025 – 2026</time><span>Presentan <em>Mss White</em> y <em>Así</em> mientras preparan el repertorio en camino hacia <em>Ambiguous</em>.</span></li>
+            <li><time datetime="2021">2021</time><span>Sesión en vivo para Área 53 en Telecafé y Top 12 del Festival Eje Rock.</span></li>
+            <li><time datetime="2024-02-12">2024</time><span>Lanzan el álbum de estudio <em>Desde que el sol brilla</em> (6 cortes oficiales).</span></li>
+            <li><time datetime="2025">2025 – 2026</time><span>Publican <em>Mss White</em> y <em>Así</em> mientras desarrollan la señal abierta de <em>Ambiguous</em>.</span></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- 06. PROXIMA ETAPA AMBIGUOUS Y EXPERIENCIAS INTERACTIVAS -->
-    <section class="sic-ambiguous" id="mundos" aria-labelledby="mundos-t">
+    <!-- 06. AMBIGUOUS (SEÑAL EN DESARROLLO) & PORTALES DEL ECOSISTEMA (SILENCE / SIGNAL) -->
+    <section class="sic-ambiguous sic-surface-silence sic-ambiguous--v08" id="mundos" data-kvs-section="silence" data-nav-section-tone="paper" aria-labelledby="mundos-t">
       <div class="sic-wrap">
         <div class="sic-ambiguous-layout">
           <div class="sic-dossier-black">
-            <p class="sic-index-tag">05 / <em>PRÓXIMA ETAPA</em> · EN PROCESO</p>
-            <h2 id="mundos-t" class="sic-h2">AMBIGUOUS:<br>LO QUE ESTÁ POR ESTALLAR.</h2>
+            <p class="sic-index-tag">05 / <em>SEÑAL EN DESARROLLO</em> · NO CERRADA</p>
+            <h2 id="mundos-t" class="sic-h2">AMBIGUOUS:<br>LO QUE AÚN TOMA FORMA.</h2>
             <div class="sic-ambiguous-card">
               <img src="./assets/v17/cover-ambiguous-360.webp" width="360" height="360" alt="Arte conceptual del próximo capítulo Ambiguous" loading="eager" decoding="async">
               <div>
-                <p>Tres piezas en gestación antes de salir al escenario. Toca cada franja cubierta para descubrir los títulos que vienen en camino.</p>
+                <p>No es un lanzamiento cerrado: tres composiciones en proceso dentro del cuarto de ensayo. Pulsa cada franja censurada para revelar los expedientes activos.</p>
                 <ul class="sic-censor-list">
                   <li>
                     <button type="button" class="sic-censor-btn" aria-pressed="false">
                       <span class="sic-censor-bar">Desnudos al aire</span>
-                      <small>TOCAR PARA REVELAR</small>
+                      <small>TOCAR PARA DESCLASIFICAR</small>
                     </button>
                   </li>
                   <li>
                     <button type="button" class="sic-censor-btn" aria-pressed="false">
                       <span class="sic-censor-bar">Where is my love</span>
-                      <small>TOCAR PARA REVELAR</small>
+                      <small>TOCAR PARA DESCLASIFICAR</small>
                     </button>
                   </li>
                   <li>
@@ -923,18 +992,18 @@
           </div>
 
           <div class="sic-portals-stack">
-            <a class="sic-portal-slab" href="laboratory.html">
-              <span class="sic-meta-red">EXPERIENCIA INTERACTIVA 01</span>
-              <strong>The Mental Laboratory</strong>
-              <p>Sintoniza transmisiones de onda corta, frecuencias ocultas y piezas interactivas de [SIC].</p>
-              <span class="sic-portal-go">Entrar al Laboratorio</span>
+            <a class="sic-portal-slab sic-portal-slab--v08" href="laboratory.html" data-cursor="ENTRAR AL LAB">
+              <span class="sic-meta-red">SUPERFICIE 02 · INSTALACIÓN EN 4 ESTACIONES</span>
+              <strong>El Laboratorio</strong>
+              <p>Colisiona conceptos para sintetizar sentencias, sintoniza el tambor de onda corta con la frecuencia oculta 107.7 MHz, revela con dithering y arma tu propio cartel editorial.</p>
+              <span class="sic-portal-go">Abrir El Laboratorio</span>
             </a>
 
-            <a class="sic-portal-slab" href="universe.html">
-              <span class="sic-meta-red">EXPERIENCIA INTERACTIVA 02</span>
-              <strong>Plataforma 3 · Universo 3D</strong>
-              <p>Camina por el andén ferroviario, explora afiches, cassettes e instrumentos sonoros en 3D.</p>
-              <span class="sic-portal-go">Recorrer Universo 3D</span>
+            <a class="sic-portal-slab sic-portal-slab--v08" href="universe.html" data-cursor="EXPLORAR 3D">
+              <span class="sic-meta-red">SUPERFICIE 03 · ARQUITECTURA ESCULTÓRICA</span>
+              <strong>Estación 3D · Plataforma 03</strong>
+              <p>Recorre la galería ferroviaria de luz cenital, haz vibrar los cables tensores sobre la falla roja, expande las esculturas y escucha cada disco en el espacio.</p>
+              <span class="sic-portal-go">Entrar a Estación 3D</span>
             </a>
           </div>
         </div>
@@ -957,10 +1026,10 @@
           <p><a class="sic-link sic-link--light" href="https://instagram.com/sic.band" target="_blank" rel="noreferrer">@sic.band</a></p>
         </div>
         <div>
-          <h2>Escucha y explora</h2>
+          <h2>Ecosistema interactivo</h2>
+          <p><a class="sic-link sic-link--light" href="laboratory.html">02 · El Laboratorio</a></p>
+          <p><a class="sic-link sic-link--light" href="universe.html">03 · Estación 3D</a></p>
           <p><a class="sic-link sic-link--light" href="https://open.spotify.com/artist/6hX08X6i2vY5Z10rK5pL3e" target="_blank" rel="noreferrer">Spotify oficial</a></p>
-          <p><a class="sic-link sic-link--light" href="https://www.youtube.com/channel/UCFAShEu-88tWd8x7cjrVVlA" target="_blank" rel="noreferrer">YouTube oficial</a></p>
-          <p><a class="sic-link sic-link--light" href="universe.html">Universo 3D</a></p>
         </div>
       </div>
 
@@ -971,12 +1040,12 @@
     </div>
   </footer>
 
-  <!-- Visor ampliado de afiches y tomas -->
+  <!-- Visor ampliado de laminas y tomas -->
   <div class="sic-art-modal" id="sic-art-modal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="sic-art-modal-title" hidden>
     <div class="sic-art-modal__backdrop" data-art-close></div>
     <div class="sic-art-modal__box">
       <div class="sic-art-modal__bar">
-        <span id="sic-art-modal-title" class="sic-meta-red">ARTE VISUAL DE [SIC]</span>
+        <span id="sic-art-modal-title" class="sic-meta-red">LÁMINA EDITORIAL DE [SIC]</span>
         <button type="button" class="sic-btn sic-btn--chalk" id="sic-art-close-btn" data-art-close>Cerrar [ESC]</button>
       </div>
       <div class="sic-art-modal__frame">
@@ -986,20 +1055,25 @@
     </div>
   </div>
 
-  <!-- Regleta fija del reproductor -->
-  <div class="sic-signal-bar" role="region" aria-label="Reproductor de [SIC]">
-    <button type="button" class="sic-signal-bar__play" id="sic-bar-play">REPRODUCIR</button>
-    <div class="sic-signal-bar__track">
-      <div class="sic-signal-bar__title">
-        <strong id="sic-bar-title">Mss White</strong>
-        <span id="sic-bar-meta">Mss White · Single 2025</span>
+  <!-- Regleta Sonora Persistente Unificada del Ecosistema -->
+  <div class="sic-global-player" role="region" aria-label="Reproductor persistente de [SIC]">
+    <button type="button" class="sic-gp-play" id="sic-gp-play">ESCUCHAR</button>
+    <div class="sic-gp-step-group" role="group" aria-label="Cambiar pista">
+      <button type="button" class="sic-gp-step" id="sic-gp-prev" aria-label="Pista anterior">&lt;</button>
+      <button type="button" class="sic-gp-step" id="sic-gp-next" aria-label="Siguiente pista">&gt;</button>
+    </div>
+    <div class="sic-gp-track">
+      <div class="sic-gp-meta-row">
+        <strong class="sic-gp-title" id="sic-gp-title">Mss White</strong>
+        <span class="sic-gp-album" id="sic-gp-album">Mss White · Single 2025</span>
       </div>
-      <div class="sic-signal-bar__rail" id="sic-bar-rail" title="Adelantar o retroceder canción">
-        <div class="sic-signal-bar__fill" id="sic-bar-fill"></div>
+      <div class="sic-gp-rail" id="sic-gp-rail" title="Adelantar o retroceder en la canción">
+        <div class="sic-gp-fill" id="sic-gp-fill"></div>
       </div>
     </div>
-    <span class="sic-signal-bar__time" id="sic-bar-time">00:00 / 03:46</span>
-    <a class="sic-signal-bar__ext" href="#musica">Discografía</a>
+    <span class="sic-gp-time" id="sic-gp-time">00:00 / 03:46</span>
+    <button type="button" class="sic-gp-sfx" id="sic-gp-sfx" aria-pressed="true" title="Activar o silenciar micro-sonidos táctiles">SFX: ON</button>
+    <a class="sic-gp-jump" id="sic-gp-jump" href="universe.html?node=signal&amp;track=mssWhite">Ver en Estación 3D</a>
   </div>
 
   <script type="module" src="./scripts/motor-sic.js"></script>

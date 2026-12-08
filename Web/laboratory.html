@@ -1,390 +1,462 @@
 <!DOCTYPE html>
-<html lang="es" data-signal="silence">
+<html lang="es" data-signal="silence" data-kvs-state="silence" data-nav-tone="paper">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[ S I C ] · El Laboratorio | Cuarto Oscuro y Síntesis Sonora</title>
-  <meta name="description" content="Laboratorio interactivo de [SIC] (Sentence In Conflict): colisionador de materia tipográfica, radio de onda corta con pistas reales, prensa de afiches descargables y cuarto oscuro de alto contraste.">
-  <meta name="theme-color" content="#0A0908">
+  <title>[ S I C ] · El Laboratorio | Instalación de Colisión, Onda Corta y Collage Editorial</title>
+  <meta name="description" content="Instalación interactiva de 4 estaciones conectadas de [SIC] (Sentence In Conflict): colisión semántica, receptor analógico con frecuencia oculta 107.7 MHz, prensa de collage editorial y cuarto oscuro con dithering Atkinson.">
+  <meta name="theme-color" content="#F3F1EB">
   <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/sic-ecosystem.css">
   <link rel="stylesheet" href="./styles/laboratory.css">
 </head>
 <body data-lab-section="materia">
   <a class="lab-skip" href="#contenido">Ir al laboratorio</a>
 
-  <!-- Escena 3D de camara oscura en tiempo real (Three.js vendoreado + escultura Meshy) -->
+  <!-- Escena 3D ambiental (Three.js vendoreado + escultura Meshy) -->
   <canvas id="lab-3d-canvas" class="lab-3d-canvas" aria-hidden="true"></canvas>
-  <div class="lab-grain" aria-hidden="true"></div>
-  <div class="lab-vignette" aria-hidden="true"></div>
 
-  <!-- Navegacion unificada con [SIC] -->
-  <header class="lab-nav">
-    <a class="lab-brand" href="index.html">
-      <span>[SIC]</span>
-      <small>LABORATORIO</small>
+  <!-- Cabecera Global Unificada V08 -->
+  <header class="sic-global-nav" aria-label="Navegación del ecosistema [SIC]">
+    <a class="sic-v08-mark" href="index.html" aria-label="[SIC] Volver a Manifiesto">
+      <span class="sic-v08-mark__bracket">[</span>
+      <span>S</span>
+      <i class="sic-v08-mark__i">I</i>
+      <span>C</span>
+      <span class="sic-v08-mark__bracket">]</span>
     </a>
 
-    <nav class="lab-nav__links" aria-label="Instrumentos del laboratorio">
-      <a href="#materia" data-nav-target="materia" class="is-active">01 Materia</a>
-      <a href="#radio" data-nav-target="radio">02 Onda Corta</a>
-      <a href="#prensa" data-nav-target="prensa">03 Prensa</a>
-      <a href="#espejo" data-nav-target="espejo">04 Cuarto Oscuro</a>
+    <nav class="sic-global-routes" aria-label="Superficies principales">
+      <a class="sic-global-route" href="index.html"><em>01</em>Manifiesto</a>
+      <a class="sic-global-route is-current" href="laboratory.html" aria-current="page"><em>02</em>Laboratorio</a>
+      <a class="sic-global-route" href="universe.html"><em>03</em>Estación 3D</a>
     </nav>
 
-    <div class="lab-nav__actions">
-      <a class="lab-nav__pill" href="universe.html">Estación 3D</a>
-      <a class="lab-nav__pill lab-nav__pill--ghost" href="index.html">Manifiesto</a>
+    <nav class="sic-global-subnav" aria-label="Estaciones del Laboratorio">
+      <a href="#materia" data-nav-target="materia" class="is-active">01 Colisión</a>
+      <a href="#radio" data-nav-target="radio">02 Onda Corta</a>
+      <a href="#prensa" data-nav-target="prensa">03 Prensa Collage</a>
+      <a href="#espejo" data-nav-target="espejo">04 Revelado Bitonal</a>
+    </nav>
+
+    <div class="sic-global-right">
+      <span class="sic-kvs-readout" aria-hidden="true">
+        <span class="sic-kvs-readout__dot"></span>
+        <span id="sic-kvs-state-label">SILENCE</span>
+      </span>
+      <button type="button" class="sic-global-listen-btn" id="sic-global-listen-btn" aria-pressed="false">
+        <span class="sic-global-listen-dot" aria-hidden="true"></span>
+        <span id="sic-global-listen-label">ESCUCHAR · Mss White</span>
+      </button>
+      <button type="button" class="sic-global-menu-btn" id="sic-global-menu-btn" aria-expanded="false" aria-controls="sic-global-drawer">
+        Índice
+      </button>
     </div>
   </header>
 
-  <!-- Telemetria flotante minima de la camara 3D -->
-  <aside class="lab-telemetry" aria-hidden="true">
-    <span class="lab-telemetry__tag">CÁMARA 3D · ACTIVA</span>
-    <strong id="lab-telemetry-title">01 / COLISIONADOR DE MATERIA</strong>
-    <span id="lab-telemetry-copy">Monolito en suspensión · fricción y gravedad</span>
-  </aside>
+  <!-- Cajon Movil Editorial V08 -->
+  <div id="sic-global-drawer" class="sic-global-drawer" aria-label="Menú móvil del ecosistema">
+    <div class="sic-global-drawer__routes">
+      <a href="index.html"><span>01 · Manifiesto</span><small>DISCOGRAFÍA Y 3D</small></a>
+      <a href="laboratory.html"><span>02 · El Laboratorio</span><small>ACTUAL</small></a>
+      <a href="universe.html"><span>03 · Estación 3D</span><small>PLATAFORMA 03</small></a>
+    </div>
+    <div class="sic-global-drawer__sub">
+      <a href="#materia">01 Campo de Colisión</a>
+      <a href="#radio">02 Receptor 88–108 MHz</a>
+      <a href="#prensa">03 Oráculo y Prensa</a>
+      <a href="#espejo">04 Cuarto Oscuro Bitonal</a>
+    </div>
+  </div>
+
+  <!-- Cinta Viva de Evidencia Conectada entre las 4 Estaciones -->
+  <div class="lab-evidence-ribbon" id="lab-evidence-ribbon" role="region" aria-label="Hilo de evidencia conectado entre estaciones">
+    <div class="lab-wrap lab-evidence-ribbon__inner">
+      <span class="lab-evidence-tag">HILO DE EVIDENCIA</span>
+      <span class="lab-evidence-sentence" id="lab-evidence-sentence">SENTENCIA: "UNA IDEA NO PESA HASTA QUE TOCA ALGO."</span>
+      <span class="lab-evidence-specimen" id="lab-evidence-specimen">ESPÉCIMEN VISUAL: TRÍO EN SHUFFLE</span>
+      <a class="lab-evidence-go" href="#prensa">Abrir Mesa de Collage</a>
+    </div>
+  </div>
 
   <main id="contenido" class="lab-main">
-    <!-- PORTADA DEL LABORATORIO -->
-    <section class="lab-hero" id="top">
+    <!-- PORTADA EDITORIAL EN PAPEL ALGODON V08 (SILENCE) -->
+    <section class="lab-hero sic-surface-silence" id="top" data-lab-tone="paper" data-lab-kvs="silence">
       <div class="lab-wrap lab-hero__grid">
         <div class="lab-hero__copy">
-          <p class="lab-stamp">
-            <span>[ S I C ] · PEREIRA, COLOMBIA</span>
-            <span class="lab-stamp__red">CUARTO OSCURO &amp; SÍNTESIS</span>
+          <p class="lab-eyebrow">
+            <span>02 / INSTALACIÓN INTERACTIVA EN 4 ESTACIONES</span>
+            <span class="lab-eyebrow__red">PEREIRA · [ S I C ]</span>
           </p>
           <h1 class="lab-display">
-            <span>EL CONFLICTO</span>
-            <span>COMO MATERIA</span>
-            <span class="lab-display__torn">EXPERIMENTAL.</span>
+            <span>EL LABORATORIO</span>
+            <span>DE LAS IDEAS</span>
+            <span class="lab-display__red">EN CONFLICTO.</span>
           </h1>
           <p class="lab-lead">
-            Cuatro instrumentos abiertos para intervenir el lenguaje, el sonido y la imagen de <strong>Sentence In Conflict</strong>. Lanza conceptos en el colisionador físico, sintoniza cintas reales en onda corta, imprime tu propio afiche de conflicto o entra al cuarto oscuro litográfico.
+            No es un formulario: es un circuito continuo de intervención artística. Haz chocar dos conceptos para sintetizar una sentencia inédita, intercepta la frecuencia fantasma de <em>Ambiguous</em> en el tambor analógico, revela fotografías con <em>dithering</em> de fanzine y ensambla tu propio cartel editorial arrastrando cada pieza.
           </p>
           <div class="lab-hero__ctas">
-            <a class="lab-btn lab-btn--crimson" href="#materia">Entrar al Colisionador</a>
-            <a class="lab-btn lab-btn--chalk" href="#radio">Sintonizar Radio [SIC]</a>
-            <a class="lab-btn lab-btn--ghost" href="universe.html">Abrir Estación 3D</a>
+            <a class="lab-btn lab-btn--ink" href="#materia">01 · Iniciar Colisión</a>
+            <a class="lab-btn lab-btn--crimson" href="#prensa">03 · Mesa de Collage</a>
+            <a class="lab-btn lab-btn--ghost-ink" href="universe.html">03 · Ir a Estación 3D</a>
           </div>
         </div>
 
-        <aside class="lab-hero__dossier" aria-label="Resumen de instrumentos del laboratorio">
-          <div class="lab-dossier__head">
-            <span class="lab-meta-red">EXPEDIENTE DE TALLER · 4 INSTRUMENTOS</span>
-            <strong>MESA INTERACTIVA EN CLIENTE</strong>
+        <aside class="lab-hero__circuit" aria-label="Circuito de las 4 estaciones conectadas">
+          <span class="sic-v08-tape" style="top: -11px; right: 26px; transform: rotate(3deg);" aria-hidden="true"></span>
+          <div class="lab-circuit-head">
+            <span>CIRCUITO DE TALLER CONECTADO</span>
+            <button type="button" class="lab-link-btn" id="lab-3d-pulse">Impulsar Escultura 3D</button>
           </div>
-          <ol class="lab-dossier__list">
+          <ol class="lab-circuit-steps">
             <li>
               <a href="#materia">
-                <span>01</span>
-                <div>
-                  <strong>Colisionador de Materia</strong>
-                  <small>Física real, hilos de tensión, gravedad / vórtice e inyección de palabras.</small>
-                </div>
+                <em>01 · SILENCE</em>
+                <strong>Campo Neural de Colisión</strong>
+                <span>Choca dos bloques para sintetizar una Sentencia en Conflicto y enviarla a la Prensa.</span>
               </a>
             </li>
             <li>
               <a href="#radio">
-                <span>02</span>
-                <div>
-                  <strong>Radio de Onda Corta</strong>
-                  <small>5 frecuencias con pistas reales de [SIC], osciloscopio y velocidad de cinta.</small>
-                </div>
+                <em>02 · SIGNAL</em>
+                <strong>Receptor Analógico &amp; 107.7 MHz</strong>
+                <span>Tambor rotatorio con inercia, vectorscopio Lissajous X-Y y transmisión fantasma de Ambiguous.</span>
               </a>
             </li>
             <li>
               <a href="#prensa">
-                <span>03</span>
-                <div>
-                  <strong>Prensa de Conflicto</strong>
-                  <small>Oráculo semántico y generador de afiches tipográficos descargables en PNG.</small>
-                </div>
+                <em>03 · SILENCE</em>
+                <strong>Oráculo Censurado &amp; Prensa de Collage</strong>
+                <span>Desclasifica notas de la banda y arrastra fotos, cinta y trazos rojos en 1200x1600 PNG.</span>
               </a>
             </li>
             <li>
               <a href="#espejo">
-                <span>04</span>
-                <div>
-                  <strong>Cuarto Oscuro · Espejo</strong>
-                  <small>4 filtros litográficos en tiempo real con cámara o fotografía de tarima.</small>
-                </div>
+                <em>04 · SIGNAL</em>
+                <strong>Cámara de Revelado Bitonal</strong>
+                <span>Dithering Atkinson, trama serigráfica, censura trazada a mano y envío directo al cartel.</span>
               </a>
             </li>
           </ol>
-          <div class="lab-dossier__foot">
-            <button type="button" class="lab-mini-btn" id="lab-3d-pulse">Impulsar Escultura 3D</button>
-            <span id="lab-3d-status">Escultura 3D reactiva al puntero y al sonido</span>
-          </div>
+          <p class="lab-circuit-foot" id="lab-3d-status">Escultura 3D en suspensión · lista para intervenir</p>
         </aside>
       </div>
     </section>
 
-    <!-- 01. COLISIONADOR DE MATERIA -->
-    <section class="lab-section" id="materia" aria-labelledby="materia-t">
+    <!-- ESTACION 01 (SILENCE · PAPEL ALGODON): CAMPO NEURAL DE COLISION Y SINTESIS -->
+    <section class="lab-station sic-surface-silence lab-station--paper" id="materia" data-lab-id="materia" data-lab-tone="paper" data-lab-kvs="silence" aria-labelledby="materia-t">
       <div class="lab-wrap">
-        <div class="lab-section__head">
+        <div class="lab-station__head">
           <div>
-            <p class="lab-index-tag">01 / <em>COLISIONADOR DE MATERIA</em></p>
-            <h2 id="materia-t" class="lab-h2">LAS PALABRAS PESAN<br>CUANDO CHOCAN.</h2>
+            <p class="lab-index">ESTACIÓN 01 / <em>SILENCE · COLISIÓN SEMÁNTICA</em></p>
+            <h2 id="materia-t" class="lab-h2">DOS CONCEPTOS CHOCAN.<br>NACE UNA SENTENCIA.</h2>
           </div>
-          <p class="lab-section__note">
-            Arrastra y lanza cualquier bloque tipográfico, haz clic para detonar una onda expansiva o inyecta tu propia palabra en el campo de tensión física.
+          <p class="lab-station__desc">
+            Arrastra y lanza con fuerza un bloque contra otro para fusionar su significado. Cada colisión de alta energía sintetiza una sentencia inédita que puedes estampar en la Prensa de Collage o interrogar en el Oráculo.
           </p>
         </div>
 
-        <div class="lab-instrument">
-          <div class="lab-toolbar" role="toolbar" aria-label="Controles de física del colisionador">
-            <div class="lab-btn-group" role="group" aria-label="Modo de gravedad">
-              <button type="button" class="lab-tool-btn" data-physics-mode="gravity" aria-pressed="true">Gravedad</button>
-              <button type="button" class="lab-tool-btn" data-physics-mode="zero" aria-pressed="false">Órbita Cero</button>
-              <button type="button" class="lab-tool-btn" data-physics-mode="vortex" aria-pressed="false">Vórtice</button>
+        <div class="lab-collider-frame">
+          <div class="lab-strip lab-strip--paper">
+            <div class="lab-seg-group" role="group" aria-label="Campo físico">
+              <button type="button" class="lab-seg-btn" data-physics-mode="zero" aria-pressed="true">Campo Neural</button>
+              <button type="button" class="lab-seg-btn" data-physics-mode="gravity" aria-pressed="false">Gravedad Dura</button>
+              <button type="button" class="lab-seg-btn" data-physics-mode="vortex" aria-pressed="false">Vórtice Central</button>
             </div>
 
-            <form id="collider-inject-form" class="lab-inline-form">
-              <label class="sr-only" for="collider-word-input">Inyectar palabra en el colisionador</label>
+            <form id="collider-inject-form" class="lab-inject-form">
+              <label class="sr-only" for="collider-word-input">Inyectar concepto</label>
               <input
                 id="collider-word-input"
-                class="lab-input"
+                class="lab-line-input"
                 type="text"
-                maxlength="22"
-                placeholder="Añadir palabra (ej. RUPTURA)..."
+                maxlength="20"
+                placeholder="Inyectar concepto (ej. VÉRTIGO)..."
                 autocomplete="off"
               >
-              <button type="submit" class="lab-btn lab-btn--crimson lab-btn--sm">Inyectar</button>
+              <button type="submit" class="lab-seg-btn lab-seg-btn--solid">Inyectar</button>
             </form>
 
-            <div class="lab-btn-group">
-              <button type="button" class="lab-tool-btn" id="collider-shake">Onda de Choque</button>
-              <button type="button" class="lab-tool-btn" id="collider-reset">Restablecer</button>
+            <div class="lab-seg-group">
+              <button type="button" class="lab-seg-btn lab-seg-btn--crimson" id="collider-collide-now">Provocar Fusión</button>
+              <button type="button" class="lab-seg-btn" id="collider-reset">Reiniciar</button>
             </div>
           </div>
 
-          <div class="lab-collider-stage">
+          <div class="lab-collider-canvas-wrap" data-cursor="LANZAR CONCEPTO">
             <canvas
               id="collider-canvas"
               class="lab-collider-canvas"
-              width="1120"
-              height="520"
-              aria-label="Campo físico interactivo de bloques tipográficos de [SIC]"
+              width="1160"
+              height="500"
+              aria-label="Diagrama neural interactivo de colisión de conceptos de [SIC]"
             ></canvas>
           </div>
 
-          <div class="lab-footbar">
-            <span id="collider-status" class="lab-status">Campo activo · arrastra un bloque o haz clic para generar impacto</span>
-            <span id="collider-count" class="lab-meta-mono">14 BLOQUES · TENSIÓN NOMINAL</span>
+          <!-- Bandeja Viva de Sintesis por Colision (conecta directo con Estacion 03) -->
+          <div class="lab-synthesis-tray">
+            <div class="lab-synthesis-tray__copy">
+              <span class="lab-synthesis-tag" id="collider-pair-tag">ÚLTIMA FUSIÓN: SILENCIO × MATERIA</span>
+              <blockquote id="collider-synthesis-text">"UNA IDEA NO PESA HASTA QUE ROMPE EL SILENCIO DE LA MATERIA."</blockquote>
+            </div>
+            <div class="lab-synthesis-tray__actions">
+              <button type="button" class="lab-btn lab-btn--crimson lab-btn--compact" id="collider-to-press">
+                Estampar en Prensa
+              </button>
+              <button type="button" class="lab-btn lab-btn--ink lab-btn--compact" id="collider-to-oracle">
+                Interrogar en Oráculo
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 02. RADIO DE ONDA CORTA & CINTA REAL -->
-    <section class="lab-section lab-section--alt" id="radio" aria-labelledby="radio-t">
+    <!-- ESTACION 02 (SIGNAL · CAMARA OSCURA): RECEPTOR ANALOGICO DE TAMBOR ROTATORIO + LISSAJOUS + 107.7 AMBIGUOUS -->
+    <section class="lab-station sic-surface-signal lab-station--dark" id="radio" data-lab-id="radio" data-lab-tone="dark" data-lab-kvs="signal" aria-labelledby="radio-t">
       <div class="lab-wrap">
-        <div class="lab-section__head">
+        <div class="lab-station__head lab-station__head--dark">
           <div>
-            <p class="lab-index-tag">02 / <em>RADIO DE ONDA CORTA</em></p>
-            <h2 id="radio-t" class="lab-h2">LA SEÑAL EMERGE<br>DESDE LA ESTÁTICA.</h2>
+            <p class="lab-index lab-index--dark">ESTACIÓN 02 / <em>SIGNAL · RECEPTOR DE ONDA CORTA</em></p>
+            <h2 id="radio-t" class="lab-h2 lab-h2--light">GIRA EL TAMBOR.<br>INTERCEPTA LA SEÑAL.</h2>
           </div>
-          <p class="lab-section__note">
-            Sintoniza el dial entre 88.0 y 108.0 MHz para interceptar cintas reales de la discografía de [SIC] mezcladas con ruido analógico de onda corta.
+          <p class="lab-station__desc lab-station__desc--dark">
+            Arrastra horizontalmente el tambor vernier entre <strong>88.0</strong> y <strong>108.5 MHz</strong>. Además de las cinco cintas maestras de estudio, en el extremo superior del espectro late una sexta frecuencia fantasma en desarrollo: <strong>107.7 MHz · Ambiguous</strong>.
           </p>
         </div>
 
-        <div class="lab-radio-grid">
-          <div class="lab-instrument lab-radio-deck">
-            <div class="lab-radio-top">
-              <div class="lab-freq-box">
-                <span class="lab-meta-red">FRECUENCIA SINTONIZADA</span>
-                <div class="lab-freq-readout">
+        <div class="lab-receiver-layout">
+          <div class="lab-receiver-console">
+            <!-- Lectura de frecuencia + encendido + modo de CRT -->
+            <div class="lab-receiver-header">
+              <div class="lab-freq-display">
+                <span class="lab-meta-red">BANDA INTERCEPTADA</span>
+                <div class="lab-freq-digits">
                   <strong id="radio-freq-value">102.6</strong>
                   <span>MHz</span>
                 </div>
               </div>
 
-              <div class="lab-radio-actions">
+              <div class="lab-receiver-controls-top">
                 <button type="button" class="lab-btn lab-btn--crimson" id="radio-power-btn" aria-pressed="false">
-                  Encender Radio
+                  Encender Receptor
                 </button>
-                <button type="button" class="lab-tool-btn" id="radio-static-btn" aria-pressed="true">
-                  Estática: Activa
+                <div class="lab-seg-group lab-seg-group--dark" role="group" aria-label="Modo de pantalla CRT">
+                  <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-scope-mode="lissajous" aria-pressed="true">Lissajous X-Y</button>
+                  <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-scope-mode="spectrum" aria-pressed="false">Espectro 32B</button>
+                </div>
+                <button type="button" class="lab-seg-btn lab-seg-btn--dark" id="radio-static-btn" aria-pressed="true">
+                  Portadora: ON
                 </button>
               </div>
             </div>
 
-            <!-- Osciloscopio y analizador espectral en tiempo real -->
-            <div class="lab-scope-wrap">
+            <!-- Pantalla CRT doble: Vectorscopio Lissajous X-Y / Osciloscopio -->
+            <div class="lab-crt-stage">
               <canvas
                 id="radio-scope-canvas"
-                width="760"
-                height="168"
-                aria-label="Osciloscopio y espectro en tiempo real de la radio de onda corta"
+                width="820"
+                height="220"
+                aria-label="Vectorscopio Lissajous y osciloscopio en tiempo real del receptor de onda corta"
               ></canvas>
-              <div class="lab-scope-hud">
-                <span id="radio-lock-badge" class="lab-badge">SEÑAL EN ESPERA</span>
-                <span id="radio-strength-label" class="lab-meta-mono">BLOQUEO: 0%</span>
+              <div class="lab-crt-hud">
+                <span id="radio-lock-badge" class="lab-crt-badge">RECEPTOR EN ESPERA</span>
+                <span id="radio-strength-label" class="lab-crt-mono">SINTONÍA: 0%</span>
               </div>
             </div>
 
-            <!-- Dial fisico -->
-            <div class="lab-dial-shell">
-              <label class="sr-only" for="radio-dial">Dial de frecuencia en MHz</label>
-              <input
-                id="radio-dial"
-                class="lab-dial-slider"
-                type="range"
-                min="88.0"
-                max="108.0"
-                step="0.1"
-                value="102.6"
+            <!-- Tambor rotatorio Vernier fisico arrastrable -->
+            <div class="lab-drum-wrap" data-cursor="GIRAR TAMBOR">
+              <canvas
+                id="radio-drum-canvas"
+                width="820"
+                height="86"
+                role="slider"
+                tabindex="0"
+                aria-label="Tambor vernier de frecuencia entre 88.0 y 108.5 MHz"
+                aria-valuemin="88.0"
+                aria-valuemax="108.5"
+                aria-valuenow="102.6"
+              ></canvas>
+              <input id="radio-dial" type="range" min="88.0" max="108.5" step="0.1" value="102.6" class="sr-only" aria-label="Control fino de frecuencia">
+            </div>
+
+            <!-- Filtro Web Audio en vivo + velocidad de cinta -->
+            <div class="lab-receiver-strip">
+              <div class="lab-seg-group lab-seg-group--dark" role="group" aria-label="Velocidad de cinta">
+                <span class="lab-strip-tag">CINTA:</span>
+                <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-tape-speed="0.85" aria-pressed="false">0.85x</button>
+                <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-tape-speed="1" aria-pressed="true">1.0x Estudio</button>
+                <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-tape-speed="1.12" aria-pressed="false">1.12x Tensión</button>
+              </div>
+
+              <label class="lab-filter-control" for="radio-tone-slider">
+                <span>FILTRO DE PORTADORA</span>
+                <input id="radio-tone-slider" type="range" min="20" max="100" value="84">
+              </label>
+
+              <span id="radio-time" class="lab-crt-mono">00:00 / 00:00</span>
+            </div>
+
+            <!-- Tarjeta de transmision sintonizada -->
+            <div class="lab-transmission-readout">
+              <img
+                id="radio-cover"
+                src="./assets/v17/cover-mss-white-360.webp"
+                width="88"
+                height="88"
+                alt="Portada de la transmisión activa"
               >
-              <div id="radio-markers" class="lab-dial-markers" aria-hidden="true"></div>
-            </div>
-
-            <!-- Controles de cinta -->
-            <div class="lab-toolbar">
-              <div class="lab-btn-group" role="group" aria-label="Velocidad de cinta">
-                <span class="lab-toolbar__label">VELOCIDAD DE CINTA</span>
-                <button type="button" class="lab-tool-btn" data-tape-speed="0.85" aria-pressed="false">0.85x Lento</button>
-                <button type="button" class="lab-tool-btn" data-tape-speed="1" aria-pressed="true">1.0x Estudio</button>
-                <button type="button" class="lab-tool-btn" data-tape-speed="1.12" aria-pressed="false">1.12x Crudo</button>
-              </div>
-              <span id="radio-time" class="lab-meta-mono">00:00 / 00:00</span>
-            </div>
-
-            <!-- Lectura de estacion activa -->
-            <div class="lab-signal-card">
-              <div class="lab-signal-card__media">
-                <img
-                  id="radio-cover"
-                  src="./assets/v17/cover-mss-white-360.webp"
-                  width="96"
-                  height="96"
-                  alt="Portada de la cinta sintonizada"
-                >
-              </div>
-              <div class="lab-signal-card__body">
+              <div class="lab-transmission-readout__body">
                 <span class="lab-meta-red" id="radio-station-meta">102.6 MHz · SEÑAL PRINCIPAL</span>
-                <h3 id="radio-station-title">MSS WHITE — CINTA DE ESTUDIO</h3>
+                <h3 id="radio-station-title">MSS WHITE — CINTA MAESTRA</h3>
                 <p id="radio-station-copy">
-                  Verdad cruda, sombra y pulso contenido. Enciende la radio para escuchar la señal sobre el portador analógico.
+                  Verdad cruda, sombra y pulso contenido. Enciende el receptor o arrastra el tambor vernier para cruzar el espectro.
                 </p>
               </div>
+              <button type="button" class="lab-seg-btn lab-seg-btn--crimson" id="radio-send-to-press">
+                Citar en Prensa
+              </button>
             </div>
           </div>
 
-          <!-- Selector rapido de 5 frecuencias -->
-          <aside class="lab-station-list" aria-label="Frecuencias interceptadas">
-            <div class="lab-station-list__head">
-              <span class="lab-meta-red">FRECUENCIAS REGISTRADAS</span>
-              <p>Pulsa una estación o arrastra el dial para cruzar el ruido.</p>
+          <!-- Indice de las 6 frecuencias (5 oficiales + 107.7 Fantasma Ambiguous) -->
+          <aside class="lab-freq-directory" aria-label="Registro de frecuencias interceptables">
+            <div class="lab-freq-directory__head">
+              <span class="lab-meta-red">BITÁCORA DE ESPECTRO · 6 SEÑALES</span>
+              <p>Toca una frecuencia para enclavar el tambor o explora manualmente hacia 107.7 MHz.</p>
             </div>
-            <div id="radio-station-cards" class="lab-station-cards"></div>
+            <div id="radio-station-cards" class="lab-freq-cards"></div>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- 03. PRENSA DE CONFLICTO (ORACULO + GENERADOR DE AFICHE PNG) -->
-    <section class="lab-section" id="prensa" aria-labelledby="prensa-t">
+    <!-- ESTACION 03 (SILENCE · PAPEL ALGODON): ORACULO DESCLASIFICABLE + PRENSA DE COLLAGE V08 (1200x1600 PNG) -->
+    <section class="lab-station sic-surface-silence lab-station--paper" id="prensa" data-lab-id="prensa" data-lab-tone="paper" data-lab-kvs="silence" aria-labelledby="prensa-t">
       <div class="lab-wrap">
-        <div class="lab-section__head">
+        <div class="lab-station__head">
           <div>
-            <p class="lab-index-tag">03 / <em>PRENSA DE CONFLICTO</em></p>
-            <h2 id="prensa-t" class="lab-h2">LENGUAJE INTERVENIDO<br>Y CARTEL IMPRESO.</h2>
+            <p class="lab-index">ESTACIÓN 03 / <em>SILENCE · ARCHIVO &amp; PRENSA DE COLLAGE</em></p>
+            <h2 id="prensa-t" class="lab-h2">DESCLASIFICA EL TEXTO.<br>ARMA EL AFICHE.</h2>
           </div>
-          <p class="lab-section__note">
-            Consulta el oráculo semántico de la banda o imprime tu propia frase en la prensa brutalista de [SIC] y descárgala en formato afiche PNG.
+          <p class="lab-station__desc">
+            A la izquierda, interroga al Oráculo documental y toca las barras <code>[CLASIFICADO]</code> para revelar notas internas. A la derecha, arrastra directamente sobre el lienzo la fotografía recortada, la cinta adhesiva, el trazo impasto rojo y el titular para exportar un cartel editorial en <strong>1200×1600 PNG</strong>.
           </p>
         </div>
 
-        <div class="lab-press-grid">
-          <!-- Oraculo Semantico -->
-          <article class="lab-instrument lab-oracle">
-            <div class="lab-panel-head">
+        <div class="lab-editorial-desk">
+          <!-- Hoja Izquierda: Oraculo con censura interactiva desbloqueable -->
+          <article class="lab-oracle-sheet">
+            <div class="lab-sheet-head">
               <div>
-                <span class="lab-meta-red">ARCHIVO SEMÁNTICO</span>
+                <span class="lab-meta-red">EXPEDIENTE SEMÁNTICO · NODO PEREIRA</span>
                 <h3>ORÁCULO DE [SIC]</h3>
               </div>
-              <span class="lab-meta-mono">NODO PEREIRA</span>
+              <span class="lab-sheet-code">ARCHIVO PEREIRA</span>
             </div>
 
-            <div class="lab-prompt-chips" role="group" aria-label="Consultas rápidas al oráculo">
-              <button type="button" class="lab-chip" data-oracle-prompt="¿Qué es Ambiguous?">¿Qué es Ambiguous?</button>
-              <button type="button" class="lab-chip" data-oracle-prompt="Háblame de los tres integrantes">Los tres integrantes</button>
-              <button type="button" class="lab-chip" data-oracle-prompt="¿Qué significa la verdad y el ruido?">Verdad y ruido</button>
-              <button type="button" class="lab-chip" data-oracle-prompt="Pereira y el origen de la banda">Pereira y el origen</button>
+            <div class="lab-oracle-chips" role="group" aria-label="Consultas documentales">
+              <button type="button" class="lab-paper-chip" data-oracle-prompt="¿Qué es Ambiguous?">¿Qué es Ambiguous?</button>
+              <button type="button" class="lab-paper-chip" data-oracle-prompt="Los tres integrantes">Daniel · Juan Pablo · Francisco</button>
+              <button type="button" class="lab-paper-chip" data-oracle-prompt="Verdad, silencio y ruido">Silencio vs Señal</button>
+              <button type="button" class="lab-paper-chip" data-oracle-prompt="Pereira y la historia en vivo">Pereira y Origen</button>
+              <button type="button" class="lab-paper-chip" data-oracle-prompt="Mss White y Desde que el sol brilla">Discos y Letras</button>
             </div>
 
             <div id="oracle-log" class="lab-oracle-log" aria-live="polite"></div>
 
             <form id="oracle-form" class="lab-oracle-form">
-              <label class="sr-only" for="oracle-input">Escribir pregunta al oráculo</label>
+              <label class="sr-only" for="oracle-input">Consultar al Oráculo de [SIC]</label>
               <input
                 id="oracle-input"
-                class="lab-input"
+                class="lab-line-input"
                 type="text"
-                placeholder="Pregunta sobre discos, letras, Pereira o Ambiguous..."
+                placeholder="Pregunta por Ambiguous, letras, integrantes, discos o Pereira..."
                 autocomplete="off"
               >
-              <button type="submit" class="lab-btn lab-btn--crimson lab-btn--sm">Transmitir</button>
+              <button type="submit" class="lab-btn lab-btn--ink lab-btn--compact">Consultar</button>
             </form>
           </article>
 
-          <!-- Prensa Tipografica (Generador de Afiche PNG) -->
-          <article class="lab-instrument lab-poster-press">
-            <div class="lab-panel-head">
+          <!-- Hoja Derecha: Mesa de Collage V08 Arrastrable (600x800 -> Export 1200x1600 PNG) -->
+          <article class="lab-collage-sheet">
+            <div class="lab-sheet-head">
               <div>
-                <span class="lab-meta-red">PRENSA DE AFICHES · 900x1200 PNG</span>
-                <h3>IMPRIME TU MANIFIESTO</h3>
+                <span class="lab-meta-red">MESA DE MONTAJE · EXPORTACIÓN 1200×1600 PNG</span>
+                <h3>PRENSA DE COLLAGE</h3>
               </div>
-              <span id="poster-status" class="lab-meta-mono">LISTO PARA IMPRIMIR</span>
+              <span id="poster-status" class="lab-sheet-code">ARRASTRA ELEMENTOS EN EL AFICHE</span>
             </div>
 
-            <div class="lab-poster-workspace">
-              <div class="lab-poster-controls">
-                <label class="lab-field-label" for="poster-text-input">FRASE PRINCIPAL DEL AFICHE</label>
+            <div class="lab-collage-grid">
+              <div class="lab-collage-controls">
+                <label class="lab-control-label" for="poster-text-input">SENTENCIA / TITULAR</label>
                 <textarea
                   id="poster-text-input"
-                  class="lab-textarea"
+                  class="lab-paper-textarea"
                   rows="3"
-                  maxlength="140"
-                >UNA IDEA NO PESA HASTA QUE ROMPE EL SILENCIO.</textarea>
+                  maxlength="110"
+                >UNA IDEA NO PESA HASTA QUE TOCA ALGO.</textarea>
 
-                <label class="lab-field-label" for="poster-sub-input">FIRMA / PIE DE EXPEDIENTE</label>
+                <label class="lab-control-label" for="poster-sub-input">NOTA AL MARGEN / FIRMA</label>
                 <input
                   id="poster-sub-input"
-                  class="lab-input"
+                  class="lab-line-input"
                   type="text"
-                  maxlength="56"
+                  maxlength="48"
                   value="PEREIRA · SENTENCE IN CONFLICT"
                 >
 
-                <div class="lab-field-block">
-                  <span class="lab-field-label">ESTILO DE IMPRESIÓN</span>
-                  <div class="lab-btn-group" role="group" aria-label="Estilo del afiche">
-                    <button type="button" class="lab-tool-btn" data-poster-style="crudo" aria-pressed="true">Cartel Crudo</button>
-                    <button type="button" class="lab-tool-btn" data-poster-style="expediente" aria-pressed="false">Expediente Negro</button>
-                    <button type="button" class="lab-tool-btn" data-poster-style="bermellon" aria-pressed="false">Manifiesto Rojo</button>
+                <div class="lab-control-block">
+                  <span class="lab-control-label">SOPORTE DE PAPEL</span>
+                  <div class="lab-seg-group" role="group" aria-label="Soporte del cartel">
+                    <button type="button" class="lab-seg-btn" data-poster-theme="chalk" aria-pressed="true">Papel Algodón</button>
+                    <button type="button" class="lab-seg-btn" data-poster-theme="obsidian" aria-pressed="false">Obsidiana</button>
+                    <button type="button" class="lab-seg-btn" data-poster-theme="crimson" aria-pressed="false">Pliego Rojo</button>
                   </div>
                 </div>
 
-                <div class="lab-btn-group">
-                  <button type="button" class="lab-tool-btn" id="poster-redact-toggle" aria-pressed="false">Censura Táctica</button>
-                  <button type="button" class="lab-tool-btn" id="poster-sample-btn">Frase Aleatoria</button>
-                  <button type="button" class="lab-btn lab-btn--crimson lab-btn--sm" id="poster-download-btn">Descargar Afiche PNG</button>
+                <div class="lab-control-block">
+                  <span class="lab-control-label">RECORTE FOTOGRÁFICO EN COLLAGE</span>
+                  <div class="lab-cutout-grid" role="group" aria-label="Seleccionar fotografía del collage">
+                    <button type="button" class="lab-seg-btn" data-poster-cutout="trio" aria-pressed="true">Trío Shuffle</button>
+                    <button type="button" class="lab-seg-btn" data-poster-cutout="francisco" aria-pressed="false">Bajo · Francisco</button>
+                    <button type="button" class="lab-seg-btn" data-poster-cutout="juan" aria-pressed="false">Batería · Juan P.</button>
+                    <button type="button" class="lab-seg-btn" data-poster-cutout="daniel" aria-pressed="false">Voz · Daniel</button>
+                    <button type="button" class="lab-seg-btn" data-poster-cutout="impasto" aria-pressed="false">Macro Impasto</button>
+                    <button type="button" class="lab-seg-btn" data-poster-cutout="custom" id="poster-custom-cutout-btn" aria-pressed="false" hidden>Obra Transferida</button>
+                  </div>
+                </div>
+
+                <div class="lab-control-block">
+                  <span class="lab-control-label">CAPAS TÁCTICAS (CLIC PARA ACTIVAR · ARRASTRA EN LIENZO)</span>
+                  <div class="lab-seg-group">
+                    <button type="button" class="lab-seg-btn" id="poster-slash-toggle" aria-pressed="true">Trazo Rojo</button>
+                    <button type="button" class="lab-seg-btn" id="poster-tape-toggle" aria-pressed="true">Cinta Archivo</button>
+                    <button type="button" class="lab-seg-btn" id="poster-censor-btn" aria-pressed="false">Barra Censura</button>
+                    <button type="button" class="lab-seg-btn" id="poster-random-btn">Otra Sentencia</button>
+                  </div>
+                </div>
+
+                <div class="lab-collage-export-row">
+                  <button type="button" class="lab-btn lab-btn--crimson" id="poster-download-btn">
+                    Descargar Afiche 1200×1600 PNG
+                  </button>
                 </div>
               </div>
 
-              <div class="lab-poster-preview">
+              <div class="lab-artboard-stage" data-cursor="MOVER CAPA">
                 <canvas
                   id="poster-canvas"
                   width="600"
                   height="800"
-                  aria-label="Vista previa en vivo del afiche tipográfico de [SIC]"
+                  aria-label="Mesa interactiva de collage editorial: arrastra la foto, el trazo rojo o el titular"
                 ></canvas>
               </div>
             </div>
@@ -393,106 +465,115 @@
       </div>
     </section>
 
-    <!-- 04. CUARTO OSCURO · ESPEJO LITOGRÁFICO -->
-    <section class="lab-section lab-section--alt" id="espejo" aria-labelledby="espejo-t">
+    <!-- ESTACION 04 (SIGNAL · CAMARA OSCURA): REVELADO BITONAL ATKINSON, SERIGRAFIA Y TRAZADO DIRECTO -->
+    <section class="lab-station sic-surface-signal lab-station--dark" id="espejo" data-lab-id="espejo" data-lab-tone="dark" data-lab-kvs="trace" aria-labelledby="espejo-t">
       <div class="lab-wrap">
-        <div class="lab-section__head">
+        <div class="lab-station__head lab-station__head--dark">
           <div>
-            <p class="lab-index-tag">04 / <em>CUARTO OSCURO</em></p>
-            <h2 id="espejo-t" class="lab-h2">REVELADO EN VIVO<br>DE ALTO CONTRASTE.</h2>
+            <p class="lab-index lab-index--dark">ESTACIÓN 04 / <em>TRACE · CÁMARA DE REVELADO BITONAL</em></p>
+            <h2 id="espejo-t" class="lab-h2 lab-h2--light">DITHERING, SERIGRAFÍA<br>Y CENSURA DIRECTA.</h2>
           </div>
-          <p class="lab-section__note">
-            Procesamiento 100% local en tu navegador: nada sale de tu dispositivo. Activa tu cámara o prueba los revelados litográficos sobre fotografía real en tarima.
+          <p class="lab-station__desc lab-station__desc--dark">
+            Revela fotografías en vivo del trío, sube una imagen propia o activa tu cámara local (100% en tu dispositivo). Después <strong>arrastra directamente sobre el fotograma</strong> para estampar barras de censura o líneas de falla rojas y transfiere el revelado en un clic a la Prensa de Collage.
           </p>
         </div>
 
-        <div class="lab-mirror-grid">
-          <div class="lab-instrument lab-mirror-stage-card">
-            <div class="lab-toolbar" role="toolbar" aria-label="Filtros del cuarto oscuro">
-              <div class="lab-btn-group" role="group" aria-label="Revelado litográfico">
-                <button type="button" class="lab-tool-btn" data-mirror-filter="litografia" aria-pressed="true">Litografía Bermellón</button>
-                <button type="button" class="lab-tool-btn" data-mirror-filter="carbon" aria-pressed="false">Carbón y Tiza</button>
-                <button type="button" class="lab-tool-btn" data-mirror-filter="fantasma" aria-pressed="false">Doble Exposición</button>
-                <button type="button" class="lab-tool-btn" data-mirror-filter="trama" aria-pressed="false">Trama 35mm</button>
-              </div>
-              <button type="button" class="lab-tool-btn" id="mirror-censor-btn" aria-pressed="true">Barras de Censura</button>
+        <div class="lab-darkroom-frame">
+          <div class="lab-strip lab-strip--dark">
+            <div class="lab-seg-group lab-seg-group--dark" role="group" aria-label="Fuente de imagen">
+              <span class="lab-strip-tag">TOMA:</span>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-darkroom-photo="trio" aria-pressed="true">Trío Shuffle</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-darkroom-photo="daniel" aria-pressed="false">Daniel</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-darkroom-photo="juan" aria-pressed="false">Juan Pablo</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-darkroom-photo="francisco" aria-pressed="false">Francisco</button>
+              <label class="lab-seg-btn lab-seg-btn--dark lab-upload-label" for="mirror-file-input">Subir Foto</label>
+              <input id="mirror-file-input" type="file" accept="image/*" class="sr-only">
+              <button type="button" class="lab-seg-btn lab-seg-btn--crimson" id="mirror-cam-btn" aria-pressed="false">Usar Cámara</button>
             </div>
 
-            <div class="lab-mirror-frame">
-              <canvas
-                id="mirror-canvas"
-                width="720"
-                height="500"
-                aria-label="Salida revelada en tiempo real del cuarto oscuro de [SIC]"
-              ></canvas>
-              <video id="mirror-video" playsinline muted hidden></video>
-            </div>
-
-            <div class="lab-footbar">
-              <span id="mirror-status" class="lab-status">Cuarto oscuro en espera · activa tu cámara o prueba el revelado en vivo</span>
-              <span id="mirror-privacy" class="lab-meta-mono">PROCESO 100% LOCAL</span>
+            <div class="lab-seg-group lab-seg-group--dark" role="group" aria-label="Proceso químico gráfico">
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-mirror-mode="atkinson" aria-pressed="true">Dithering Atkinson</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-mirror-mode="halftone" aria-pressed="false">Serigrafía</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-mirror-mode="duotone" aria-pressed="false">Plata + Bermellón</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-mirror-mode="noir" aria-pressed="false">Carbón Crudo</button>
             </div>
           </div>
 
-          <aside class="lab-instrument lab-mirror-controls">
-            <div class="lab-panel-head">
-              <div>
-                <span class="lab-meta-red">CONTROL DE REVELADO</span>
-                <h3>FUENTE Y EXPOSICIÓN</h3>
-              </div>
+          <div class="lab-darkroom-stage" data-cursor="TRAZAR MARCA">
+            <video id="mirror-video" playsinline muted hidden></video>
+            <canvas
+              id="mirror-canvas"
+              width="960"
+              height="540"
+              aria-label="Mesa luminosa de revelado bitonal: arrastra sobre la imagen para trazar censura o líneas de falla"
+            ></canvas>
+          </div>
+
+          <div class="lab-strip lab-strip--dark lab-darkroom-foot">
+            <div class="lab-seg-group lab-seg-group--dark" role="group" aria-label="Herramienta de trazado directo sobre el fotograma">
+              <span class="lab-strip-tag">TRAZAR EN IMAGEN:</span>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="fault" aria-pressed="true">Línea de Falla Roja</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="censor" aria-pressed="false">Barra de Censura</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" id="mirror-clear-marks">Limpiar Marcas</button>
             </div>
 
-            <div class="lab-mirror-btns">
-              <button type="button" class="lab-btn lab-btn--crimson" id="mirror-cam-btn">Activar Cámara Local</button>
-              <button type="button" class="lab-btn lab-btn--chalk" id="mirror-demo-btn">Probar con Toma en Vivo</button>
-              <button type="button" class="lab-tool-btn" id="mirror-stop-btn" disabled>Cortar Señal</button>
-            </div>
+            <label class="lab-filter-control" for="mirror-threshold">
+              <span>UMBRAL</span>
+              <input id="mirror-threshold" type="range" min="25" max="85" value="52">
+            </label>
 
-            <div class="lab-slider-block">
-              <div class="lab-slider-head">
-                <label for="mirror-threshold">UMBRAL DE CONTRASTE</label>
-                <strong id="mirror-threshold-val">128</strong>
-              </div>
-              <input id="mirror-threshold" class="lab-dial-slider" type="range" min="60" max="205" step="1" value="128">
+            <div class="lab-seg-group lab-seg-group--dark">
+              <button type="button" class="lab-btn lab-btn--crimson lab-btn--compact" id="mirror-to-press-btn">
+                Montar Revelado en Prensa
+              </button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" id="mirror-capture-btn">
+                Descargar PNG
+              </button>
             </div>
+          </div>
 
-            <div class="lab-mirror-metrics">
-              <div>
-                <span>FUENTE</span>
-                <strong id="mirror-source-label">EN ESPERA</strong>
-              </div>
-              <div>
-                <span>FILTRO</span>
-                <strong id="mirror-filter-label">LITOGRAFÍA BERMELLÓN</strong>
-              </div>
-              <div>
-                <span>PRIVACIDAD</span>
-                <strong>CERO ENVÍO A SERVIDOR</strong>
-              </div>
-            </div>
-
-            <button type="button" class="lab-btn lab-btn--crimson" id="mirror-capture-btn">
-              Capturar Retrato PNG
-            </button>
-          </aside>
+          <p class="lab-darkroom-status" id="mirror-status">
+            Revelado Atkinson activo · arrastra sobre la imagen para añadir líneas de falla o barras de censura.
+          </p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="lab-footer">
-    <div class="lab-wrap lab-footer__grid">
+    <div class="lab-wrap lab-footer__inner">
       <div>
-        <strong class="lab-footer__mark">[ S I C ] · SENTENCE IN CONFLICT</strong>
-        <p>Laboratorio experimental y archivo sonoro. Pereira, Risaralda, Colombia.</p>
+        <strong>[ S I C ] · EL LABORATORIO</strong>
+        <span>Sentence In Conflict · Pereira, Colombia · Procesamiento 100% local en cliente</span>
       </div>
       <div class="lab-footer__links">
-        <a href="index.html">Manifiesto y Discografía</a>
-        <a href="universe.html">Estación 3D · Plataforma 3</a>
-        <a href="#top">Volver arriba</a>
+        <a href="index.html">01 · Manifiesto</a>
+        <a href="universe.html">03 · Estación 3D</a>
+        <a href="https://releven.cc" target="_blank" rel="noreferrer">Casa de Releven</a>
       </div>
     </div>
   </footer>
+
+  <!-- Regleta Sonora Persistente Unificada del Ecosistema -->
+  <div class="sic-global-player" role="region" aria-label="Reproductor persistente de [SIC]">
+    <button type="button" class="sic-gp-play" id="sic-gp-play">ESCUCHAR</button>
+    <div class="sic-gp-step-group" role="group" aria-label="Cambiar pista">
+      <button type="button" class="sic-gp-step" id="sic-gp-prev" aria-label="Pista anterior">&lt;</button>
+      <button type="button" class="sic-gp-step" id="sic-gp-next" aria-label="Siguiente pista">&gt;</button>
+    </div>
+    <div class="sic-gp-track">
+      <div class="sic-gp-meta-row">
+        <strong class="sic-gp-title" id="sic-gp-title">Mss White</strong>
+        <span class="sic-gp-album" id="sic-gp-album">Mss White · Single 2025</span>
+      </div>
+      <div class="sic-gp-rail" id="sic-gp-rail" title="Adelantar o retroceder en la canción">
+        <div class="sic-gp-fill" id="sic-gp-fill"></div>
+      </div>
+    </div>
+    <span class="sic-gp-time" id="sic-gp-time">00:00 / 03:46</span>
+    <button type="button" class="sic-gp-sfx" id="sic-gp-sfx" aria-pressed="true" title="Activar o silenciar micro-sonidos táctiles">SFX: ON</button>
+    <a class="sic-gp-jump" id="sic-gp-jump" href="universe.html?node=signal&amp;track=mssWhite">Ver en Estación 3D</a>
+  </div>
 
   <script type="module" src="./scripts/laboratory-immersive.js"></script>
   <script type="module" src="./scripts/laboratory.js"></script>

@@ -1,129 +1,206 @@
 <!DOCTYPE html>
-<html lang="es" data-signal="silence" data-atmosphere="noche">
+<html lang="es" data-signal="silence" data-kvs-state="signal" data-nav-tone="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[ S I C ] · Estación 3D — Plataforma 3</title>
-  <meta name="description" content="Estación 3D navegable del universo [SIC] (Sentence In Conflict): andén brutalista, tren 3D, fortaleza de cristal audio-reactiva, galería discográfica y reproductor en vivo.">
-  <meta name="theme-color" content="#0A0908">
+  <title>[ S I C ] · Estación 3D — Plataforma 03 | Instalación Escultórica</title>
+  <meta name="description" content="Instalación arquitectónica 3D de [SIC] (Sentence In Conflict): galería ferroviaria de luz cenital, falla tectónica con cables tensores interactivos, lienzos suspendidos con impasto 3D y esculturas expandibles.">
+  <meta name="theme-color" content="#090909">
   <link rel="icon" type="image/png" href="./assets/sic_symbol_daniel.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/sic-ecosystem.css">
   <link rel="stylesheet" href="./styles/universe.css">
 </head>
-<body>
-  <!-- Lienzo 3D principal a pantalla completa -->
-  <canvas id="universe-canvas" class="uni-canvas" aria-label="Escena 3D interactiva de la Estación Plataforma 3 de [SIC]"></canvas>
-  <div class="uni-vignette" aria-hidden="true"></div>
+<body data-station-state="signal">
+  <!-- Lienzo WebGL 3D a pantalla completa -->
+  <canvas
+    id="universe-canvas"
+    class="uni-canvas"
+    data-cursor="ORBITAR 3D"
+    aria-label="Instalación 3D interactiva Plataforma 03 de [SIC]"
+  ></canvas>
 
-  <!-- Barra superior minimalista unificada con [SIC] -->
-  <header class="uni-topbar">
-    <div class="uni-topbar__left">
-      <a class="uni-brand" href="index.html">
-        <span>[SIC]</span>
-        <small>ESTACIÓN 3D · PLATAFORMA 03</small>
-      </a>
+  <!-- Marcas de encuadre de visor cinematografico 1px (Propuesta C) -->
+  <div class="uni-viewfinder" aria-hidden="true">
+    <span class="uni-vf-corner uni-vf-corner--tl"></span>
+    <span class="uni-vf-corner uni-vf-corner--tr"></span>
+    <span class="uni-vf-corner uni-vf-corner--bl"></span>
+    <span class="uni-vf-corner uni-vf-corner--br"></span>
+    <span class="uni-vf-title">[ S I C ] · PLATAFORMA 03 // INSTALACIÓN ESCULTÓRICA</span>
+  </div>
+
+  <!-- Capa de marcadores espaciales 3D proyectados [01]-[07] con linea guia 1px (Propuesta A + C) -->
+  <div id="uni-markers-layer" class="uni-markers-layer" aria-label="Nodos espaciales en 3D"></div>
+
+  <!-- Cabecera Global Unificada V08 -->
+  <header class="sic-global-nav" aria-label="Navegación del ecosistema [SIC]">
+    <a class="sic-v08-mark" href="index.html" aria-label="[SIC] Volver a Manifiesto">
+      <span class="sic-v08-mark__bracket">[</span>
+      <span>S</span>
+      <i class="sic-v08-mark__i">I</i>
+      <span>C</span>
+      <span class="sic-v08-mark__bracket">]</span>
+    </a>
+
+    <nav class="sic-global-routes" aria-label="Superficies principales">
+      <a class="sic-global-route" href="index.html"><em>01</em>Manifiesto</a>
+      <a class="sic-global-route" href="laboratory.html"><em>02</em>Laboratorio</a>
+      <a class="sic-global-route is-current" href="universe.html" aria-current="page"><em>03</em>Estación 3D</a>
+    </nav>
+
+    <div class="sic-global-subnav" role="group" aria-label="Modo de recorrido 3D">
+      <button type="button" data-cam-mode="orbit" aria-pressed="true">Órbita Libre</button>
+      <button type="button" data-cam-mode="walk" aria-pressed="false">Caminar Andén</button>
+      <button type="button" data-cam-mode="tour" aria-pressed="false">Recorrido Curado</button>
+      <button type="button" id="uni-toggle-monograph" aria-pressed="true">Ficha de Obra</button>
+      <button type="button" id="uni-toggle-hud" aria-pressed="false">Limpiar Vista [H]</button>
     </div>
 
-    <div class="uni-topbar__center" role="group" aria-label="Modo de cámara 3D">
-      <button type="button" class="uni-pill" data-cam-mode="orbit" aria-pressed="true">Órbita Libre</button>
-      <button type="button" class="uni-pill" data-cam-mode="walk" aria-pressed="false">Recorrer Andén</button>
-      <button type="button" class="uni-pill" data-cam-mode="tour" aria-pressed="false">Tour Cinemático</button>
-    </div>
-
-    <div class="uni-topbar__right">
-      <button type="button" class="uni-audio-btn" id="uni-audio-toggle" aria-pressed="false">
-        <span class="uni-dot" aria-hidden="true"></span>
-        <span id="uni-audio-label">Sonido Estación</span>
+    <div class="sic-global-right">
+      <span class="sic-kvs-readout" aria-hidden="true">
+        <span class="sic-kvs-readout__dot"></span>
+        <span id="sic-kvs-state-label">SIGNAL</span>
+      </span>
+      <button type="button" class="sic-global-listen-btn" id="sic-global-listen-btn" aria-pressed="false">
+        <span class="sic-global-listen-dot" aria-hidden="true"></span>
+        <span id="sic-global-listen-label">ESCUCHAR · Mss White</span>
       </button>
-      <button type="button" class="uni-pill uni-pill--ghost" id="uni-toggle-dossier" aria-pressed="true">Dossier</button>
-      <button type="button" class="uni-pill uni-pill--ghost" id="uni-toggle-hud" aria-pressed="false">Ocultar UI</button>
-      <a class="uni-nav-link" href="laboratory.html">Laboratorio</a>
-      <a class="uni-nav-link" href="index.html">Manifiesto</a>
+      <button type="button" class="sic-global-menu-btn" id="sic-global-menu-btn" aria-expanded="false" aria-controls="sic-global-drawer">
+        Índice
+      </button>
     </div>
   </header>
 
-  <!-- Panel lateral colapsable del nodo 3D activo (no bloquea el centro del canvas) -->
-  <aside id="uni-dossier" class="uni-dossier" aria-label="Ficha del objeto 3D seleccionado">
-    <div class="uni-dossier__head">
-      <div>
-        <span class="uni-meta-red" id="uni-node-kicker">01 / 10 · ESTACIÓN CENTRAL</span>
-        <h1 id="uni-node-title" class="uni-dossier__title">Plataforma 03 · [SIC]</h1>
-      </div>
-      <div class="uni-dossier__step-btns">
-        <button type="button" class="uni-icon-btn" id="uni-prev-btn" aria-label="Nodo anterior">&lt;</button>
-        <button type="button" class="uni-icon-btn" id="uni-next-btn" aria-label="Siguiente nodo">&gt;</button>
+  <!-- Cajon Movil Editorial V08 -->
+  <div id="sic-global-drawer" class="sic-global-drawer" aria-label="Menú móvil del ecosistema">
+    <div class="sic-global-drawer__routes">
+      <a href="index.html"><span>01 · Manifiesto</span><small>DISCOGRAFÍA Y 3D</small></a>
+      <a href="laboratory.html"><span>02 · El Laboratorio</span><small>4 ESTACIONES</small></a>
+      <a href="universe.html"><span>03 · Estación 3D</span><small>ACTUAL</small></a>
+    </div>
+    <div class="sic-global-drawer__sub">
+      <a href="#nodo-01" data-drawer-node="0">[01] Plataforma 03</a>
+      <a href="#nodo-02" data-drawer-node="1">[02] Tren e Impasto</a>
+      <a href="#nodo-03" data-drawer-node="2">[03] Cráter de Cristal</a>
+      <a href="#nodo-04" data-drawer-node="3">[04] Gesto: Signal</a>
+      <a href="#nodo-05" data-drawer-node="4">[05] Falla y Cuerdas</a>
+      <a href="#nodo-06" data-drawer-node="5">[06] Lienzos Colgados</a>
+      <a href="#nodo-07" data-drawer-node="6">[07] Silence y Trace</a>
+    </div>
+  </div>
+
+  <!-- Ficha Monografica Derecha en Papel Algodon V08 con Cinta Adhesiva (Propuesta A) -->
+  <aside id="uni-monograph" class="uni-monograph sic-surface-silence" aria-label="Monografía editorial de la obra 3D seleccionada">
+    <div class="uni-monograph__top">
+      <span class="uni-monograph__kicker" id="uni-node-kicker">01 / 07 · VISIÓN ARQUITECTÓNICA</span>
+      <div class="uni-monograph__nav">
+        <button type="button" class="uni-step-btn" id="uni-prev-btn" aria-label="Obra anterior">&lt;</button>
+        <button type="button" class="uni-step-btn" id="uni-next-btn" aria-label="Siguiente obra">&gt;</button>
+        <button type="button" class="uni-step-btn" id="uni-close-monograph" aria-label="Ocultar ficha">&times;</button>
       </div>
     </div>
 
-    <figure class="uni-dossier__media">
+    <h1 id="uni-node-title" class="uni-monograph__title">PLATAFORMA 03</h1>
+
+    <figure class="uni-monograph__figure">
+      <span class="sic-v08-tape" style="top: -10px; left: 32%; transform: rotate(-3deg);" aria-hidden="true"></span>
       <img
         id="uni-node-img"
         src="./assets/v17/banda-shuffle-stage.webp"
-        width="360"
+        width="340"
         height="220"
-        alt="Referencia visual del objeto 3D activo"
+        alt="Fotografía documental del nodo seleccionado"
       >
-      <figcaption id="uni-node-tag">ARQUITECTURA DEL ANDÉN · PEREIRA</figcaption>
+      <figcaption id="uni-node-tag">NAVE MUSEOGRÁFICA · PEREIRA</figcaption>
     </figure>
 
-    <p id="uni-node-copy" class="uni-dossier__copy">
-      Andén brutalista de concreto, acero y cristal donde conviven el tren, los discos y el tótem escultórico de Sentence In Conflict. Arrastra para orbitar o haz clic sobre cualquier objeto 3D.
+    <p id="uni-node-copy" class="uni-monograph__copy">
+      Andén brutalista en concreto mineral claro bajo haces cenitales, partido por una falla roja con seis cables tensores afinados en Re menor que vibran al rozarlos.
     </p>
 
-    <div class="uni-dossier__actions">
-      <button type="button" class="uni-btn uni-btn--crimson" id="uni-node-play">
-        Escuchar · Mss White
+    <div class="uni-monograph__actions">
+      <button type="button" class="uni-cta uni-cta--crimson" id="uni-node-play">
+        Escuchar Señal · Mss White
       </button>
-      <button type="button" class="uni-btn uni-btn--ghost" id="uni-node-walk">
-        Caminar aquí
-      </button>
+      <div class="uni-monograph__subactions">
+        <button type="button" class="uni-cta uni-cta--ink" id="uni-node-interact">
+          Pulsar Cuerdas 3D
+        </button>
+        <a class="uni-cta uni-cta--ghost" id="uni-node-lab-link" href="laboratory.html#prensa">
+          Llevar al Lab
+        </a>
+      </div>
     </div>
 
-    <div class="uni-dossier__hints">
-      <span><strong>Órbita:</strong> Arrastra para rotar · Rueda para acercar · Clic en objeto 3D</span>
-      <span><strong>Andén:</strong> WASD o Flechas para caminar · Arrastra para mirar · H limpia UI</span>
+    <div class="uni-monograph__hint" id="uni-status">
+      Roza los 6 cables rojos para hacerlos sonar o toca cualquier marcador [01]–[07].
     </div>
   </aside>
 
-  <!-- Dock flotante inferior compacto: atmosfera + saltos de nodos -->
-  <section id="uni-dock" class="uni-dock" aria-label="Controles de atmósfera y nodos de la estación">
-    <div class="uni-dock__top">
-      <div class="uni-atmo-group" role="group" aria-label="Atmósfera de la estación">
-        <span class="uni-dock__label">ATMÓSFERA</span>
-        <button type="button" class="uni-chip" data-atmosphere-btn="noche" aria-pressed="true">Noche</button>
-        <button type="button" class="uni-chip" data-atmosphere-btn="tormenta" aria-pressed="false">Tormenta Roja</button>
-        <button type="button" class="uni-chip" data-atmosphere-btn="alba" aria-pressed="false">Alba Mineral</button>
-      </div>
-
-      <div class="uni-dock__status-wrap">
-        <span id="uni-status" class="uni-status">Estación 3D lista · arrastra para orbitar o toca un nodo</span>
-        <button type="button" class="uni-chip" id="uni-reset-cam">Centrar Vista</button>
-      </div>
+  <!-- Conmutador Conceptual Minimalista Inferior-Izquierdo (Propuesta B: SILENCE / SIGNAL / TRACE) -->
+  <section id="uni-state-bar" class="uni-state-bar" aria-label="Estado conceptual y navegación rápida">
+    <div class="uni-kvs-switcher" role="group" aria-label="Dramaturgia lumínica del espacio">
+      <button type="button" class="uni-kvs-btn" data-station-kvs="silence" aria-pressed="false">SILENCE</button>
+      <span class="uni-kvs-sep" aria-hidden="true">/</span>
+      <button type="button" class="uni-kvs-btn" data-station-kvs="signal" aria-pressed="true">SIGNAL</button>
+      <span class="uni-kvs-sep" aria-hidden="true">/</span>
+      <button type="button" class="uni-kvs-btn" data-station-kvs="trace" aria-pressed="false">TRACE</button>
     </div>
 
-    <div id="uni-node-rail" class="uni-node-rail" role="list" aria-label="Puntos de interés 3D"></div>
+    <div class="uni-compact-compass" id="uni-compact-compass" role="group" aria-label="Saltos rápidos a las 7 zonas"></div>
+
+    <button type="button" class="uni-reset-link" id="uni-reset-cam">Encuadre General</button>
   </section>
 
-  <!-- Joystick tactil para modo Recorrer Anden en movil -->
+  <!-- Controles rapidos moviles de camara -->
+  <div class="uni-mobile-cam-strip" role="group" aria-label="Modo de cámara en móvil">
+    <button type="button" data-cam-mode="orbit" aria-pressed="true">Órbita</button>
+    <button type="button" data-cam-mode="walk" aria-pressed="false">Caminar</button>
+    <button type="button" data-cam-mode="tour" aria-pressed="false">Tour</button>
+    <button type="button" id="uni-mobile-ficha-btn">Ficha</button>
+  </div>
+
+  <!-- Joystick tactil para modo Caminar Anden en movil -->
   <div id="uni-mobile-pad" class="uni-mobile-pad" aria-hidden="true">
     <div id="uni-pad-base" class="uni-pad-base">
       <div id="uni-pad-knob" class="uni-pad-knob"></div>
     </div>
   </div>
 
-  <!-- Boton flotante para restaurar UI cuando esta oculta -->
-  <button type="button" id="uni-hud-fab" class="uni-hud-fab" hidden>Mostrar UI [H]</button>
+  <!-- Boton flotante para restaurar UI cuando esta limpia -->
+  <button type="button" id="uni-hud-fab" class="uni-hud-fab" hidden>Mostrar Interfaz [H]</button>
 
-  <!-- Pantalla breve de carga -->
+  <!-- Pantalla editorial breve de carga -->
   <div id="uni-loader" class="uni-loader" role="status" aria-live="polite">
     <div class="uni-loader__card">
-      <span class="uni-meta-red">[ S I C ] · ESTACIÓN 3D</span>
-      <strong id="uni-loader-pct">CARGANDO</strong>
-      <p id="uni-loader-msg">Construyendo andén brutalista, tren 3D y fortaleza de cristal...</p>
+      <span class="uni-loader__eyebrow">[ S I C ] · PLATAFORMA 03</span>
+      <strong id="uni-loader-pct">ENSAMBLANDO NAVE 3D</strong>
+      <p id="uni-loader-msg">Tensando cables sobre la falla roja, haces cenitales y esculturas Meshy...</p>
     </div>
+  </div>
+
+  <!-- Regleta Sonora Persistente Unificada del Ecosistema -->
+  <div class="sic-global-player" role="region" aria-label="Reproductor persistente de [SIC]">
+    <button type="button" class="sic-gp-play" id="sic-gp-play">ESCUCHAR</button>
+    <div class="sic-gp-step-group" role="group" aria-label="Cambiar pista">
+      <button type="button" class="sic-gp-step" id="sic-gp-prev" aria-label="Pista anterior">&lt;</button>
+      <button type="button" class="sic-gp-step" id="sic-gp-next" aria-label="Siguiente pista">&gt;</button>
+    </div>
+    <div class="sic-gp-track">
+      <div class="sic-gp-meta-row">
+        <strong class="sic-gp-title" id="sic-gp-title">Mss White</strong>
+        <span class="sic-gp-album" id="sic-gp-album">Mss White · Single 2025</span>
+      </div>
+      <div class="sic-gp-rail" id="sic-gp-rail" title="Adelantar o retroceder en la canción">
+        <div class="sic-gp-fill" id="sic-gp-fill"></div>
+      </div>
+    </div>
+    <span class="sic-gp-time" id="sic-gp-time">00:00 / 03:46</span>
+    <button type="button" class="sic-gp-sfx" id="sic-gp-sfx" aria-pressed="true" title="Activar o silenciar micro-sonidos táctiles y cuerdas 3D">SFX: ON</button>
+    <a class="sic-gp-jump" id="sic-gp-jump" href="laboratory.html#radio">Abrir en Radio Lab</a>
   </div>
 
   <script type="module" src="./scripts/universe-explorer.js"></script>

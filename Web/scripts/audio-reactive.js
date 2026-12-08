@@ -324,5 +324,150 @@ export function createSicSfx() {
       osc.start(t);
       osc.stop(t + 0.14);
     },
+    playNeedleDrop() {
+      const nowMs = performance.now();
+      if (!enabled || nowMs - lastPlayAt < 90) return;
+      const ac = ensureContext();
+      if (!ac) return;
+      lastPlayAt = nowMs;
+
+      const t = ac.currentTime;
+      const thump = ac.createOscillator();
+      const thumpGain = ac.createGain();
+      thump.type = "sine";
+      thump.frequency.setValueAtTime(92, t);
+      thump.frequency.exponentialRampToValueAtTime(34, t + 0.085);
+      thumpGain.gain.setValueAtTime(0.055, t);
+      thumpGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.095);
+      thump.connect(thumpGain);
+      thumpGain.connect(ac.destination);
+      thump.start(t);
+      thump.stop(t + 0.1);
+
+      if (noiseBuf) {
+        const crackle = ac.createBufferSource();
+        crackle.buffer = noiseBuf;
+        const hp = ac.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.setValueAtTime(2100, t);
+        const cg = ac.createGain();
+        cg.gain.setValueAtTime(0.022, t);
+        cg.gain.exponentialRampToValueAtTime(0.0008, t + 0.06);
+        crackle.connect(hp);
+        hp.connect(cg);
+        cg.connect(ac.destination);
+        crackle.start(t);
+        crackle.stop(t + 0.065);
+      }
+    },
+    playAnalogDetent(ratio = 0.5) {
+      const nowMs = performance.now();
+      if (!enabled || nowMs - lastPlayAt < 45) return;
+      const ac = ensureContext();
+      if (!ac) return;
+      lastPlayAt = nowMs;
+
+      const t = ac.currentTime;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      const clamped = Math.max(0, Math.min(1, ratio));
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1480 + clamped * 680, t);
+      osc.frequency.exponentialRampToValueAtTime(520, t + 0.024);
+      g.gain.setValueAtTime(0.032, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.028);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.03);
+    },
+    playBrushLoad(intensity = 0.7) {
+      const nowMs = performance.now();
+      if (!enabled || nowMs - lastPlayAt < 110) return;
+      const ac = ensureContext();
+      if (!ac || !noiseBuf) return;
+      lastPlayAt = nowMs;
+
+      const t = ac.currentTime;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(940, t);
+      bp.frequency.linearRampToValueAtTime(1380, t + 0.075);
+      bp.Q.value = 1.9;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.028 * Math.max(0.35, Math.min(1, intensity)), t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.085);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ac.destination);
+      src.start(t);
+      src.stop(t + 0.09);
+    },
+    playShutterCut() {
+      const nowMs = performance.now();
+      if (!enabled || nowMs - lastPlayAt < 80) return;
+      const ac = ensureContext();
+      if (!ac) return;
+      lastPlayAt = nowMs;
+
+      const t = ac.currentTime;
+      if (noiseBuf) {
+        const snap = ac.createBufferSource();
+        snap.buffer = noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(1850, t);
+        bp.Q.value = 2.8;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.038, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.045);
+        snap.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        snap.start(t);
+        snap.stop(t + 0.05);
+      }
+    },
+    playCablePluck(cableIndex = 0, intensity = 0.85) {
+      const nowMs = performance.now();
+      if (!enabled || nowMs - lastPlayAt < 55) return;
+      const ac = ensureContext();
+      if (!ac) return;
+      lastPlayAt = nowMs;
+
+      // Acorde Drop-D menor de [SIC]: D2, A2, D3, F3, A3, E4
+      const notes = [73.42, 110.0, 146.83, 174.61, 220.0, 329.63];
+      const freq = notes[Math.abs(Math.round(cableIndex)) % notes.length];
+      const t = ac.currentTime;
+      const amp = Math.max(0.35, Math.min(1.0, intensity));
+
+      const oscA = ac.createOscillator();
+      const oscB = ac.createOscillator();
+      oscA.type = "sawtooth";
+      oscB.type = "triangle";
+      oscA.frequency.setValueAtTime(freq, t);
+      oscB.frequency.setValueAtTime(freq * 1.003, t);
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(freq * 7.5, t);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.8, t + 0.52);
+      filter.Q.value = 2.2;
+
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.068 * amp, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.58);
+
+      oscA.connect(filter);
+      oscB.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+      oscA.start(t);
+      oscB.start(t);
+      oscA.stop(t + 0.6);
+      oscB.stop(t + 0.6);
+    },
   };
 }
