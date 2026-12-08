@@ -915,25 +915,32 @@ export function initAtelier3D(opts = {}) {
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
 
-  // Botones de herramientas de pintura
+  // Botones de herramientas de pintura (activacion inmediata por puntero y teclado)
+  const activateToolBtn = (btn) => {
+    activeTool = btn.dataset.brushTool || "espatula";
+    interactionMode = "pintar";
+    toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v.dataset.atelierView === "pintar")));
+    orbitToggleBtn?.setAttribute("aria-pressed", "false");
+    canvas.style.cursor = "crosshair";
+    if (statusEl) {
+      const labels = {
+        espatula: "Acrílico bermellón húmedo en relieve 3D",
+        carbon: "Yeso hueso y carbón seco en relieve",
+        rasgar: "Raspado físico hasta la toma en plata/gelatina",
+      };
+      statusEl.textContent = `${labels[activeTool] || activeTool}`;
+    }
+    markDirty();
+  };
+
   toolBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeTool = btn.dataset.brushTool || "espatula";
-      interactionMode = "pintar";
-      toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v.dataset.atelierView === "pintar")));
-      orbitToggleBtn?.setAttribute("aria-pressed", "false");
-      canvas.style.cursor = "crosshair";
-      if (statusEl) {
-        const labels = {
-          espatula: "Acrílico bermellón húmedo en relieve 3D",
-          carbon: "Yeso hueso y carbón seco en relieve",
-          rasgar: "Raspado físico hasta la toma en plata/gelatina",
-        };
-        statusEl.textContent = `${labels[activeTool] || activeTool}`;
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button === 0 || e.pointerType === "touch") {
+        activateToolBtn(btn);
       }
-      markDirty();
     });
+    btn.addEventListener("click", () => activateToolBtn(btn));
   });
 
   // Botones de grosor / carga de pasta (Fino / Medio / Espeso)

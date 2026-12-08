@@ -254,8 +254,9 @@ async function initSystem() {
   const updateTonearmAndDisc = (ratio, isPlaying) => {
     currentProgressRatio = ratio;
     if (tonearm) {
-      const deg = (isPlaying || ratio > 0.005 ? 5 : 0) + ratio * 22;
-      tonearm.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      const deg = (isPlaying || isScrubbingVinyl || ratio > 0.002 ? 6 : 0) + ratio * 22;
+      tonearm.style.setProperty("transform", `rotate(${deg.toFixed(2)}deg)`);
+      tonearm.setAttribute("data-angle", deg.toFixed(1));
     }
     if (vinylDisc) {
       vinylDisc.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
@@ -469,6 +470,7 @@ async function initSystem() {
       vinylStage?.classList.remove("is-spinning");
       vinylDisc.setPointerCapture?.(e.pointerId);
       lastAngle = angleFromEvent(e);
+      updateTonearmAndDisc(currentProgressRatio, true);
       session.enableSfxNow();
       session.sfx.playNeedleDrop();
     });
@@ -486,6 +488,7 @@ async function initSystem() {
 
       // Una vuelta completa (2*PI) avanza o retrocede 22% de la pista
       const nextRatio = Math.max(0, Math.min(1, currentProgressRatio + (delta / (Math.PI * 2)) * 0.22));
+      updateTonearmAndDisc(nextRatio, true);
       session.seekRatio(nextRatio);
     });
 

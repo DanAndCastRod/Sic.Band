@@ -2656,7 +2656,13 @@ body.sic-atelier-expanded .sic-global-player {
 }
 
 .sic-turntable--v08 .sic-tonearm {
-  right: 2px;
+  right: auto;
+  left: calc(50% - 36px);
   top: -10px;
   z-index: 4;
+}
+
+.sic-pigment-card > * {
+  pointer-events: none;
+  user-select: none;
 }
