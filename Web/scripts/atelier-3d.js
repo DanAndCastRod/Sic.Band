@@ -548,6 +548,46 @@ export function initAtelier3D(opts = {}) {
     brushLoad = prevLoad;
   };
 
+  // Botones de herramientas y grosor de pasta (activos incluso si WebGL se libera o falla)
+  const activateToolBtn = (btn) => {
+    activeTool = btn.dataset.brushTool || "espatula";
+    interactionMode = "pintar";
+    toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v.dataset.atelierView === "pintar")));
+    orbitToggleBtn?.setAttribute("aria-pressed", "false");
+    canvas.style.cursor = "crosshair";
+    if (statusEl) {
+      const labels = {
+        espatula: "Acrílico bermellón húmedo en relieve 3D",
+        carbon: "Yeso hueso y carbón seco en relieve",
+        rasgar: "Raspado físico hasta la toma en plata/gelatina",
+      };
+      statusEl.textContent = `${labels[activeTool] || activeTool}`;
+    }
+    markDirty();
+  };
+
+  toolBtns.forEach((btn) => {
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button === 0 || e.pointerType === "touch") {
+        activateToolBtn(btn);
+      }
+    });
+    btn.addEventListener("click", () => activateToolBtn(btn));
+  });
+
+  loadBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextLoad = btn.dataset.brushLoad || "medio";
+      if (!LOAD_SCALES[nextLoad]) return;
+      brushLoad = nextLoad;
+      loadBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      if (statusEl) {
+        statusEl.textContent = `Grosor de pasta: ${LOAD_SCALES[brushLoad].label}`;
+      }
+    });
+  });
+
   // ---------- Inicializacion WebGL / Three.js 3D ----------
   let renderer = null;
   try {
@@ -565,6 +605,14 @@ export function initAtelier3D(opts = {}) {
   if (!renderer) {
     return null;
   }
+
+  window.addEventListener("pagehide", () => {
+    try {
+      renderer.dispose();
+    } catch {
+      // Ignorar al descargar
+    }
+  });
 
   let isSoftwareGpu = false;
   try {
@@ -914,47 +962,6 @@ export function initAtelier3D(opts = {}) {
 
   canvas.addEventListener("pointerup", endPointer);
   canvas.addEventListener("pointercancel", endPointer);
-
-  // Botones de herramientas de pintura (activacion inmediata por puntero y teclado)
-  const activateToolBtn = (btn) => {
-    activeTool = btn.dataset.brushTool || "espatula";
-    interactionMode = "pintar";
-    toolBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    viewBtns.forEach((v) => v.setAttribute("aria-pressed", String(v.dataset.atelierView === "pintar")));
-    orbitToggleBtn?.setAttribute("aria-pressed", "false");
-    canvas.style.cursor = "crosshair";
-    if (statusEl) {
-      const labels = {
-        espatula: "Acrílico bermellón húmedo en relieve 3D",
-        carbon: "Yeso hueso y carbón seco en relieve",
-        rasgar: "Raspado físico hasta la toma en plata/gelatina",
-      };
-      statusEl.textContent = `${labels[activeTool] || activeTool}`;
-    }
-    markDirty();
-  };
-
-  toolBtns.forEach((btn) => {
-    btn.addEventListener("pointerdown", (e) => {
-      if (e.button === 0 || e.pointerType === "touch") {
-        activateToolBtn(btn);
-      }
-    });
-    btn.addEventListener("click", () => activateToolBtn(btn));
-  });
-
-  // Botones de grosor / carga de pasta (Fino / Medio / Espeso)
-  loadBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const nextLoad = btn.dataset.brushLoad || "medio";
-      if (!LOAD_SCALES[nextLoad]) return;
-      brushLoad = nextLoad;
-      loadBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      if (statusEl) {
-        statusEl.textContent = `Grosor de pasta: ${LOAD_SCALES[brushLoad].label}`;
-      }
-    });
-  });
 
   // Conmutador unico de Orbita 3D para paleta minimalista de taller
   orbitToggleBtn?.addEventListener("click", () => {

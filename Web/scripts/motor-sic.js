@@ -550,7 +550,7 @@ async function initSystem() {
 
   // Bastidor Impasto 3D + envio directo a la Prensa de Collage de El Laboratorio
   try {
-    const { initAtelier3D } = await import("./atelier-3d.js");
+    const { initAtelier3D } = await import("./atelier-3d.js?v=20261208p5");
     atelier = initAtelier3D({
       onStroke() {
         session.sfx.playBrushLoad(0.8);
@@ -601,7 +601,7 @@ async function initSystem() {
   const host = document.getElementById("sic-canvas-stage");
   if (!reduced && host) {
     try {
-      const { createEscenaSic } = await import("./escena-sic.js");
+      const { createEscenaSic } = await import("./escena-sic.js?v=20261208p5");
       escena = await createEscenaSic({
         host,
         finePointer: fine,
@@ -624,6 +624,10 @@ async function initSystem() {
   } else {
     root.classList.add("gl-off");
   }
+
+  window.addEventListener("pagehide", () => {
+    escena?.destroy?.();
+  });
 }
 
 setupArtModal();
