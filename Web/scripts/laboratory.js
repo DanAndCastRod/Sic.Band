@@ -174,52 +174,172 @@ function initCollider() {
     { text: "RUPTURA", role: "crimson" },
   ];
 
-  let physicsMode = "zero"; // "zero" | "gravity" | "vortex"
+  // Texturas reales de salpicadura y espatula sutiles en los margenes del plano espacial
+  const marginBleedImg = new Image();
+  marginBleedImg.src = "./assets/v17/gesture-scrape-horiz.webp";
+
+  const FOV = 700;
+  const BOUNDS_X = 420;
+  const BOUNDS_Y = 162;
+  const BOUNDS_Z = 255;
+
+  let physicsMode = "zero"; // "zero" (Constelacion 3D) | "gravity" (Orbita Axial) | "vortex" (Vortice Sismico)
   let bodies = [];
-  let flashes = [];
+  let splatters3D = [];
+  let shockRings3D = [];
+
+  // Camara 3D interactiva con inercia rotacional suave
+  let camYaw = -0.34;
+  let camPitch = 0.22;
+  let camVelYaw = 0;
+  let camVelPitch = 0;
+
   let dragged = null;
-  let dragDX = 0;
-  let dragDY = 0;
+  let orbitingSpace = false;
+  let downPt = { x: 0, y: 0 };
   let lastPtrX = 0;
   let lastPtrY = 0;
+  let pointerTravel = 0;
+  let hoveredNode = null;
   let lastFusionAt = 0;
   let currentPair = ["SILENCIO", "MATERIA"];
   let currentSentence = "UNA IDEA NO PESA HASTA QUE ROMPE EL SILENCIO DE LA MATERIA.";
   let inView = true;
+  let nodeSerial = 1;
 
-  const makeNode = (text, role = "ink", x = null, y = null) => {
+  const formatCoord = (val) => {
+    const n = Math.round(val);
+    const abs = String(Math.abs(n)).padStart(3, "0");
+    return `${n >= 0 ? "+" : "-"}${abs}`;
+  };
+
+  const makeNode = (text, role = "ink", x = null, y = null, z = null) => {
     const clean = text.toUpperCase().slice(0, 20);
-    ctx.font = '700 21px "Anton", Impact, sans-serif';
-    const tw = ctx.measureText(clean).width;
-    const w = clamp(tw + 38, 108, 250);
-    const h = 44;
+    const id = nodeSerial;
+    nodeSerial += 1;
+    // Silueta organica de gota/pigmento determinista por nodo (cero cuadros)
+    const lobes = [];
+    for (let k = 0; k < 10; k += 1) {
+      const ang = (k / 10) * Math.PI * 2;
+      const rFactor = 0.78 + 0.34 * Math.sin(k * 2.7 + id * 1.9) + 0.16 * Math.cos(k * 4.1 - id);
+      lobes.push({ ang, rFactor });
+    }
+    const satellites = [];
+    for (let s = 0; s < 4; s += 1) {
+      satellites.push({
+        ang: id * 1.3 + s * 1.62,
+        dist: 13 + ((id * 7 + s * 11) % 11),
+        r: 1.3 + ((id + s) % 3) * 0.75,
+      });
+    }
     return {
+      id,
       text: clean,
       role,
-      w,
-      h,
-      x: x ?? 120 + Math.random() * (W - 240),
-      y: y ?? 90 + Math.random() * (H - 180),
-      vx: (Math.random() - 0.5) * 3.4,
-      vy: (Math.random() - 0.5) * 2.8,
+      r: 9.5 + (clean.length % 4) * 1.1,
+      x: x ?? (Math.random() - 0.5) * BOUNDS_X * 1.75,
+      y: y ?? (Math.random() - 0.5) * BOUNDS_Y * 1.7,
+      z: z ?? (Math.random() - 0.5) * BOUNDS_Z * 1.75,
+      vx: (Math.random() - 0.5) * 2.1,
+      vy: (Math.random() - 0.5) * 1.5,
+      vz: (Math.random() - 0.5) * 2.1,
       hot: 0,
+      crossAngle: -0.18 + ((id * 17) % 10) * 0.036,
+      lobes,
+      satellites,
+      // Cache de proyeccion del frame actual para hit-testing preciso
+      sx: W * 0.5,
+      sy: H * 0.5,
+      zCam: 0,
+      scale: 1,
+      labelBox: null,
     };
   };
 
   const seedNodes = () => {
+    const total = CONCEPTS.length;
     bodies = CONCEPTS.map((item, idx) => {
-      const col = idx % 4;
-      const row = Math.floor(idx / 4);
+      // Distribucion esferica/helicoidal Fibonacci en (x, y, z) para volumen real sin filas cuadradas
+      const phi = Math.acos(1 - (2 * (idx + 0.5)) / total);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * idx;
+      const radX = 335 + (idx % 3) * 32;
+      const radY = 132 + ((idx + 1) % 3) * 16;
+      const radZ = 215 + ((idx + 2) % 3) * 22;
       return makeNode(
         item.text,
         item.role,
-        170 + col * 270 + (Math.random() - 0.5) * 44,
-        105 + row * 140 + (Math.random() - 0.5) * 28
+        Math.cos(theta) * Math.sin(phi) * radX,
+        Math.cos(phi) * radY,
+        Math.sin(theta) * Math.sin(phi) * radZ
       );
     });
+    camYaw = -0.34;
+    camPitch = 0.22;
+    camVelYaw = 0;
+    camVelPitch = 0;
   };
 
-  const registerFusion = (a, b, fx, fy) => {
+  const projectPoint3D = (px, py, pz, yaw, pitch) => {
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+
+    const x1 = px * cy - pz * sy;
+    const z1 = px * sy + pz * cy;
+    const y2 = py * cp - z1 * sp;
+    const z2 = py * sp + z1 * cp;
+
+    const scale = FOV / Math.max(185, FOV + z2);
+    return {
+      sx: W * 0.5 + x1 * scale,
+      sy: H * 0.52 + y2 * scale,
+      xCam: x1,
+      yCam: y2,
+      zCam: z2,
+      scale,
+    };
+  };
+
+  const cameraBasis = (yaw, pitch) => {
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    return {
+      right: [cy, 0, -sy],
+      up: [-sy * sp, cp, -cy * sp],
+    };
+  };
+
+  const spawnChaoticSplatter3D = (mx, my, mz, intensity = 1) => {
+    shockRings3D.push({ x: mx, y: my, z: mz, r: 10, alpha: 0.95 });
+    const count = Math.round(20 * intensity);
+    for (let i = 0; i < count; i += 1) {
+      const th = Math.random() * Math.PI * 2;
+      const ph = (Math.random() - 0.5) * Math.PI;
+      const spd = (2.4 + Math.random() * 8.5) * intensity;
+      splatters3D.push({
+        x: mx + (Math.random() - 0.5) * 12,
+        y: my + (Math.random() - 0.5) * 12,
+        z: mz + (Math.random() - 0.5) * 12,
+        vx: Math.cos(th) * Math.cos(ph) * spd,
+        vy: Math.sin(ph) * spd * 0.85,
+        vz: Math.sin(th) * Math.cos(ph) * spd,
+        size: 1.8 + Math.random() * 5.6,
+        streak: Math.random() > 0.38,
+        angle: th,
+        crimson: Math.random() > 0.24,
+        life: 1.0,
+        decay: 0.014 + Math.random() * 0.018,
+      });
+    }
+    if (splatters3D.length > 160) {
+      splatters3D.splice(0, splatters3D.length - 160);
+    }
+  };
+
+  const registerFusion = (a, b, mx, my, mz) => {
     const now = performance.now();
     if (now - lastFusionAt < 320 || a.text === b.text) return;
     lastFusionAt = now;
@@ -228,15 +348,15 @@ function initCollider() {
     currentSentence = synthesizeConflictSentence(a.text, b.text);
     a.hot = 1;
     b.hot = 1;
-    flashes.push({ x: fx, y: fy, r: 12, alpha: 1 });
+    spawnChaoticSplatter3D(mx, my, mz, 1.15);
 
-    if (pairTag) pairTag.textContent = `ÚLTIMA FUSIÓN: ${a.text} × ${b.text}`;
+    if (pairTag) pairTag.textContent = `ÚLTIMA FUSIÓN EN (X,Y,Z): ${a.text} × ${b.text}`;
     if (synthTextEl) synthTextEl.textContent = `"${currentSentence}"`;
     evidenceBus.sentence = currentSentence;
     syncEvidenceRibbon();
 
-    session.sfx.playImpact(0.75);
-    emitLabPulse(0.95, `Fusión semántica: ${a.text} × ${b.text}`);
+    session.sfx.playImpact(0.78);
+    emitLabPulse(0.95, `Fusión 3D: ${a.text} × ${b.text}`);
   };
 
   const canvasCoords = (e) => {
@@ -247,54 +367,118 @@ function initCollider() {
     };
   };
 
+  const findHitNode = (pt) => {
+    // Evaluar desde los nodos mas cercanos a camara (menor zCam) hacia el fondo
+    const frontFirst = [...bodies].sort((a, b) => a.zCam - b.zCam);
+    for (const b of frontFirst) {
+      const coreHitR = Math.max(20, b.r * b.scale * 2.1);
+      if (Math.hypot(pt.x - b.sx, pt.y - b.sy) <= coreHitR) {
+        return b;
+      }
+      if (
+        b.labelBox &&
+        pt.x >= b.labelBox.x &&
+        pt.x <= b.labelBox.x + b.labelBox.w &&
+        pt.y >= b.labelBox.y &&
+        pt.y <= b.labelBox.y + b.labelBox.h
+      ) {
+        return b;
+      }
+    }
+    return null;
+  };
+
   canvas.addEventListener("pointerdown", (e) => {
     session.enableSfxNow();
     const pt = canvasCoords(e);
+    downPt = { x: pt.x, y: pt.y };
     lastPtrX = pt.x;
     lastPtrY = pt.y;
-    let hit = null;
-    for (let i = bodies.length - 1; i >= 0; i -= 1) {
-      const b = bodies[i];
-      if (Math.abs(pt.x - b.x) <= b.w * 0.52 && Math.abs(pt.y - b.y) <= b.h * 0.56) {
-        hit = b;
-        break;
-      }
-    }
+    pointerTravel = 0;
+
+    const hit = findHitNode(pt);
     if (hit) {
       dragged = hit;
-      dragDX = hit.x - pt.x;
-      dragDY = hit.y - pt.y;
+      orbitingSpace = false;
       hit.hot = 1;
       canvas.setPointerCapture?.(e.pointerId);
       session.sfx.playBrushLoad(0.6);
     } else {
-      flashes.push({ x: pt.x, y: pt.y, r: 14, alpha: 0.9 });
-      bodies.forEach((b) => {
-        const dx = b.x - pt.x;
-        const dy = b.y - pt.y;
-        const d = Math.max(28, Math.hypot(dx, dy));
-        const f = clamp(1 - d / 380, 0.12, 1) * 11;
-        b.vx += (dx / d) * f;
-        b.vy += (dy / d) * f;
-      });
-      session.sfx.playImpact(0.7);
+      dragged = null;
+      orbitingSpace = true;
+      canvas.setPointerCapture?.(e.pointerId);
     }
   });
 
   canvas.addEventListener("pointermove", (e) => {
-    if (!dragged) return;
     const pt = canvasCoords(e);
-    dragged.x = clamp(pt.x + dragDX, dragged.w * 0.5, W - dragged.w * 0.5);
-    dragged.y = clamp(pt.y + dragDY, dragged.h * 0.5, H - dragged.h * 0.5);
-    dragged.vx = clamp((pt.x - lastPtrX) * 0.85, -24, 24);
-    dragged.vy = clamp((pt.y - lastPtrY) * 0.85, -24, 24);
-    dragged.hot = 1;
+    const dx = pt.x - lastPtrX;
+    const dy = pt.y - lastPtrY;
+    pointerTravel += Math.hypot(dx, dy);
+
+    if (dragged) {
+      const effYaw = camYaw;
+      const effPitch = camPitch;
+      const { right, up } = cameraBasis(effYaw, effPitch);
+      const invScale = 1 / Math.max(0.45, dragged.scale);
+      const wx = (dx * right[0] + dy * up[0]) * invScale;
+      const wy = (dx * right[1] + dy * up[1]) * invScale;
+      const wz = (dx * right[2] + dy * up[2]) * invScale;
+
+      dragged.x = clamp(dragged.x + wx, -BOUNDS_X, BOUNDS_X);
+      dragged.y = clamp(dragged.y + wy, -BOUNDS_Y, BOUNDS_Y);
+      dragged.z = clamp(dragged.z + wz, -BOUNDS_Z, BOUNDS_Z);
+
+      // Asistencia magnetica de profundidad Z cuando se apunta visualmente hacia otro nodo
+      for (const other of bodies) {
+        if (other === dragged) continue;
+        const screenDist = Math.hypot(other.sx - pt.x, other.sy - pt.y);
+        if (screenDist < 92) {
+          dragged.z += (other.z - dragged.z) * 0.22;
+        }
+      }
+
+      dragged.vx = clamp(wx * 0.78, -18, 18);
+      dragged.vy = clamp(wy * 0.78, -18, 18);
+      dragged.vz = clamp(wz * 0.78, -18, 18);
+      dragged.hot = 1;
+    } else if (orbitingSpace) {
+      camYaw += dx * 0.0055;
+      camPitch = clamp(camPitch + dy * 0.0042, -0.78, 0.78);
+      camVelYaw = dx * 0.0024;
+      camVelPitch = dy * 0.0018;
+    } else {
+      hoveredNode = findHitNode(pt);
+    }
+
     lastPtrX = pt.x;
     lastPtrY = pt.y;
   });
 
   const releaseDrag = (e) => {
+    if (orbitingSpace && pointerTravel < 7) {
+      // Toque rapido en el espacio: pulso expansivo 3D desde el plano focal
+      const { right, up } = cameraBasis(camYaw, camPitch);
+      const nx = (downPt.x - W * 0.5) * 0.9;
+      const ny = (downPt.y - H * 0.52) * 0.9;
+      const wx = nx * right[0] + ny * up[0];
+      const wy = nx * right[1] + ny * up[1];
+      const wz = nx * right[2] + ny * up[2];
+      spawnChaoticSplatter3D(wx, wy, wz, 0.72);
+      bodies.forEach((b) => {
+        const rx = b.x - wx;
+        const ry = b.y - wy;
+        const rz = b.z - wz;
+        const d = Math.max(36, Math.hypot(rx, ry, rz));
+        const f = clamp(1 - d / 460, 0.14, 1) * 9.5;
+        b.vx += (rx / d) * f;
+        b.vy += (ry / d) * f;
+        b.vz += (rz / d) * f;
+      });
+      session.sfx.playImpact(0.65);
+    }
     dragged = null;
+    orbitingSpace = false;
     try {
       if (e?.pointerId !== undefined) canvas.releasePointerCapture?.(e.pointerId);
     } catch {
@@ -318,11 +502,13 @@ function initCollider() {
     const raw = (wordInput?.value || "").trim();
     if (!raw) return;
     if (bodies.length >= 20) bodies.shift();
-    const node = makeNode(raw, "crimson", W * 0.5, H * 0.25);
-    node.vx = (Math.random() - 0.5) * 14;
-    node.vy = 7;
+    const node = makeNode(raw, "crimson", 0, -40, -140);
+    node.vx = (Math.random() - 0.5) * 11;
+    node.vy = (Math.random() - 0.5) * 7;
+    node.vz = 5 + Math.random() * 5;
     node.hot = 1;
     bodies.push(node);
+    spawnChaoticSplatter3D(node.x, node.y, node.z, 0.85);
     if (wordInput) wordInput.value = "";
     session.enableSfxNow();
     session.sfx.playImpact(0.8);
@@ -332,24 +518,31 @@ function initCollider() {
     session.enableSfxNow();
     if (bodies.length >= 2) {
       const iA = Math.floor(Math.random() * bodies.length);
-      let iB = (iA + 1 + Math.floor(Math.random() * (bodies.length - 1))) % bodies.length;
+      const iB = (iA + 1 + Math.floor(Math.random() * (bodies.length - 1))) % bodies.length;
       const a = bodies[iA];
       const b = bodies[iB];
-      const mx = W * 0.5 + (Math.random() - 0.5) * 140;
-      const my = H * 0.5 + (Math.random() - 0.5) * 80;
-      a.x = mx - a.w * 0.45;
-      a.y = my;
-      b.x = mx + b.w * 0.45;
-      b.y = my;
-      a.vx = -6;
-      b.vx = 6;
+      const mx = (Math.random() - 0.5) * 150;
+      const my = (Math.random() - 0.5) * 70;
+      const mz = -40 + (Math.random() - 0.5) * 90;
+      a.x = mx - 26;
+      a.y = my - 6;
+      a.z = mz - 14;
+      b.x = mx + 26;
+      b.y = my + 6;
+      b.z = mz + 14;
+      a.vx = -5.2;
+      a.vz = -3.1;
+      b.vx = 5.2;
+      b.vz = 3.1;
       lastFusionAt = 0;
-      registerFusion(a, b, mx, my);
+      registerFusion(a, b, mx, my, mz);
     }
   });
 
   resetBtn?.addEventListener("click", () => {
     seedNodes();
+    splatters3D = [];
+    shockRings3D = [];
     session.sfx.playShutterCut();
   });
 
@@ -372,164 +565,446 @@ function initCollider() {
     io.observe(canvas);
   }
 
+  const draw3DRing = (radiusX, radiusZ, plane, yaw, pitch, strokeStyle) => {
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const steps = 64;
+    for (let s = 0; s <= steps; s += 1) {
+      const a = (s / steps) * Math.PI * 2;
+      let px = 0;
+      let py = 0;
+      let pz = 0;
+      if (plane === "xz") {
+        px = Math.cos(a) * radiusX;
+        pz = Math.sin(a) * radiusZ;
+      } else if (plane === "yz") {
+        py = Math.cos(a) * radiusX;
+        pz = Math.sin(a) * radiusZ;
+      } else {
+        px = Math.cos(a) * radiusX;
+        py = Math.sin(a) * radiusZ;
+      }
+      const p = projectPoint3D(px, py, pz, yaw, pitch);
+      if (s === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.stroke();
+  };
+
+  const drawKvsCrosshair = (cx, cy, size, angle, color, alpha = 0.45) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-size * 1.35, 0);
+    ctx.lineTo(size * 1.15, 0);
+    ctx.moveTo(0, -size * 0.95);
+    ctx.lineTo(0, size * 1.25);
+    ctx.stroke();
+    ctx.restore();
+  };
+
   function step() {
     if (inView && !document.hidden) {
-      ctx.fillStyle = "#F6F4EE";
+      const tNow = performance.now() * 0.001;
+
+      if (!orbitingSpace) {
+        camYaw += camVelYaw + Math.sin(tNow * 0.31) * 0.00055;
+        camPitch = clamp(camPitch + camVelPitch + Math.cos(tNow * 0.27) * 0.00025, -0.78, 0.78);
+        camVelYaw *= 0.93;
+        camVelPitch *= 0.93;
+      }
+
+      // 1. Papel algodon crudo abierto (sin cuadricula cuadrada)
+      ctx.fillStyle = "#F3F0E8";
       ctx.fillRect(0, 0, W, H);
 
-      // Reticula constructivista fina de 1px sobre papel algodon (SILENCE)
-      ctx.strokeStyle = "rgba(9, 9, 9, 0.065)";
-      ctx.lineWidth = 1;
-      for (let gx = 96; gx < W; gx += 96) {
-        ctx.beginPath();
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, H);
-        ctx.stroke();
-      }
-      for (let gy = 84; gy < H; gy += 84) {
-        ctx.beginPath();
-        ctx.moveTo(0, gy);
-        ctx.lineTo(W, gy);
-        ctx.stroke();
+      if (marginBleedImg.complete && marginBleedImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.drawImage(marginBleedImg, W - 265, -18, 280, 136);
+        ctx.restore();
       }
 
-      // Marcas tecnicas en esquinas estilo neural mapping V08
-      ctx.fillStyle = "rgba(9, 9, 9, 0.42)";
+      // 2. Planos meridianos 3D y ejes arquitectonicos (X, Y, Z) proyectados en perspectiva
+      draw3DRing(350, 235, "xz", camYaw, camPitch, "rgba(9, 9, 9, 0.09)");
+      draw3DRing(155, 225, "yz", camYaw, camPitch, "rgba(210, 31, 43, 0.11)");
+
+      const axisPairs = [
+        [[-390, 0, 0], [390, 0, 0], "rgba(210, 31, 43, 0.16)", "+X"],
+        [[0, -165, 0], [0, 165, 0], "rgba(9, 9, 9, 0.12)", "+Y"],
+        [[0, 0, -250], [0, 0, 250], "rgba(9, 9, 9, 0.12)", "+Z"],
+      ];
+      ctx.font = '500 9px "IBM Plex Mono", monospace';
+      axisPairs.forEach(([p0, p1, col, tag]) => {
+        const a0 = projectPoint3D(p0[0], p0[1], p0[2], camYaw, camPitch);
+        const a1 = projectPoint3D(p1[0], p1[1], p1[2], camYaw, camPitch);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(a0.sx, a0.sy);
+        ctx.lineTo(a1.sx, a1.sy);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(9, 9, 9, 0.34)";
+        ctx.textAlign = "center";
+        ctx.fillText(tag, a1.sx, a1.sy - 5);
+      });
+
+      // Cruces arquitectonicas asimetricas (+) estilo KVS V11_2
+      drawKvsCrosshair(42, 56, 12, -0.14, "#090909", 0.32);
+      drawKvsCrosshair(W - 46, H - 48, 13, 0.16, "#D21F2B", 0.42);
+
+      // Cabecera espacial minimalista
+      ctx.fillStyle = "rgba(9, 9, 9, 0.48)";
       ctx.font = '500 10px "IBM Plex Mono", monospace';
       ctx.textAlign = "left";
-      ctx.fillText("CAMPO NEURAL // [ S I C ] · SÍNTESIS POR IMPACTO", 18, 22);
+      ctx.fillText("ESPACIO (X, Y, Z) // ARRASTRA EL VACÍO PARA ORBITAR · LANZA UN NODO CONTRA OTRO", 18, 22);
       ctx.textAlign = "right";
-      ctx.fillText(`NODOS ACTIVOS: ${bodies.length}`, W - 18, 22);
+      ctx.fillText(
+        `NODOS: ${bodies.length} · YAW ${(camYaw * 57.3).toFixed(0)}° / PITCH ${(camPitch * 57.3).toFixed(0)}°`,
+        W - 18,
+        22
+      );
 
-      // Integracion fisica
+      // Gizmo vivo de ejes 3D (X, Y, Z) abajo a la izquierda
+      const gx = 46;
+      const gy = H - 38;
+      const gizmoAxes = [
+        { vec: [24, 0, 0], col: "#D21F2B", lbl: "X" },
+        { vec: [0, -24, 0], col: "#090909", lbl: "Y" },
+        { vec: [0, 0, 24], col: "#6E685F", lbl: "Z" },
+      ];
+      const gOrigin = projectPoint3D(0, 0, 0, camYaw, camPitch);
+      gizmoAxes.forEach((ax) => {
+        const gp = projectPoint3D(ax.vec[0] * 6, ax.vec[1] * 6, ax.vec[2] * 6, camYaw, camPitch);
+        const vx = clamp((gp.sx - gOrigin.sx) * 0.18, -26, 26);
+        const vy = clamp((gp.sy - gOrigin.sy) * 0.18, -26, 26);
+        ctx.strokeStyle = ax.col;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + vx, gy + vy);
+        ctx.stroke();
+        ctx.fillStyle = ax.col;
+        ctx.font = '700 9px "IBM Plex Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText(ax.lbl, gx + vx * 1.32, gy + vy * 1.32 + 3);
+      });
+
+      // 3. Integracion fisica en 3 ejes (x, y, z)
       for (let i = 0; i < bodies.length; i += 1) {
         const b = bodies[i];
-        if (b === dragged) continue;
+        if (b !== dragged) {
+          if (physicsMode === "zero") {
+            b.vx += Math.sin(tNow * 1.05 + i * 1.3) * 0.026;
+            b.vy += Math.cos(tNow * 1.22 + i * 1.7) * 0.021;
+            b.vz += Math.sin(tNow * 0.94 + i * 2.1) * 0.026;
+            b.vx *= 0.991;
+            b.vy *= 0.991;
+            b.vz *= 0.991;
+          } else if (physicsMode === "gravity") {
+            // Orbita axial Kepleriana en (x, z) con oscilacion armonica vertical en y
+            const rXZ = Math.max(45, Math.hypot(b.x, b.z));
+            b.vx += (-b.z / rXZ) * 0.18 - (b.x / rXZ) * 0.04;
+            b.vz += (b.x / rXZ) * 0.18 - (b.z / rXZ) * 0.04;
+            b.vy += (-b.y * 0.0022) + Math.cos(tNow * 1.6 + i) * 0.025;
+            b.vx *= 0.978;
+            b.vy *= 0.985;
+            b.vz *= 0.978;
+          } else {
+            // Vortice sismico 3D hacia el nucleo (0, 0, 0)
+            const d3 = Math.max(38, Math.hypot(b.x, b.y, b.z));
+            b.vx += (-b.x / d3) * 0.34 - (b.z / d3) * 0.24;
+            b.vy += (-b.y / d3) * 0.28;
+            b.vz += (-b.z / d3) * 0.34 + (b.x / d3) * 0.24;
+            b.vx *= 0.972;
+            b.vy *= 0.972;
+            b.vz *= 0.972;
+          }
 
-        if (physicsMode === "gravity") {
-          b.vy += 0.3;
-          b.vx *= 0.99;
-          b.vy *= 0.99;
-        } else if (physicsMode === "zero") {
-          b.vx += Math.sin(performance.now() * 0.0011 + i) * 0.022;
-          b.vy += Math.cos(performance.now() * 0.0013 + i * 1.4) * 0.022;
-          b.vx *= 0.992;
-          b.vy *= 0.992;
-        } else {
-          const dx = W * 0.5 - b.x;
-          const dy = H * 0.5 - b.y;
-          const d = Math.max(40, Math.hypot(dx, dy));
-          b.vx += (dx / d) * 0.28 - (dy / d) * 0.22;
-          b.vy += (dy / d) * 0.28 + (dx / d) * 0.22;
-          b.vx *= 0.975;
-          b.vy *= 0.975;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.z += b.vz;
+
+          if (b.x < -BOUNDS_X) {
+            b.x = -BOUNDS_X;
+            b.vx = Math.abs(b.vx) * 0.84;
+          } else if (b.x > BOUNDS_X) {
+            b.x = BOUNDS_X;
+            b.vx = -Math.abs(b.vx) * 0.84;
+          }
+          if (b.y < -BOUNDS_Y) {
+            b.y = -BOUNDS_Y;
+            b.vy = Math.abs(b.vy) * 0.84;
+          } else if (b.y > BOUNDS_Y) {
+            b.y = BOUNDS_Y;
+            b.vy = -Math.abs(b.vy) * 0.84;
+          }
+          if (b.z < -BOUNDS_Z) {
+            b.z = -BOUNDS_Z;
+            b.vz = Math.abs(b.vz) * 0.84;
+          } else if (b.z > BOUNDS_Z) {
+            b.z = BOUNDS_Z;
+            b.vz = -Math.abs(b.vz) * 0.84;
+          }
         }
 
-        b.x += b.vx;
-        b.y += b.vy;
-        b.hot = Math.max(0, b.hot - 0.018);
-
-        const hw = b.w * 0.5;
-        const hh = b.h * 0.5;
-        if (b.x < hw + 10) {
-          b.x = hw + 10;
-          b.vx = Math.abs(b.vx) * 0.8;
-        } else if (b.x > W - hw - 10) {
-          b.x = W - hw - 10;
-          b.vx = -Math.abs(b.vx) * 0.8;
-        }
-        if (b.y < hh + 32) {
-          b.y = hh + 32;
-          b.vy = Math.abs(b.vy) * 0.8;
-        } else if (b.y > H - hh - 12) {
-          b.y = H - hh - 12;
-          b.vy = -Math.abs(b.vy) * (physicsMode === "gravity" ? 0.62 : 0.8);
-        }
+        b.hot = Math.max(0, b.hot - 0.016);
+        const proj = projectPoint3D(b.x, b.y, b.z, camYaw, camPitch);
+        b.sx = proj.sx;
+        b.sy = proj.sy;
+        b.zCam = proj.zCam;
+        b.scale = proj.scale;
       }
 
-      // Colisiones par-a-par + filamentos Bezier + Sintesis de Sentencia
+      // 4. Colisiones 3D reales en (x, y, z) + filamentos curvos de tension espacial
       for (let i = 0; i < bodies.length; i += 1) {
         for (let j = i + 1; j < bodies.length; j += 1) {
           const a = bodies[i];
           const b = bodies[j];
           const dx = b.x - a.x;
           const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy);
+          const dz = b.z - a.z;
+          const dist3D = Math.hypot(dx, dy, dz);
 
-          if (dist < 265) {
-            const alpha = (1 - dist / 265) * 0.45;
+          if (dist3D < 285) {
+            const avgZ = (a.zCam + b.zCam) * 0.5;
+            const depthFade = clamp((310 - avgZ) / 560, 0.22, 1);
+            const prox = 1 - dist3D / 285;
             const hot = a.hot > 0.2 || b.hot > 0.2;
+            const alpha = prox * 0.52 * depthFade;
             ctx.strokeStyle = hot
-              ? `rgba(210, 31, 43, ${Math.min(0.85, alpha * 1.8)})`
+              ? `rgba(210, 31, 43, ${Math.min(0.88, alpha * 1.9)})`
               : `rgba(9, 9, 9, ${alpha})`;
-            ctx.lineWidth = hot ? 1.6 : 1;
-            const cx = (a.x + b.x) * 0.5;
-            const cy = (a.y + b.y) * 0.5 - 22;
+            ctx.lineWidth = hot ? 1.5 : 0.95;
+            const mid = projectPoint3D(
+              (a.x + b.x) * 0.5,
+              (a.y + b.y) * 0.5 - 18,
+              (a.z + b.z) * 0.5,
+              camYaw,
+              camPitch
+            );
             ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+            ctx.moveTo(a.sx, a.sy);
+            ctx.quadraticCurveTo(mid.sx, mid.sy, b.sx, b.sy);
             ctx.stroke();
           }
 
-          const ox = (a.w + b.w) * 0.48 - Math.abs(dx);
-          const oy = (a.h + b.h) * 0.5 - Math.abs(dy);
-          if (ox > 0 && oy > 0) {
-            const relSpeed = Math.hypot(b.vx - a.vx, b.vy - a.vy);
-            if (ox < oy) {
-              const s = dx >= 0 ? 1 : -1;
-              if (a !== dragged) a.x -= s * ox * 0.5;
-              if (b !== dragged) b.x += s * ox * 0.5;
-              const tmp = a.vx;
-              a.vx = b.vx * 0.85;
-              b.vx = tmp * 0.85;
-            } else {
-              const s = dy >= 0 ? 1 : -1;
-              if (a !== dragged) a.y -= s * oy * 0.5;
-              if (b !== dragged) b.y += s * oy * 0.5;
-              const tmp = a.vy;
-              a.vy = b.vy * 0.85;
-              b.vy = tmp * 0.85;
+          const minDist = 56;
+          if (dist3D < minDist && dist3D > 0.001) {
+            const nx = dx / dist3D;
+            const ny = dy / dist3D;
+            const nz = dz / dist3D;
+            const overlap = minDist - dist3D;
+            if (a !== dragged) {
+              a.x -= nx * overlap * 0.5;
+              a.y -= ny * overlap * 0.5;
+              a.z -= nz * overlap * 0.5;
             }
-
-            if (relSpeed > 2.9 || a === dragged || b === dragged) {
-              registerFusion(a, b, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5);
+            if (b !== dragged) {
+              b.x += nx * overlap * 0.5;
+              b.y += ny * overlap * 0.5;
+              b.z += nz * overlap * 0.5;
+            }
+            const relVx = b.vx - a.vx;
+            const relVy = b.vy - a.vy;
+            const relVz = b.vz - a.vz;
+            const relSpeed = Math.hypot(relVx, relVy, relVz);
+            const sepVel = relVx * nx + relVy * ny + relVz * nz;
+            if (sepVel < 0) {
+              const imp = -sepVel * 0.88;
+              if (a !== dragged) {
+                a.vx -= nx * imp;
+                a.vy -= ny * imp;
+                a.vz -= nz * imp;
+              }
+              if (b !== dragged) {
+                b.vx += nx * imp;
+                b.vy += ny * imp;
+                b.vz += nz * imp;
+              }
+            }
+            if (relSpeed > 2.2 || a === dragged || b === dragged) {
+              registerFusion(a, b, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5);
             }
           }
         }
       }
 
-      // Ondas de fusion
-      for (let i = flashes.length - 1; i >= 0; i -= 1) {
-        const f = flashes[i];
-        f.r += 9;
-        f.alpha *= 0.9;
-        ctx.strokeStyle = `rgba(210, 31, 43, ${f.alpha})`;
-        ctx.lineWidth = 2;
+      // 5. Ondas y salpicaduras caoticas de pintura ancladas en (x, y, z)
+      for (let i = shockRings3D.length - 1; i >= 0; i -= 1) {
+        const sr = shockRings3D[i];
+        sr.r += 7.5;
+        sr.alpha *= 0.89;
+        const p = projectPoint3D(sr.x, sr.y, sr.z, camYaw, camPitch);
+        ctx.strokeStyle = `rgba(210, 31, 43, ${sr.alpha})`;
+        ctx.lineWidth = 1.6 * p.scale;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.arc(p.sx, p.sy, sr.r * p.scale, 0, Math.PI * 2);
         ctx.stroke();
-        if (f.alpha < 0.04) flashes.splice(i, 1);
+        if (sr.alpha < 0.04) shockRings3D.splice(i, 1);
       }
 
-      // Dibujo editorial de cada bloque
-      bodies.forEach((b) => {
+      for (let i = splatters3D.length - 1; i >= 0; i -= 1) {
+        const sp = splatters3D[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.z += sp.vz;
+        sp.vx *= 0.91;
+        sp.vy *= 0.91;
+        sp.vz *= 0.91;
+        sp.life -= sp.decay;
+        if (sp.life <= 0.02) {
+          splatters3D.splice(i, 1);
+          continue;
+        }
+        const p = projectPoint3D(sp.x, sp.y, sp.z, camYaw, camPitch);
+        const col = sp.crimson
+          ? `rgba(210, 31, 43, ${Math.min(0.92, sp.life * 1.1)})`
+          : `rgba(15, 14, 14, ${Math.min(0.85, sp.life)})`;
         ctx.save();
-        ctx.translate(b.x, b.y);
-        const isCrimson = b.role === "crimson" || b.hot > 0.35;
-        const isPaper = b.role === "paper" && !isCrimson;
+        ctx.translate(p.sx, p.sy);
+        ctx.rotate(sp.angle);
+        if (sp.streak) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1, sp.size * 0.42 * p.scale);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-sp.size * 1.8 * p.scale, 0);
+          ctx.lineTo(sp.size * 1.8 * p.scale, 0);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(0.9, sp.size * 0.55 * p.scale), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
-        ctx.fillStyle = isCrimson ? "#D21F2B" : isPaper ? "#FFFFFF" : "#090909";
-        ctx.fillRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
+      // 6. Dibujo back-to-front (mayor zCam al fondo -> menor zCam al frente) de Nodos + Texto Flotante
+      const depthSorted = [...bodies].sort((a, b) => b.zCam - a.zCam);
+      depthSorted.forEach((b) => {
+        const sc = b.scale;
+        const depthAlpha = clamp((340 - b.zCam) / 560, 0.36, 1.0);
+        const isCrimson = b.role === "crimson" || b.hot > 0.32;
+        const isHollow = b.role === "paper" && !isCrimson;
+        const isFocus = b === dragged || b === hoveredNode;
+        const mainColor = isCrimson ? "#D21F2B" : "#090909";
 
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "#090909";
-        ctx.strokeRect(-b.w * 0.5, -b.h * 0.5, b.w, b.h);
+        ctx.save();
+        ctx.globalAlpha = isFocus ? 1 : depthAlpha;
 
-        ctx.fillStyle = isPaper ? "#090909" : "#F3F1EB";
-        ctx.font = '700 21px "Anton", Impact, sans-serif';
-        ctx.textAlign = "center";
+        // A. Cruz arquitectonica (+) de registro KVS detras del nucleo
+        drawKvsCrosshair(
+          b.sx,
+          b.sy,
+          (14 + b.hot * 6) * sc,
+          b.crossAngle + b.hot * 0.25,
+          isCrimson ? "#D21F2B" : "#090909",
+          (isFocus ? 0.65 : 0.34) * depthAlpha
+        );
+
+        // B. Anillo orbital fino cuando el nodo esta activo, hueco o en primer plano
+        if (isFocus || isHollow || b.hot > 0.1) {
+          ctx.strokeStyle = isCrimson ? "#D21F2B" : "rgba(9, 9, 9, 0.55)";
+          ctx.lineWidth = (isFocus ? 1.5 : 1) * Math.max(0.75, sc);
+          ctx.beginPath();
+          ctx.arc(b.sx, b.sy, (b.r + 5.5 + b.hot * 4) * sc, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // C. Nucleo escultorico organico de pigmento/tinta + micro-gotas satelite (cero rectangulos)
+        const coreR = b.r * sc * (1 + b.hot * 0.22);
+        ctx.fillStyle = isHollow ? "#FBF9F4" : mainColor;
+        ctx.strokeStyle = mainColor;
+        ctx.lineWidth = Math.max(1.2, 1.6 * sc);
+        ctx.beginPath();
+        b.lobes.forEach((lb, idx) => {
+          const rr = coreR * lb.rFactor;
+          const lx = b.sx + Math.cos(lb.ang) * rr;
+          const ly = b.sy + Math.sin(lb.ang) * rr;
+          if (idx === 0) ctx.moveTo(lx, ly);
+          else ctx.lineTo(lx, ly);
+        });
+        ctx.closePath();
+        ctx.fill();
+        if (isHollow) ctx.stroke();
+
+        // Punto central vivo en nodos huecos
+        if (isHollow) {
+          ctx.fillStyle = "#090909";
+          ctx.beginPath();
+          ctx.arc(b.sx, b.sy, Math.max(2, 2.8 * sc), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Micro-gotas de salpicadura alrededor del nodo
+        ctx.fillStyle = mainColor;
+        b.satellites.forEach((sat) => {
+          const sxDot = b.sx + Math.cos(sat.ang) * sat.dist * sc;
+          const syDot = b.sy + Math.sin(sat.ang) * sat.dist * sc;
+          ctx.beginPath();
+          ctx.arc(sxDot, syDot, Math.max(0.8, sat.r * sc), 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // D. Tipografia flotante libre al lado del nodo + coordenadas reales (x, y, z)
+        const flipLeft = b.sx > W - 185;
+        const dir = flipLeft ? -1 : 1;
+        const armX = b.sx + dir * (coreR + 6 * sc);
+        const labelX = b.sx + dir * (coreR + 18 * sc);
+        const labelY = b.sy - 5 * sc;
+
+        ctx.strokeStyle = isCrimson ? "rgba(210, 31, 43, 0.62)" : "rgba(9, 9, 9, 0.42)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(armX, b.sy);
+        ctx.lineTo(labelX - dir * 4 * sc, labelY);
+        ctx.stroke();
+
+        const fontPx = clamp(Math.round(22 * sc), 13, 33);
+        ctx.font = `700 ${fontPx}px "Anton", Impact, sans-serif`;
+        ctx.textAlign = flipLeft ? "right" : "left";
         ctx.textBaseline = "middle";
-        ctx.fillText(b.text, 0, 1);
+
+        // Halo sutil de papel detras de las letras para legibilidad limpia en cruces 3D sin cajas
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(2.5, 3.6 * sc);
+        ctx.strokeStyle = "rgba(243, 240, 232, 0.88)";
+        ctx.strokeText(b.text, labelX, labelY);
+
+        ctx.fillStyle = isCrimson ? "#D21F2B" : "#090909";
+        ctx.fillText(b.text, labelX, labelY);
+
+        const textW = ctx.measureText(b.text).width;
+        const coordFontPx = clamp(Math.round(8.8 * sc), 7, 11);
+        ctx.font = `500 ${coordFontPx}px "IBM Plex Mono", monospace`;
+        ctx.fillStyle = isCrimson ? "rgba(180, 22, 32, 0.82)" : "rgba(9, 9, 9, 0.52)";
+        const coordStr = `${formatCoord(b.x)} · ${formatCoord(b.y)} · ${formatCoord(b.z)}`;
+        ctx.fillText(coordStr, labelX, labelY + fontPx * 0.64);
+
+        // Trazo corto de subrayado editorial KVS bajo la coordenada
+        const tickLen = Math.min(textW, 24 * sc);
+        ctx.fillStyle = isCrimson ? "#D21F2B" : "rgba(9, 9, 9, 0.35)";
+        ctx.fillRect(
+          flipLeft ? labelX - tickLen : labelX,
+          labelY + fontPx * 0.64 + coordFontPx * 0.72,
+          tickLen,
+          Math.max(1, 1.4 * sc)
+        );
+
+        b.labelBox = {
+          x: flipLeft ? labelX - textW - 6 : labelX - 4,
+          y: labelY - fontPx * 0.58,
+          w: textW + 10,
+          h: fontPx * 1.35 + coordFontPx,
+        };
+
         ctx.restore();
       });
     }
@@ -1328,6 +1803,7 @@ function initCollagePress() {
   const cutoutBtns = qsa("[data-poster-cutout]");
   const customCutoutBtn = qs("#poster-custom-cutout-btn");
   const slashBtn = qs("#poster-slash-toggle");
+  const gestureCycleBtn = qs("#poster-gesture-cycle");
   const tapeBtn = qs("#poster-tape-toggle");
   const censorBtn = qs("#poster-censor-btn");
   const randomBtn = qs("#poster-random-btn");
@@ -1337,21 +1813,31 @@ function initCollagePress() {
 
   const ctx = canvas.getContext("2d");
 
+  const GESTURE_VARIANTS = [
+    { roman: "I", src: "./assets/v17/gesture-slash-01.webp", w: 430, h: 538, angle: -0.04 },
+    { roman: "II", src: "./assets/v17/gesture-slash-02.webp", w: 416, h: 520, angle: 0.02 },
+    { roman: "III", src: "./assets/v17/gesture-slash-03.webp", w: 436, h: 545, angle: -0.03 },
+    { roman: "IV", src: "./assets/v17/gesture-slash-04.webp", w: 418, h: 522, angle: 0.04 },
+  ];
+
   let theme = "chalk"; // "chalk" | "obsidian" | "crimson"
   let activeCutoutKey = "trio";
   let showSlash = true;
+  let gestureIdx = 1; // Cruz abrupta X / Espatula real por defecto para contraste inmediato con el retrato
   let showTape = true;
   let showCensor = false;
   let sentenceIdx = 0;
 
   const loadedImages = {};
+  const gestureImages = [];
+  const cornerBleedImg = new Image();
   let customImageObj = null;
 
   // Posiciones normalizadas (600x800 base) de las capas arrastrables en la mesa de collage
   const layers = {
-    photo: { x: 250, y: 128, w: 304, h: 360 },
-    slash: { x: 310, y: 315, angle: -0.34 },
-    text: { x: 46, y: 515 },
+    photo: { x: 244, y: 126, w: 308, h: 364 },
+    slash: { x: 325, y: 318 },
+    text: { x: 46, y: 518 },
     censor: { x: 48, y: 468, w: 280, h: 34 },
   };
 
@@ -1369,6 +1855,22 @@ function initCollagePress() {
   };
 
   Object.entries(COLLAGE_CUTOUTS).forEach(([k, cfg]) => loadCutoutImage(k, cfg.src));
+
+  GESTURE_VARIANTS.forEach((gv, idx) => {
+    const gImg = new Image();
+    gImg.onload = () => {
+      gestureImages[idx] = gImg;
+      renderArtboard(ctx, canvas.width, canvas.height);
+    };
+    gImg.src = gv.src;
+  });
+
+  cornerBleedImg.onload = () => renderArtboard(ctx, canvas.width, canvas.height);
+  cornerBleedImg.src = "./assets/v17/gesture-bleed-corner.webp";
+
+  if (gestureCycleBtn) {
+    gestureCycleBtn.textContent = `Gesto [${GESTURE_VARIANTS[gestureIdx].roman}/IV]`;
+  }
 
   function drawCoverPhoto(g, img, x, y, w, h) {
     const iw = img.naturalWidth || img.width || 1;
@@ -1406,51 +1908,116 @@ function initCollagePress() {
     return lines.slice(0, 5);
   }
 
+  function drawTornArchivalTape(g, tx, ty, rot, halfW = 50, halfH = 13) {
+    g.save();
+    g.translate(tx, ty);
+    g.rotate(rot);
+    g.beginPath();
+    g.moveTo(-halfW, -halfH);
+    g.lineTo(halfW, -halfH);
+    // Borde derecho rasgado con dientes irregulares de papel
+    for (let y = -halfH; y <= halfH; y += 4.2) {
+      const jag = Math.sin(y * 1.9) * 3.2 + Math.cos(y * 3.1) * 1.6;
+      g.lineTo(halfW + jag, y);
+    }
+    g.lineTo(-halfW, halfH);
+    // Borde izquierdo rasgado
+    for (let y = halfH; y >= -halfH; y -= 4.2) {
+      const jag = Math.cos(y * 2.1) * 3.2 - Math.sin(y * 2.9) * 1.5;
+      g.lineTo(-halfW + jag, y);
+    }
+    g.closePath();
+    g.fillStyle = "rgba(229, 222, 206, 0.84)";
+    g.fill();
+    g.strokeStyle = "rgba(9, 9, 9, 0.16)";
+    g.lineWidth = 0.8;
+    g.stroke();
+
+    // Pliegues internos sutiles de cinta adhesiva envejecida
+    g.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    g.beginPath();
+    g.moveTo(-halfW + 8, -3);
+    g.lineTo(halfW - 10, 2);
+    g.stroke();
+    g.restore();
+  }
+
+  function drawPosterCrosshair(g, cx, cy, len, angle, col) {
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(angle);
+    g.strokeStyle = col;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(-len * 1.3, 0);
+    g.lineTo(len, 0);
+    g.moveTo(0, -len);
+    g.lineTo(0, len * 1.25);
+    g.stroke();
+    g.restore();
+  }
+
   function renderArtboard(g, W, H) {
     const scale = W / 600;
     g.save();
     g.scale(scale, scale);
 
     const palettes = {
-      chalk: { bg: "#F3F1EB", ink: "#090909", accent: "#D21F2B", sub: "#3F3B36", frameBg: "#090909" },
-      obsidian: { bg: "#090909", ink: "#F3F1EB", accent: "#D21F2B", sub: "#B8B2A8", frameBg: "#1A1816" },
-      crimson: { bg: "#B8141E", ink: "#F3F1EB", accent: "#090909", sub: "#F3F1EB", frameBg: "#090909" },
+      chalk: { bg: "#F2EFE8", ink: "#090909", accent: "#D21F2B", sub: "#3F3B36", hairline: "rgba(9,9,9,0.24)" },
+      obsidian: { bg: "#090909", ink: "#F3F1EB", accent: "#D21F2B", sub: "#B8B2A8", hairline: "rgba(243,241,235,0.22)" },
+      crimson: { bg: "#B3131D", ink: "#F3F1EB", accent: "#090909", sub: "#F3F1EB", hairline: "rgba(9,9,9,0.34)" },
     };
     const pal = palettes[theme] || palettes.chalk;
 
-    // 1. Fondo de papel con micro-textura editorial V08
+    // 1. Soporte de papel mineral crudo con grano organico
     g.fillStyle = pal.bg;
     g.fillRect(0, 0, 600, 800);
 
-    g.fillStyle = theme === "chalk" ? "rgba(9,9,9,0.055)" : "rgba(243,241,235,0.05)";
-    for (let i = 0; i < 420; i += 1) {
+    g.fillStyle = theme === "chalk" ? "rgba(9,9,9,0.05)" : "rgba(243,241,235,0.048)";
+    for (let i = 0; i < 480; i += 1) {
       const px = (i * 97) % 600;
       const py = (i * 151) % 800;
       g.fillRect(px, py, (i % 2) + 1, 1);
     }
 
-    // Marco fino 1px
-    g.strokeStyle = theme === "chalk" ? "rgba(9,9,9,0.22)" : "rgba(243,241,235,0.24)";
-    g.lineWidth = 1;
-    g.strokeRect(22, 22, 556, 756);
+    // Sangrado real de pintura seca en el margen superior derecho (estilo KVS V11_2 p05/p08)
+    if (cornerBleedImg.complete && cornerBleedImg.naturalWidth > 0 && theme !== "crimson") {
+      g.save();
+      g.globalAlpha = theme === "obsidian" ? 0.72 : 0.86;
+      g.drawImage(cornerBleedImg, 408, 0, 192, 149);
+      g.restore();
+    }
 
-    // 2. Emblema superior V08 [ S I C ] con I roja
-    g.font = '700 26px "IBM Plex Mono", monospace';
+    // Ejes arquitectonicos abiertos de 1px + cruces (+) de registro (sin caja cerrada de 4 lados)
+    g.strokeStyle = pal.hairline;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(44, 86);
+    g.lineTo(556, 86);
+    g.moveTo(36, 118);
+    g.lineTo(36, 488);
+    g.stroke();
+
+    drawPosterCrosshair(g, 36, 86, 8, -0.1, pal.accent);
+    drawPosterCrosshair(g, 556, 496, 9, 0.14, pal.hairline);
+
+    // 2. Emblema superior [ S I C ] con I roja
+    g.font = '700 25px "IBM Plex Mono", monospace';
     g.textBaseline = "top";
     g.textAlign = "left";
     g.fillStyle = pal.ink;
-    g.fillText("[ S", 44, 44);
+    g.fillText("[ S", 44, 42);
     g.fillStyle = theme === "crimson" ? "#090909" : "#D21F2B";
-    g.fillText("I", 107, 44);
+    g.fillText("I", 105, 42);
     g.fillStyle = pal.ink;
-    g.fillText("C ]", 132, 44);
+    g.fillText("C ]", 129, 42);
 
     g.font = '600 10px "IBM Plex Mono", monospace';
     g.fillStyle = pal.sub;
     g.textAlign = "right";
-    g.fillText("SERIE ARCHIVO // PEREIRA", 556, 52);
+    g.fillText("TRACE / ARCHIVE // PEREIRA", 556, 50);
 
-    // 3. Recorte fotografico B/N en marco de plata/gelatina (arrastrable)
+    // 3. Recorte fotografico B/N en plata gelatina (sin marco pesado cuadrado)
     const activeImg =
       activeCutoutKey === "custom" && customImageObj
         ? customImageObj
@@ -1459,62 +2026,36 @@ function initCollagePress() {
     const ph = layers.photo;
     if (activeImg) {
       g.save();
-      g.fillStyle = pal.frameBg;
-      g.fillRect(ph.x - 6, ph.y - 6, ph.w + 12, ph.h + 12);
+      g.fillStyle = "rgba(9, 9, 9, 0.16)";
+      g.fillRect(ph.x + 7, ph.y + 9, ph.w, ph.h);
       drawCoverPhoto(g, activeImg, ph.x, ph.y, ph.w, ph.h);
-
-      // Borde de desgaste de cuarto oscuro
-      g.strokeStyle = theme === "chalk" ? "#090909" : "rgba(243,241,235,0.55)";
-      g.lineWidth = 1.5;
-      g.strokeRect(ph.x, ph.y, ph.w, ph.h);
       g.restore();
     }
 
-    // 4. Tiras de cinta de enmascarar (masking tape V08)
+    // 4. Cinta de archivo con bordes rasgados reales
     if (showTape) {
-      const drawTape = (tx, ty, rot) => {
-        g.save();
-        g.translate(tx, ty);
-        g.rotate(rot);
-        g.fillStyle = "rgba(232, 225, 208, 0.86)";
-        g.fillRect(-46, -12, 92, 24);
-        g.strokeStyle = "rgba(9, 9, 9, 0.22)";
-        g.lineWidth = 1;
-        g.strokeRect(-46, -12, 92, 24);
-        g.restore();
-      };
-      drawTape(ph.x + 48, ph.y - 4, -0.09);
-      drawTape(ph.x + ph.w - 36, ph.y + ph.h + 2, 0.11);
+      drawTornArchivalTape(g, ph.x + 52, ph.y - 3, -0.08, 50, 12);
+      drawTornArchivalTape(g, ph.x + ph.w - 42, ph.y + ph.h + 1, 0.1, 46, 11);
     }
 
-    // 5. Trazo escultorico impasto rojo diagonal (arrastrable)
+    // 5. Gesto real fotografiado de espatula, brocha seca y salpicadura KVS V11_2 (arrastrable)
     if (showSlash) {
-      g.save();
-      g.translate(layers.slash.x, layers.slash.y);
-      g.rotate(layers.slash.angle);
-      const slashCol = theme === "crimson" ? "#090909" : "#D21F2B";
-      g.fillStyle = slashCol;
-      g.beginPath();
-      g.moveTo(-195, -20);
-      g.quadraticCurveTo(-20, -32, 195, -10);
-      g.lineTo(182, 24);
-      g.quadraticCurveTo(10, 14, -204, 18);
-      g.closePath();
-      g.fill();
-
-      // Crestas secas de cerda
-      g.strokeStyle = theme === "crimson" ? "rgba(243,241,235,0.25)" : "rgba(255,190,185,0.32)";
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(-170, -8);
-      g.lineTo(168, 2);
-      g.moveTo(-140, 6);
-      g.lineTo(145, 13);
-      g.stroke();
-      g.restore();
+      const gv = GESTURE_VARIANTS[gestureIdx] || GESTURE_VARIANTS[0];
+      const gImg = gestureImages[gestureIdx] || gestureImages[0];
+      if (gImg && gImg.complete && gImg.naturalWidth > 0) {
+        g.save();
+        g.translate(layers.slash.x, layers.slash.y);
+        g.rotate(gv.angle);
+        if (theme === "crimson") {
+          g.globalCompositeOperation = "multiply";
+          g.globalAlpha = 0.92;
+        }
+        g.drawImage(gImg, -gv.w * 0.5, -gv.h * 0.5, gv.w, gv.h);
+        g.restore();
+      }
     }
 
-    // 6. Bloque tipografico condensado V08 (arrastrable)
+    // 6. Bloque tipografico condensado abierto (arrastrable)
     const rawHeadline = (textInput?.value || "UNA IDEA NO PESA HASTA QUE TOCA ALGO.").trim().toUpperCase();
     g.font = '700 54px "Anton", Impact, sans-serif';
     g.textAlign = "left";
@@ -1526,9 +2067,9 @@ function initCollagePress() {
       g.fillText(ln, layers.text.x, layers.text.y + idx * lineH);
     });
 
-    // Barra de eje V08 bajo el titular
+    // Barra de eje KVS bajo el titular
     g.fillStyle = pal.accent;
-    g.fillRect(layers.text.x, layers.text.y + lines.length * lineH + 10, 44, 4);
+    g.fillRect(layers.text.x, layers.text.y + lines.length * lineH + 10, 42, 3.5);
 
     // 7. Barra de censura tactica opcional (arrastrable)
     if (showCensor) {
@@ -1539,21 +2080,21 @@ function initCollagePress() {
       g.fillText("[ EVIDENCIA INTERVENIDA ]", layers.censor.x + 12, layers.censor.y + 11);
     }
 
-    // 8. Colofon inferior
-    g.strokeStyle = pal.ink;
-    g.lineWidth = 1.5;
+    // 8. Colofon inferior con hilo arquitectonico de 1px
+    g.strokeStyle = pal.hairline;
+    g.lineWidth = 1;
     g.beginPath();
-    g.moveTo(44, 732);
-    g.lineTo(556, 732);
+    g.moveTo(44, 734);
+    g.lineTo(556, 734);
     g.stroke();
 
     const subText = (subInput?.value || "PEREIRA · SENTENCE IN CONFLICT").trim().toUpperCase();
     g.fillStyle = pal.ink;
-    g.font = '700 11px "IBM Plex Mono", monospace';
+    g.font = '700 10.5px "IBM Plex Mono", monospace';
     g.textAlign = "left";
-    g.fillText(subText, 44, 746);
+    g.fillText(subText, 44, 748);
     g.textAlign = "right";
-    g.fillText("[ S I C ] · 2026", 556, 746);
+    g.fillText("[ S I C ] · 2026", 556, 748);
 
     g.restore();
   }
@@ -1581,7 +2122,7 @@ function initCollagePress() {
       draggingLayer = "censor";
       dragOffsetX = layers.censor.x - pt.x;
       dragOffsetY = layers.censor.y - pt.y;
-    } else if (showSlash && Math.hypot(pt.x - layers.slash.x, pt.y - layers.slash.y) < 120) {
+    } else if (showSlash && Math.hypot(pt.x - layers.slash.x, pt.y - layers.slash.y) < 132) {
       draggingLayer = "slash";
       dragOffsetX = layers.slash.x - pt.x;
       dragOffsetY = layers.slash.y - pt.y;
@@ -1657,6 +2198,16 @@ function initCollagePress() {
   slashBtn?.addEventListener("click", () => {
     showSlash = !showSlash;
     slashBtn.setAttribute("aria-pressed", String(showSlash));
+    refreshPreview();
+  });
+
+  gestureCycleBtn?.addEventListener("click", () => {
+    gestureIdx = (gestureIdx + 1) % GESTURE_VARIANTS.length;
+    showSlash = true;
+    slashBtn?.setAttribute("aria-pressed", "true");
+    gestureCycleBtn.textContent = `Gesto [${GESTURE_VARIANTS[gestureIdx].roman}/IV]`;
+    session.enableSfxNow();
+    session.sfx.playBrushLoad(0.72);
     refreshPreview();
   });
 
@@ -1763,11 +2314,108 @@ function initDarkroom() {
   let activeLabel = "TRÍO EN SHUFFLE";
   let stream = null;
   let filterMode = "atkinson"; // "atkinson" | "halftone" | "duotone" | "noir"
-  let markupTool = "fault"; // "fault" | "censor"
+  let markupTool = "fault"; // "fault" (Brocha Caotica) | "stamp" (Gesto Espatula) | "censor"
   let threshold = 52;
-  let marks = []; // { type: "fault"|"censor", x0, y0, x1, y1 }
+  let marks = [];
   let drawingMark = null;
   let camRaf = 0;
+  let markSeedCounter = 1;
+  let nextStampIdx = 0;
+
+  const darkroomStamps = [
+    "./assets/v17/gesture-slash-01.webp",
+    "./assets/v17/gesture-slash-02.webp",
+    "./assets/v17/gesture-slash-03.webp",
+    "./assets/v17/gesture-slash-04.webp",
+  ].map((url) => {
+    const im = new Image();
+    im.onload = () => {
+      if (marks.length > 0) renderDevelopedFrame();
+    };
+    im.src = url;
+    return im;
+  });
+
+  function drawChaoticDryBrushStroke(g, mk) {
+    const pts = mk.points && mk.points.length >= 2 ? mk.points : [{ x: mk.x0, y: mk.y0 }, { x: mk.x1, y: mk.y1 }];
+    const seed = mk.seed || 1;
+    const bristleCount = 22;
+
+    g.save();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+
+    // 22 filamentos de cerda seca con presion variable, saltos de abrasion y mezcla sangre-de-toro / bermellon / carbon
+    for (let b = 0; b < bristleCount; b += 1) {
+      const spreadNorm = (b / (bristleCount - 1)) * 2 - 1;
+      const spreadPx = spreadNorm * 16 + Math.sin(b * 3.1 + seed) * 3.2;
+      const toneMod = (b * 7 + seed * 3) % 12;
+      g.strokeStyle =
+        toneMod === 0
+          ? "rgba(9, 9, 9, 0.84)"
+          : toneMod < 4
+            ? "rgba(92, 6, 11, 0.9)"
+            : toneMod < 10
+              ? "rgba(210, 31, 43, 0.92)"
+              : "rgba(235, 42, 50, 0.85)";
+      const baseW = (1 - Math.abs(spreadNorm) * 0.55) * (1.4 + ((b * 11 + seed) % 5) * 0.72);
+      g.lineWidth = Math.max(0.9, baseW);
+
+      let pathOpen = false;
+      g.beginPath();
+      for (let i = 0; i < pts.length; i += 1) {
+        const p = pts[i];
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(pts.length - 1, i + 1)];
+        const tx = next.x - prev.x;
+        const ty = next.y - prev.y;
+        const len = Math.max(0.001, Math.hypot(tx, ty));
+        const nx = -ty / len;
+        const ny = tx / len;
+
+        const progress = i / Math.max(1, pts.length - 1);
+        // Abrasion de brocha seca hacia la cola y en cerdas exteriores
+        const drySkip =
+          progress > 0.62 &&
+          Math.abs(spreadNorm) > 0.35 &&
+          Math.sin(i * 1.9 + b * 2.7 + seed) > 0.25;
+
+        const wobble = Math.sin(i * 0.85 + b * 1.4 + seed) * 2.4;
+        const bx = p.x + nx * (spreadPx * (1 - progress * 0.28) + wobble);
+        const by = p.y + ny * (spreadPx * (1 - progress * 0.28) + wobble);
+
+        if (drySkip) {
+          pathOpen = false;
+        } else if (!pathOpen) {
+          g.moveTo(bx, by);
+          pathOpen = true;
+        } else {
+          g.lineTo(bx, by);
+        }
+      }
+      g.stroke();
+    }
+
+    // Salpicaduras cineticas deterministas a lo largo de la trayectoria
+    for (let i = 0; i < pts.length; i += 2) {
+      const p = pts[i];
+      const prev = pts[Math.max(0, i - 1)];
+      const spd = Math.hypot(p.x - prev.x, p.y - prev.y);
+      const hash = Math.abs(Math.sin(i * 12.9898 + seed * 78.233));
+      if (hash > 0.34) {
+        const ang = hash * Math.PI * 2 + i * 0.7;
+        const dist = 10 + (hash * 34) + Math.min(28, spd * 0.65);
+        const sx = p.x + Math.cos(ang) * dist;
+        const sy = p.y + Math.sin(ang) * dist;
+        const rad = 1.1 + ((i * 5 + seed) % 5) * 0.85;
+        g.fillStyle = (i + seed) % 5 === 0 ? "rgba(9, 9, 9, 0.86)" : "rgba(210, 31, 43, 0.9)";
+        g.beginPath();
+        g.arc(sx, sy, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
 
   const stopCamera = () => {
     if (camRaf) cancelAnimationFrame(camRaf);
@@ -1915,16 +2563,27 @@ function initDarkroom() {
       ctx.putImageData(hi, 0, 0);
     }
 
-    // Dibujar marcas de intervencion trazadas directamente por el usuario
+    // Dibujar marcas caoticas de intervencion trazadas directamente por el usuario
     const allMarks = drawingMark ? [...marks, drawingMark] : marks;
     allMarks.forEach((mk) => {
       if (mk.type === "fault") {
-        ctx.strokeStyle = "#D21F2B";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(mk.x0, mk.y0);
-        ctx.lineTo(mk.x1, mk.y1);
-        ctx.stroke();
+        ctx.imageSmoothingEnabled = true;
+        drawChaoticDryBrushStroke(ctx, mk);
+      } else if (mk.type === "stamp") {
+        const stampImg = darkroomStamps[mk.stampIdx % darkroomStamps.length];
+        if (stampImg && stampImg.complete && stampImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          const cx = (mk.x0 + mk.x1) * 0.5;
+          const cy = (mk.y0 + mk.y1) * 0.5;
+          const dragDist = Math.hypot(mk.x1 - mk.x0, mk.y1 - mk.y0);
+          const span = clamp(180 + dragDist * 1.15, 210, 480);
+          const rot = dragDist > 18 ? Math.atan2(mk.y1 - mk.y0, mk.x1 - mk.x0) + 0.45 : 0;
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.drawImage(stampImg, -span * 0.4, -span * 0.5, span * 0.8, span);
+          ctx.restore();
+        }
       } else {
         const rx = Math.min(mk.x0, mk.x1);
         const ry = Math.min(mk.y0, mk.y1);
@@ -1972,7 +2631,21 @@ function initDarkroom() {
   canvas.addEventListener("pointerdown", (e) => {
     session.enableSfxNow();
     const pt = getCanvasPt(e);
-    drawingMark = { type: markupTool, x0: pt.x, y0: pt.y, x1: pt.x + 8, y1: pt.y + 8 };
+    markSeedCounter += 1;
+    const stampIdx = nextStampIdx;
+    if (markupTool === "stamp") {
+      nextStampIdx = (nextStampIdx + 1) % darkroomStamps.length;
+    }
+    drawingMark = {
+      type: markupTool,
+      seed: markSeedCounter,
+      stampIdx,
+      x0: pt.x,
+      y0: pt.y,
+      x1: pt.x + 12,
+      y1: pt.y + 8,
+      points: [{ x: pt.x, y: pt.y }],
+    };
     canvas.setPointerCapture?.(e.pointerId);
     renderDevelopedFrame();
   });
@@ -1982,6 +2655,10 @@ function initDarkroom() {
     const pt = getCanvasPt(e);
     drawingMark.x1 = pt.x;
     drawingMark.y1 = pt.y;
+    const last = drawingMark.points[drawingMark.points.length - 1];
+    if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 4) {
+      drawingMark.points.push({ x: pt.x, y: pt.y });
+    }
     renderDevelopedFrame();
   });
 

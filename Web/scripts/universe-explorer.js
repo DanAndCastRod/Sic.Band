@@ -74,16 +74,15 @@ const GALLERY_CANVAS_SPECS = [
     key: "francisco",
     label: "01 · Francisco",
     title: "BASTIDOR I · FRANCISCO VALENCIA",
-    tag: "BAJO DE 5 CUERDAS · PLATA GELATINA E IMPASTO",
-    copy: "Fotografía monumental en haluro de plata suspendida sobre la vía derecha, atravesada por una carga diagonal de acrílico bermellón húmedo con marca estarcida S | C.",
+    tag: "BAJO DE 5 CUERDAS · PLATA GELATINA Y MATERIA REAL",
+    copy: "Fotografía monumental en haluro de plata suspendida sobre la vía derecha, intervenida por carga diagonal de espátula bermellón, arrastre de cerda seca, salpicadura real y estarcido S | C.",
     photo: "./assets/v17/live-francisco-bajo-960.webp",
+    gestureColor: "./assets/v17/gesture-slash-01.webp",
+    gestureBump: "./assets/v17/gesture-slash-01-bump.webp",
     trackKey: "uroboros",
     z: 1.75,
     w: 2.1,
     h: 2.76,
-    slashAngle: 0.6,
-    slashScale: 1.0,
-    withSicStencil: true,
     target: [3.25, 2.06, 1.75],
     orbit: { yaw: -1.16, pitch: 0.04, dist: 4.05 },
   },
@@ -91,16 +90,15 @@ const GALLERY_CANVAS_SPECS = [
     key: "juan",
     label: "02 · Juan Pablo",
     title: "BASTIDOR II · JUAN PABLO HURTADO",
-    tag: "ATAQUE DE BATERÍA · PLATA GELATINA E IMPASTO",
-    copy: "Segundo gran lienzo suspendido por cables tensores de acero. El relieve tridimensional de espátula roja responde a la luz rasante cenital y oscila físicamente.",
+    tag: "ATAQUE DE BATERÍA · PLATA GELATINA Y MATERIA REAL",
+    copy: "Segundo gran lienzo suspendido por cables tensores de acero. Cruz violenta de espátula bermellón, carbón seco y esquirlas de pigmento con relieve tridimensional bajo luz cenital.",
     photo: "./assets/v17/live-juan-ataque-760.webp",
+    gestureColor: "./assets/v17/gesture-slash-02.webp",
+    gestureBump: "./assets/v17/gesture-slash-02-bump.webp",
     trackKey: "animal",
     z: -0.92,
     w: 2.08,
     h: 2.74,
-    slashAngle: -0.44,
-    slashScale: 0.96,
-    withSicStencil: false,
     target: [3.25, 2.06, -0.92],
     orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
   },
@@ -108,16 +106,15 @@ const GALLERY_CANVAS_SPECS = [
     key: "daniel",
     label: "03 · Daniel",
     title: "BASTIDOR III · DANIEL CASTAÑEDA",
-    tag: "VOZ Y GUITARRA · PLATA GELATINA E IMPASTO",
-    copy: "Tercer bastidor en suspensión sobre el foso ferroviario derecho. Contraste de cuarto oscuro cortado por crestas húmedas de bermellón en relieve.",
+    tag: "VOZ Y GUITARRA · PLATA GELATINA Y MATERIA REAL",
+    copy: "Tercer bastidor en suspensión sobre el foso ferroviario derecho. Abrasión de brocha seca, fricción de carbón y barrido diagonal de pigmento rojo sobre plata gelatina.",
     photo: "./assets/v17/live-daniel-4750-760.webp",
+    gestureColor: "./assets/v17/gesture-slash-03.webp",
+    gestureBump: "./assets/v17/gesture-slash-03-bump.webp",
     trackKey: "mssWhite",
     z: -3.48,
     w: 2.04,
     h: 2.7,
-    slashAngle: 0.56,
-    slashScale: 0.94,
-    withSicStencil: false,
     target: [3.25, 2.06, -3.48],
     orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
   },
@@ -125,16 +122,15 @@ const GALLERY_CANVAS_SPECS = [
     key: "trio",
     label: "04 · Trío",
     title: "BASTIDOR IV · TRÍO EN DIRECTO",
-    tag: "FORMACIÓN PEREIRA · PLATA GELATINA E IMPASTO",
-    copy: "Cuarto lienzo al fondo de la galería suspendida: Daniel, Juan Pablo y Francisco en tarima antes de disolverse en la bruma chiaroscuro.",
+    tag: "FORMACIÓN PEREIRA · PLATA GELATINA Y MATERIA REAL",
+    copy: "Cuarto lienzo al fondo de la galería suspendida: Daniel, Juan Pablo y Francisco atravesados por fractura vertical-diagonal de espátula y salpicadura orgánica.",
     photo: "./assets/v17/banda-shuffle-stage.webp",
+    gestureColor: "./assets/v17/gesture-slash-04.webp",
+    gestureBump: "./assets/v17/gesture-slash-04-bump.webp",
     trackKey: "desdeSol",
     z: -5.98,
     w: 2.02,
     h: 2.66,
-    slashAngle: -0.52,
-    slashScale: 0.92,
-    withSicStencil: false,
     target: [3.25, 2.06, -5.98],
     orbit: { yaw: -1.16, pitch: 0.05, dist: 4.1 },
   },
@@ -574,125 +570,30 @@ function loadSilverGelatinTexture(url, onReady) {
 }
 
 /**
- * Brochazo impasto organico de oleo/acrilico sangre de toro con cabeza redondeada de carga espesa,
- * surcos oscuros chiaroscuro entre cerdas y puntas rasgadas de cerda seca (fiel a Propuesta C).
+ * Desplaza los vertices en +Z de la malla de pintura segun el mapa de altura real
+ * de las cargas de espatula, cerda seca y salpicadura fotografiados.
  */
-function createBristleImpastoTextures({
-  withSicStencil = false,
-  slashAngle = 0,
-  seed = 1,
-} = {}) {
-  const W = 896;
-  const H = 320;
-  const colCanvas = document.createElement("canvas");
-  colCanvas.width = W;
-  colCanvas.height = H;
-  const cg = colCanvas.getContext("2d");
+function displaceImpastoGeometryFromBump(geo, imgEl, segX, segY, maxRelief = 0.052) {
+  if (!geo || !imgEl) return;
+  const cols = segX + 1;
+  const rows = segY + 1;
+  const c = document.createElement("canvas");
+  c.width = cols;
+  c.height = rows;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  if (!g) return;
 
-  const bumpCanvas = document.createElement("canvas");
-  bumpCanvas.width = W;
-  bumpCanvas.height = H;
-  const bg = bumpCanvas.getContext("2d");
-
-  if (cg && bg) {
-    bg.fillStyle = "#000000";
-    bg.fillRect(0, 0, W, H);
-
-    // 1. Base cremosa ahusada con borde irregular (cabeza gruesa a la izquierda, cola seca a la derecha)
-    const drawTaperedCore = (ctx, color, yOff = 0, scaleY = 1) => {
-      ctx.save();
-      ctx.translate(0, yOff);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(34, H * 0.54);
-      ctx.bezierCurveTo(28, H * (0.5 - 0.3 * scaleY), 180, H * (0.41 - 0.3 * scaleY), 440, H * (0.45 - 0.25 * scaleY));
-      ctx.bezierCurveTo(640, H * (0.47 - 0.2 * scaleY), 760, H * (0.48 - 0.1 * scaleY), 802, H * 0.49);
-      ctx.bezierCurveTo(770, H * (0.52 + 0.12 * scaleY), 635, H * (0.55 + 0.22 * scaleY), 425, H * (0.56 + 0.26 * scaleY));
-      ctx.bezierCurveTo(185, H * (0.59 + 0.28 * scaleY), 40, H * (0.57 + 0.26 * scaleY), 34, H * 0.54);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
-
-    // Sombra proyectada densa del labio de pintura sobre la gelatina de plata
-    drawTaperedCore(cg, "rgba(6, 2, 2, 0.62)", 11, 1.04);
-    // Masa principal sangre de toro profunda (evita rojo neon plano)
-    drawTaperedCore(cg, "rgba(112, 8, 12, 0.98)", 0, 0.96);
-    drawTaperedCore(bg, "rgba(148, 148, 148, 1.0)", 0, 0.96);
-
-    // 2. Surcos longitudinales de cerdas gruesas, valles en sombra y colas rasgadas de cerda seca
-    for (let s = 0; s < 96; s += 1) {
-      const t = s / 95;
-      const envelope = Math.sin(t * Math.PI);
-      const yMid = H * (0.24 + t * 0.52) + Math.sin(s * 1.9 + seed) * 4.5;
-      const x0 = 36 + (1 - envelope) * 28 + ((s * 13 + seed * 19) % 28);
-      // Cerdas individuales que se separan en puntas secas hacia el extremo derecho
-      const dryTail = ((s * 37 + seed * 17) % 128);
-      const x1 = W - 22 - dryTail * (1 - envelope * 0.42);
-      const bend = (t - 0.5) * 24 + Math.cos(s * 0.9) * 7;
-      const lw = 1.6 + ((s * 7 + seed * 3) % 7) * (0.48 + envelope * 0.72);
-
-      const tone = (s * 11 + seed * 5) % 14;
-      const col =
-        tone < 4
-          ? "rgba(68, 3, 6, 0.92)"
-          : tone < 10
-            ? "rgba(146, 12, 17, 0.92)"
-            : "rgba(188, 22, 28, 0.88)";
-
-      cg.strokeStyle = col;
-      cg.lineWidth = lw;
-      cg.lineCap = "round";
-      cg.beginPath();
-      cg.moveTo(x0, yMid);
-      cg.bezierCurveTo(W * 0.33, yMid - 15 + bend * 0.4, W * 0.66, yMid + 11 - bend * 0.3, x1, yMid + bend * 0.28);
-      cg.stroke();
-
-      const ridgeB = tone < 4 ? 55 + ((s * 19) % 45) : 145 + ((s * 37) % 110);
-      bg.strokeStyle = `rgba(${ridgeB}, ${ridgeB}, ${ridgeB}, 0.94)`;
-      bg.lineWidth = Math.max(1.3, lw * 0.65);
-      bg.lineCap = "round";
-      bg.beginPath();
-      cg.moveTo(x0, yMid);
-      bg.moveTo(x0, yMid);
-      bg.bezierCurveTo(W * 0.33, yMid - 15 + bend * 0.4, W * 0.66, yMid + 11 - bend * 0.3, x1, yMid + bend * 0.28);
-      bg.stroke();
-    }
-
-    // 3. Cresta humeda de espatula en el borde inferior-izquierdo (acumulacion de carga)
-    cg.strokeStyle = "rgba(198, 26, 32, 0.72)";
-    cg.lineWidth = 5.5;
-    cg.lineCap = "round";
-    cg.beginPath();
-    cg.moveTo(48, H * 0.64);
-    cg.bezierCurveTo(190, H * 0.75, 420, H * 0.72, 610, H * 0.63);
-    cg.stroke();
-
-    // 4. Estarcido tipografico S | C horizontal directo sobre la pintura humeda de Bastidor 01
-    // En Canvas2D (+Y abajo), rotar +slashAngle compensa rotation.z = +slashAngle en WebGL (+Y arriba).
-    if (withSicStencil) {
-      cg.save();
-      cg.translate(W * 0.49, H * 0.49);
-      cg.rotate(slashAngle);
-      cg.font = '700 84px "Inter", "Helvetica Neue", Arial, sans-serif';
-      cg.textAlign = "center";
-      cg.textBaseline = "middle";
-      cg.shadowColor = "rgba(12, 2, 3, 0.68)";
-      cg.shadowBlur = 8;
-      cg.fillStyle = "rgba(246, 243, 236, 0.97)";
-      cg.fillText("S", -74, 0);
-      cg.fillText("C", 74, 0);
-      cg.shadowBlur = 3;
-      cg.fillStyle = "#D21F2B";
-      cg.fillRect(-3.5, -35, 7, 70);
-      cg.restore();
-    }
+  g.clearRect(0, 0, cols, rows);
+  g.drawImage(imgEl, 0, 0, cols, rows);
+  const data = g.getImageData(0, 0, cols, rows).data;
+  const posAttr = geo.attributes.position;
+  const total = Math.min(posAttr.count, cols * rows);
+  for (let v = 0; v < total; v += 1) {
+    const lum = data[v * 4] / 255;
+    posAttr.setZ(v, lum > 0.02 ? Math.pow(lum, 1.15) * maxRelief : 0);
   }
-
-  const colorTex = new CanvasTexture(colCanvas);
-  colorTex.colorSpace = SRGBColorSpace;
-  const bumpTex = new CanvasTexture(bumpCanvas);
-  return { colorTex, bumpTex };
+  posAttr.needsUpdate = true;
+  geo.computeVertexNormals();
 }
 
 /**
@@ -1389,40 +1290,34 @@ function bootChiaroscuroStation(canvasEl) {
     photoPlane.position.z = 0.03;
     board.add(photoPlane);
 
-    const { colorTex, bumpTex } = createBristleImpastoTextures({
-      withSicStencil: spec.withSicStencil,
-      slashAngle: spec.slashAngle,
-      seed: idx + 1,
-    });
+    const segX = softwarePacing ? 24 : 40;
+    const segY = softwarePacing ? 30 : 50;
+    const slashGeo = new PlaneGeometry(spec.w - 0.014, spec.h - 0.014, segX, segY);
 
-    const slashGeo = new PlaneGeometry(spec.w * 1.04 * spec.slashScale, 0.8 * spec.slashScale, 32, 10);
-    const posAttr = slashGeo.attributes.position;
-    for (let v = 0; v < posAttr.count; v += 1) {
-      const px = posAttr.getX(v);
-      const py = posAttr.getY(v);
-      const normX = px / (spec.w * 0.53);
-      const normY = py / 0.4;
-      const dome = Math.max(0, 1 - normX * normX * 0.65) * Math.max(0, 1 - normY * normY);
-      const ridge = Math.sin(py * 24 + idx * 1.7) * 0.012 * dome;
-      posAttr.setZ(v, dome * 0.046 + ridge);
-    }
-    slashGeo.computeVertexNormals();
+    const colorTex = texLoader.load(spec.gestureColor, () => wakeStationLoop(5));
+    colorTex.colorSpace = SRGBColorSpace;
+
+    const bumpTex = texLoader.load(spec.gestureBump, (bTex) => {
+      displaceImpastoGeometryFromBump(slashGeo, bTex.image, segX, segY, 0.052);
+      wakeStationLoop(5);
+    });
 
     const slashMat = new MeshStandardMaterial({
       map: colorTex,
       bumpMap: bumpTex,
-      bumpScale: 0.058,
+      bumpScale: 0.072,
       transparent: true,
-      alphaTest: 0.05,
-      roughness: 0.3,
-      metalness: 0.05,
-      emissive: new Color(0x1e0103),
-      emissiveIntensity: 0.08,
+      alphaTest: 0.02,
+      depthWrite: false,
+      roughness: 0.34,
+      metalness: 0.04,
+      emissive: new Color(0x1b0103),
+      emissiveIntensity: 0.07,
     });
 
     const slashMesh = new Mesh(slashGeo, slashMat);
-    slashMesh.position.set(0, -0.06, 0.046);
-    slashMesh.rotation.z = spec.slashAngle;
+    slashMesh.position.set(0, 0, 0.036);
+    slashMesh.renderOrder = 2;
     board.add(slashMesh);
 
     const entry = {
@@ -1438,7 +1333,6 @@ function bootChiaroscuroStation(canvasEl) {
 
     registerHit(slab, 2, { kind: "canvas", canvasIdx: idx });
     registerHit(photoPlane, 2, { kind: "canvas", canvasIdx: idx });
-    registerHit(slashMesh, 2, { kind: "canvas", canvasIdx: idx });
   });
 
   /* ========================================================================

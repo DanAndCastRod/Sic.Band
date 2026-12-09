@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles/sic-ecosystem.css?v=20261208p5">
-  <link rel="stylesheet" href="./styles/laboratory.css?v=20261208p5">
+  <link rel="stylesheet" href="./styles/sic-ecosystem.css?v=20261208c5">
+  <link rel="stylesheet" href="./styles/laboratory.css?v=20261208c5">
 </head>
 <body data-lab-section="materia">
   <a class="lab-skip" href="#contenido">Ir al laboratorio</a>
@@ -117,8 +117,8 @@
             <li>
               <a href="#materia">
                 <em>01 · SILENCE</em>
-                <strong>Campo Neural de Colisión</strong>
-                <span>Choca dos bloques para sintetizar una Sentencia en Conflicto y enviarla a la Prensa.</span>
+                <strong>Constelación 3D de Nodos (X, Y, Z)</strong>
+                <span>Orbita el espacio tridimensional y lanza nodos con tipografía flotante para sintetizar sentencias.</span>
               </a>
             </li>
             <li>
@@ -132,14 +132,14 @@
               <a href="#prensa">
                 <em>03 · SILENCE</em>
                 <strong>Oráculo Censurado &amp; Prensa de Collage</strong>
-                <span>Desclasifica notas de la banda y arrastra fotos, cinta y trazos rojos en 1200x1600 PNG.</span>
+                <span>Desclasifica notas de la banda y arrastra fotos, cinta rasgada y gestos de espátula en 1200x1600 PNG.</span>
               </a>
             </li>
             <li>
               <a href="#espejo">
                 <em>04 · TRACE</em>
                 <strong>Cámara de Revelado Bitonal</strong>
-                <span>Dithering Atkinson, trama serigráfica, censura trazada a mano y envío directo al cartel.</span>
+                <span>Dithering Atkinson, trama serigráfica, brocha seca caótica y envío directo al cartel.</span>
               </a>
             </li>
           </ol>
@@ -148,25 +148,25 @@
       </div>
     </section>
 
-    <!-- ESTACION 01 (SILENCE · PAPEL ALGODON): CAMPO NEURAL DE COLISION Y SINTESIS -->
+    <!-- ESTACION 01 (SILENCE · PAPEL ALGODON): CONSTELACION 3D (X, Y, Z) DE NODOS Y SINTESIS -->
     <section class="lab-station sic-surface-silence lab-station--paper" id="materia" data-lab-id="materia" data-lab-tone="paper" data-lab-kvs="silence" aria-labelledby="materia-t">
       <div class="lab-wrap">
         <div class="lab-station__head">
           <div>
-            <p class="lab-index">ESTACIÓN 01 / <em>SILENCE · COLISIÓN SEMÁNTICA</em></p>
-            <h2 id="materia-t" class="lab-h2">DOS CONCEPTOS CHOCAN.<br>NACE UNA SENTENCIA.</h2>
+            <p class="lab-index">ESTACIÓN 01 / <em>SILENCE · ESPACIO DE COLISIÓN (X, Y, Z)</em></p>
+            <h2 id="materia-t" class="lab-h2">NODOS EN TRES EJES.<br>NACE UNA SENTENCIA.</h2>
           </div>
           <p class="lab-station__desc">
-            Arrastra y lanza con fuerza un bloque contra otro para fusionar su significado. Cada colisión de alta energía sintetiza una sentencia inédita que puedes estampar en la Prensa de Collage o interrogar en el Oráculo.
+            Arrastra el espacio abierto para rotar la constelación en <strong>(x, y, z)</strong> o sujeta cualquier nodo y lánzalo contra otro en profundidad. Cada impacto libera materia roja y sintetiza una sentencia inédita para la Prensa o el Oráculo.
           </p>
         </div>
 
         <div class="lab-collider-frame">
           <div class="lab-strip lab-strip--paper">
-            <div class="lab-seg-group" role="group" aria-label="Campo físico">
-              <button type="button" class="lab-seg-btn" data-physics-mode="zero" aria-pressed="true">Campo Neural</button>
-              <button type="button" class="lab-seg-btn" data-physics-mode="gravity" aria-pressed="false">Gravedad Dura</button>
-              <button type="button" class="lab-seg-btn" data-physics-mode="vortex" aria-pressed="false">Vórtice Central</button>
+            <div class="lab-seg-group" role="group" aria-label="Dinámica espacial 3D">
+              <button type="button" class="lab-seg-btn" data-physics-mode="zero" aria-pressed="true">Constelación 3D</button>
+              <button type="button" class="lab-seg-btn" data-physics-mode="gravity" aria-pressed="false">Órbita Axial</button>
+              <button type="button" class="lab-seg-btn" data-physics-mode="vortex" aria-pressed="false">Vórtice Sísmico</button>
             </div>
 
             <form id="collider-inject-form" class="lab-inject-form">
@@ -176,7 +176,7 @@
                 class="lab-line-input"
                 type="text"
                 maxlength="20"
-                placeholder="Inyectar concepto (ej. VÉRTIGO)..."
+                placeholder="Inyectar nodo en (x,y,z)..."
                 autocomplete="off"
               >
               <button type="submit" class="lab-seg-btn lab-seg-btn--solid">Inyectar</button>
@@ -184,17 +184,17 @@
 
             <div class="lab-seg-group">
               <button type="button" class="lab-seg-btn lab-seg-btn--crimson" id="collider-collide-now">Provocar Fusión</button>
-              <button type="button" class="lab-seg-btn" id="collider-reset">Reiniciar</button>
+              <button type="button" class="lab-seg-btn" id="collider-reset">Reencuadrar 3D</button>
             </div>
           </div>
 
-          <div class="lab-collider-canvas-wrap" data-cursor="LANZAR CONCEPTO">
+          <div class="lab-collider-canvas-wrap" data-cursor="ORBITAR O LANZAR NODO">
             <canvas
               id="collider-canvas"
               class="lab-collider-canvas"
               width="1160"
-              height="500"
-              aria-label="Diagrama neural interactivo de colisión de conceptos de [SIC]"
+              height="460"
+              aria-label="Constelación tridimensional interactiva (x, y, z) de nodos y conceptos flotantes de [SIC]"
             ></canvas>
           </div>
 
@@ -435,10 +435,11 @@
                 </div>
 
                 <div class="lab-control-block">
-                  <span class="lab-control-label">CAPAS TÁCTICAS (CLIC PARA ACTIVAR · ARRASTRA EN LIENZO)</span>
+                  <span class="lab-control-label">MATERIA Y CAPAS (CLIC PARA ACTIVAR · ARRASTRA EN LIENZO)</span>
                   <div class="lab-seg-group">
-                    <button type="button" class="lab-seg-btn" id="poster-slash-toggle" aria-pressed="true">Trazo Rojo</button>
-                    <button type="button" class="lab-seg-btn" id="poster-tape-toggle" aria-pressed="true">Cinta Archivo</button>
+                    <button type="button" class="lab-seg-btn" id="poster-slash-toggle" aria-pressed="true">Gesto Impasto</button>
+                    <button type="button" class="lab-seg-btn" id="poster-gesture-cycle" title="Alternar entre los 4 gestos reales de espátula y brocha seca">Gesto [I/IV]</button>
+                    <button type="button" class="lab-seg-btn" id="poster-tape-toggle" aria-pressed="true">Cinta Rasgada</button>
                     <button type="button" class="lab-seg-btn" id="poster-censor-btn" aria-pressed="false">Barra Censura</button>
                     <button type="button" class="lab-seg-btn" id="poster-random-btn">Otra Sentencia</button>
                   </div>
@@ -456,7 +457,7 @@
                   id="poster-canvas"
                   width="600"
                   height="800"
-                  aria-label="Mesa interactiva de collage editorial: arrastra la foto, el trazo rojo o el titular"
+                  aria-label="Mesa interactiva de collage editorial: arrastra la foto, el gesto impasto rojo o el titular"
                 ></canvas>
               </div>
             </div>
@@ -471,10 +472,10 @@
         <div class="lab-station__head lab-station__head--dark">
           <div>
             <p class="lab-index lab-index--dark">ESTACIÓN 04 / <em>TRACE · CÁMARA DE REVELADO BITONAL</em></p>
-            <h2 id="espejo-t" class="lab-h2 lab-h2--light">DITHERING, SERIGRAFÍA<br>Y CENSURA DIRECTA.</h2>
+            <h2 id="espejo-t" class="lab-h2 lab-h2--light">DITHERING, SERIGRAFÍA<br>Y BROCHA CAÓTICA.</h2>
           </div>
           <p class="lab-station__desc lab-station__desc--dark">
-            Revela fotografías en vivo del trío, sube una imagen propia o activa tu cámara local (100% en tu dispositivo). Después <strong>arrastra directamente sobre el fotograma</strong> para estampar barras de censura o líneas de falla rojas y transfiere el revelado en un clic a la Prensa de Collage.
+            Revela fotografías en vivo del trío, sube una imagen propia o activa tu cámara local (100% en tu dispositivo). Después <strong>arrastra directamente sobre el fotograma</strong> para descargar trazos caóticos de cerda seca y salpicadura, estampar gestos de espátula o barras de censura y transferir el revelado a la Prensa.
           </p>
         </div>
 
@@ -499,21 +500,22 @@
             </div>
           </div>
 
-          <div class="lab-darkroom-stage" data-cursor="TRAZAR MARCA">
+          <div class="lab-darkroom-stage" data-cursor="TRAZAR MATERIA">
             <video id="mirror-video" playsinline muted hidden></video>
             <canvas
               id="mirror-canvas"
               width="960"
               height="540"
-              aria-label="Mesa luminosa de revelado bitonal: arrastra sobre la imagen para trazar censura o líneas de falla"
+              aria-label="Mesa luminosa de revelado bitonal: arrastra sobre la imagen para trazar brocha seca caótica, sellos impasto o censura"
             ></canvas>
           </div>
 
           <div class="lab-strip lab-strip--dark lab-darkroom-foot">
             <div class="lab-seg-group lab-seg-group--dark" role="group" aria-label="Herramienta de trazado directo sobre el fotograma">
-              <span class="lab-strip-tag">TRAZAR EN IMAGEN:</span>
-              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="fault" aria-pressed="true">Línea de Falla Roja</button>
-              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="censor" aria-pressed="false">Barra de Censura</button>
+              <span class="lab-strip-tag">INTERVENIR:</span>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="fault" aria-pressed="true">Brocha Caótica</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="stamp" aria-pressed="false">Gesto Espátula</button>
+              <button type="button" class="lab-seg-btn lab-seg-btn--dark" data-markup-tool="censor" aria-pressed="false">Barra Censura</button>
               <button type="button" class="lab-seg-btn lab-seg-btn--dark" id="mirror-clear-marks">Limpiar Marcas</button>
             </div>
 
@@ -533,7 +535,7 @@
           </div>
 
           <p class="lab-darkroom-status" id="mirror-status">
-            Revelado Atkinson activo · arrastra sobre la imagen para añadir líneas de falla o barras de censura.
+            Revelado Atkinson activo · arrastra sobre la imagen para descargar trazos caóticos de cerda seca, gestos de espátula o censura.
           </p>
         </div>
       </div>
@@ -575,7 +577,7 @@
     <a class="sic-gp-jump" id="sic-gp-jump" href="universe.html?node=signal&amp;track=mssWhite">Ver en Estación 3D</a>
   </div>
 
-  <script type="module" src="./scripts/laboratory-immersive.js?v=20261208p5"></script>
-  <script type="module" src="./scripts/laboratory.js?v=20261208p5"></script>
+  <script type="module" src="./scripts/laboratory-immersive.js?v=20261208c5"></script>
+  <script type="module" src="./scripts/laboratory.js?v=20261208c5"></script>
 </body>
 </html>
