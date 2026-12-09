@@ -323,12 +323,12 @@ canvas {
 .lab-hero::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: clamp(210px, 26vw, 390px);
+  top: -18px;
+  right: -34px;
+  width: clamp(155px, 18vw, 265px);
   aspect-ratio: 412 / 320;
   background: url("../assets/v17/gesture-bleed-corner.webp") top right / contain no-repeat;
-  opacity: 0.88;
+  opacity: 0.36;
   pointer-events: none;
   z-index: 1;
 }
@@ -1367,8 +1367,40 @@ canvas {
   }
 }
 
-/* ---------- Pase 3: Cuarto Oscuro (#espejo) 100% Visible Above-the-Fold a 1440x900 ---------- */
+/* ---------- Pase 3: Estacion 01 (#materia) y Cuarto Oscuro (#espejo) 100% Visibles Above-the-Fold (16:10 y 16:9) ---------- */
 @media (min-width: 960px) {
+  #materia.lab-station {
+    padding-block: 18px 28px;
+  }
+
+  #materia .lab-station__head {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+  }
+
+  #materia .lab-h2 {
+    font-size: clamp(1.95rem, 3.2vw, 2.85rem);
+  }
+
+  #materia .lab-station__desc {
+    font-size: 0.88rem;
+    line-height: 1.48;
+  }
+
+  #materia .lab-collider-canvas {
+    max-height: 41svh;
+    width: auto;
+  }
+
+  #materia .lab-synthesis-tray {
+    margin-top: 10px;
+    padding: 6px 0 4px 18px;
+  }
+
+  #materia .lab-synthesis-tray blockquote {
+    font-size: clamp(1.12rem, 1.75vw, 1.52rem);
+  }
+
   #espejo.lab-station {
     padding-block: 32px 44px;
   }
