@@ -11,7 +11,7 @@
 }
 
 html {
-  scroll-padding-top: calc(var(--sic-global-nav-h) + 44px);
+  scroll-padding-top: calc(var(--sic-global-nav-h) + 37px);
   background: var(--sic-paper);
 }
 
@@ -323,12 +323,13 @@ canvas {
 .lab-hero::after {
   content: "";
   position: absolute;
-  top: -18px;
-  right: -34px;
-  width: clamp(155px, 18vw, 265px);
+  bottom: -22px;
+  left: -38px;
+  width: clamp(160px, 18vw, 260px);
   aspect-ratio: 412 / 320;
   background: url("../assets/v17/gesture-bleed-corner.webp") top right / contain no-repeat;
-  opacity: 0.36;
+  transform: rotate(180deg);
+  opacity: 0.42;
   pointer-events: none;
   z-index: 1;
 }
@@ -652,10 +653,8 @@ canvas {
 
 .lab-collider-canvas {
   width: 100%;
-  max-height: 50svh;
   height: auto;
-  aspect-ratio: 1160 / 460;
-  margin-inline: auto;
+  aspect-ratio: 1240 / 390;
   cursor: grab;
   touch-action: none;
 }
@@ -1354,11 +1353,7 @@ canvas {
   }
 }
 
-/* ---------- Pase 2: Scroll-Margin Bajo Cinta Sticky y Altura Above-the-Fold del Cuarto Oscuro ---------- */
-.lab-station {
-  scroll-margin-top: calc(var(--sic-global-nav-h) + 44px);
-}
-
+/* ---------- Pase 2: Altura Above-the-Fold del Cuarto Oscuro ---------- */
 @media (min-width: 960px) {
   .lab-darkroom-stage canvas {
     max-height: 50svh;
@@ -1370,26 +1365,21 @@ canvas {
 /* ---------- Pase 3: Estacion 01 (#materia) y Cuarto Oscuro (#espejo) 100% Visibles Above-the-Fold (16:10 y 16:9) ---------- */
 @media (min-width: 960px) {
   #materia.lab-station {
-    padding-block: 18px 28px;
+    padding-block: 16px 26px;
   }
 
   #materia .lab-station__head {
-    margin-bottom: 10px;
-    padding-bottom: 10px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
   }
 
   #materia .lab-h2 {
-    font-size: clamp(1.95rem, 3.2vw, 2.85rem);
+    font-size: clamp(1.9rem, 3.1vw, 2.75rem);
   }
 
   #materia .lab-station__desc {
     font-size: 0.88rem;
-    line-height: 1.48;
-  }
-
-  #materia .lab-collider-canvas {
-    max-height: 41svh;
-    width: auto;
+    line-height: 1.46;
   }
 
   #materia .lab-synthesis-tray {
