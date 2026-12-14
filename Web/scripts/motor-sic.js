@@ -243,9 +243,9 @@ async function initSystem() {
       if (ratio <= progressRatio && progressRatio > 0) {
         waveCtx.fillStyle = "#d21f2b";
       } else if (isPlaying && Math.abs(ratio - progressRatio) < 0.03) {
-        waveCtx.fillStyle = "#f3f1eb";
+        waveCtx.fillStyle = "#f1f3f6";
       } else {
-        waveCtx.fillStyle = "#4b4742";
+        waveCtx.fillStyle = "#475569";
       }
       waveCtx.fillRect(bx, by, barW, bh);
     }

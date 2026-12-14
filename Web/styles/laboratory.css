@@ -1,6 +1,6 @@
 /* ==========================================================================
    [ S I C ] · El Laboratorio — Instalacion Conectada en 4 Estaciones (V08)
-   Alternancia estricta SILENCE (#F3F1EB) / SIGNAL (#090909) + Bermellon (#D21F2B)
+   Alternancia estricta SILENCE (#F1F3F6) / SIGNAL (#090909) + Bermellon (#D21F2B)
    Cero esquinas redondeadas · Cero estetica dashboard · Cero emojis
    ========================================================================== */
 
@@ -464,7 +464,7 @@ canvas {
 }
 
 .lab-station--dark {
-  border-bottom: 1px solid rgba(243, 241, 235, 0.14);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.14);
 }
 
 .lab-station__head {
@@ -528,7 +528,7 @@ canvas {
 
 .lab-strip--dark {
   background: transparent;
-  border-bottom: 1px solid rgba(243, 241, 235, 0.14);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.14);
 }
 
 .lab-seg-group {
@@ -585,7 +585,7 @@ canvas {
 }
 
 .lab-seg-btn--dark {
-  color: rgba(243, 241, 235, 0.58);
+  color: rgba(241, 243, 246, 0.58);
 }
 
 .lab-seg-btn--dark:hover {
@@ -902,8 +902,8 @@ canvas {
   width: 100%;
   padding: 9px 10px;
   border: 0;
-  border-left: 2px solid rgba(243, 241, 235, 0.16);
-  border-bottom: 1px solid rgba(243, 241, 235, 0.07);
+  border-left: 2px solid rgba(241, 243, 246, 0.16);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.07);
   background: transparent;
   color: var(--sic-paper);
   text-align: left;
@@ -912,7 +912,7 @@ canvas {
 }
 
 .lab-freq-card:hover {
-  border-left-color: rgba(243, 241, 235, 0.6);
+  border-left-color: rgba(241, 243, 246, 0.6);
   padding-left: 14px;
 }
 
@@ -1248,7 +1248,7 @@ canvas {
   font-size: 0.68rem;
   letter-spacing: 0.06em;
   color: var(--sic-chalk-muted);
-  border-top: 1px solid rgba(243, 241, 235, 0.08);
+  border-top: 1px solid rgba(241, 243, 246, 0.08);
 }
 
 /* ---------- Pie de pagina ---------- */
@@ -1403,5 +1403,11 @@ canvas {
   #espejo .lab-darkroom-stage canvas {
     max-height: 37svh;
     width: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .lab-footer {
+    padding-bottom: calc(var(--sic-global-bar-h) + 28px);
   }
 }

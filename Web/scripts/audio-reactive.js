@@ -22,6 +22,16 @@ export function createThreeBandAnalyzer(audioEl, envelopes = {}) {
     if (!url || sourceAttached || corsStatus === "checking" || corsStatus === "blocked") {
       return;
     }
+    let sameOrigin = false;
+    try {
+      sameOrigin = new URL(url, window.location.href).origin === window.location.origin;
+    } catch {
+      sameOrigin = false;
+    }
+    if (!sameOrigin && !window.SIC_FORCE_CORS_PROBE) {
+      corsStatus = "blocked";
+      return;
+    }
     corsStatus = "checking";
     try {
       const res = await fetch(url, { method: "HEAD", mode: "cors" });

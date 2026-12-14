@@ -1,6 +1,6 @@
 // Escena 3D ambiental para El Laboratorio de [SIC].
 // 100% Three.js vendoreado local + escultura PBR Meshy (gesture-trace.glb),
-// adaptando su contraste y posicion lateral entre capitulos SILENCE (papel hueso)
+// adaptando su contraste y posicion lateral entre capitulos SILENCE (papel mineral frio)
 // y SIGNAL (camara oscura) sin interferir con la lectura editorial.
 
 import {
@@ -49,7 +49,7 @@ const SECTION_PRESETS = {
     anchorX: -1.7,
     rimColor: 0xd21f2b,
     rimIntensity: 30,
-    keyColor: 0xf3f1eb,
+    keyColor: 0xf1f3f6,
     rotSpeed: 0.38,
   },
   prensa: {
@@ -67,7 +67,7 @@ const SECTION_PRESETS = {
     anchorX: -1.6,
     rimColor: 0xd21f2b,
     rimIntensity: 32,
-    keyColor: 0xf3f1eb,
+    keyColor: 0xf1f3f6,
     rotSpeed: 0.3,
   },
 };
@@ -107,7 +107,7 @@ function initLab3D(canvasEl) {
   const camera = new PerspectiveCamera(36, 1, 0.1, 40);
   camera.position.set(0, 0.1, 6.2);
 
-  scene.add(new HemisphereLight(0xf3f1eb, 0x090909, 0.85));
+  scene.add(new HemisphereLight(0xf1f3f6, 0x090909, 0.85));
   const keyLight = new DirectionalLight(0xffffff, 2.3);
   keyLight.position.set(3.4, 4.2, 4.8);
   scene.add(keyLight);

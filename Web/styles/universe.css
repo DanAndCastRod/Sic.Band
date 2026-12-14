@@ -57,7 +57,7 @@ a {
 .uni-gallery-nav.sic-global-nav {
   height: 46px;
   background: rgba(7, 7, 7, 0.78);
-  border-bottom: 1px solid rgba(243, 241, 235, 0.08);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.08);
 }
 
 .uni-gallery-nav .sic-global-route {
@@ -67,9 +67,9 @@ a {
 .uni-curator-trigger {
   height: 28px;
   padding-inline: 10px;
-  border: 1px solid rgba(243, 241, 235, 0.22);
+  border: 1px solid rgba(241, 243, 246, 0.22);
   background: transparent;
-  color: rgba(243, 241, 235, 0.82);
+  color: rgba(241, 243, 246, 0.82);
   font-family: var(--sic-font-mono);
   font-size: 0.6rem;
   letter-spacing: 0.12em;
@@ -100,7 +100,7 @@ a {
   position: absolute;
   width: 14px;
   height: 14px;
-  border-color: rgba(243, 241, 235, 0.32);
+  border-color: rgba(241, 243, 246, 0.32);
   border-style: solid;
 }
 
@@ -141,7 +141,7 @@ a {
   font-weight: 400;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgba(243, 241, 235, 0.78);
+  color: rgba(241, 243, 246, 0.78);
   white-space: nowrap;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
 }
@@ -189,7 +189,7 @@ a {
   height: 5px;
   margin-left: -2.5px;
   margin-top: -2.5px;
-  background: rgba(243, 241, 235, 0.82);
+  background: rgba(241, 243, 246, 0.82);
   box-shadow: 0 0 0 2px rgba(9, 9, 9, 0.55);
   transition: transform 150ms ease, background-color 150ms ease, opacity 150ms ease;
 }
@@ -238,13 +238,13 @@ a {
 
 .uni-callout__svg polyline {
   fill: none;
-  stroke: rgba(243, 241, 235, 0.56);
+  stroke: rgba(241, 243, 246, 0.56);
   stroke-width: 1;
 }
 
 .uni-callout:hover .uni-callout__svg polyline,
 .uni-callout.is-active .uni-callout__svg polyline {
-  stroke: rgba(243, 241, 235, 0.92);
+  stroke: rgba(241, 243, 246, 0.92);
 }
 
 .uni-callout__label {
@@ -254,7 +254,7 @@ a {
   font-size: 0.62rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(243, 241, 235, 0.88);
+  color: rgba(241, 243, 246, 0.88);
   white-space: nowrap;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
   opacity: 0;
@@ -294,7 +294,7 @@ a {
 
 .uni-callout__label em {
   font-style: normal;
-  color: rgba(243, 241, 235, 0.62);
+  color: rgba(241, 243, 246, 0.62);
   margin-right: 4px;
 }
 
@@ -315,7 +315,7 @@ a {
   padding: 16px;
   background: rgba(10, 10, 10, 0.94);
   color: var(--sic-paper);
-  border: 1px solid rgba(243, 241, 235, 0.18);
+  border: 1px solid rgba(241, 243, 246, 0.18);
   border-top: 2px solid var(--sic-crimson);
   display: grid;
   gap: 11px;
@@ -334,7 +334,7 @@ a {
   justify-content: space-between;
   gap: 8px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(243, 241, 235, 0.12);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.12);
 }
 
 .uni-curator-sheet__kicker {
@@ -355,7 +355,7 @@ a {
   height: 24px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(243, 241, 235, 0.22);
+  border: 1px solid rgba(241, 243, 246, 0.22);
   background: transparent;
   color: var(--sic-paper);
   font-family: var(--sic-font-mono);
@@ -380,12 +380,12 @@ a {
   font-family: var(--sic-font-mono);
   font-size: 0.58rem;
   letter-spacing: 0.13em;
-  color: rgba(243, 241, 235, 0.56);
+  color: rgba(241, 243, 246, 0.56);
   text-transform: uppercase;
 }
 
 .uni-curator-sheet__figure {
-  border: 1px solid rgba(243, 241, 235, 0.16);
+  border: 1px solid rgba(241, 243, 246, 0.16);
   background: #050505;
 }
 
@@ -400,7 +400,7 @@ a {
 .uni-curator-sheet__copy {
   font-size: 0.82rem;
   line-height: 1.48;
-  color: rgba(243, 241, 235, 0.78);
+  color: rgba(241, 243, 246, 0.78);
 }
 
 .uni-subselector {
@@ -417,9 +417,9 @@ a {
   flex: 1 1 auto;
   min-height: 28px;
   padding: 4px 8px;
-  border: 1px solid rgba(243, 241, 235, 0.2);
+  border: 1px solid rgba(241, 243, 246, 0.2);
   background: transparent;
-  color: rgba(243, 241, 235, 0.72);
+  color: rgba(241, 243, 246, 0.72);
   font-family: var(--sic-font-mono);
   font-size: 0.58rem;
   letter-spacing: 0.1em;
@@ -456,7 +456,7 @@ a {
   justify-content: center;
   min-height: 34px;
   padding: 6px 11px;
-  border: 1px solid rgba(243, 241, 235, 0.24);
+  border: 1px solid rgba(241, 243, 246, 0.24);
   font-family: var(--sic-font-mono);
   font-size: 0.62rem;
   font-weight: 700;
@@ -478,7 +478,7 @@ a {
 }
 
 .uni-sheet-btn--line {
-  background: rgba(243, 241, 235, 0.08);
+  background: rgba(241, 243, 246, 0.08);
   color: var(--sic-paper);
 }
 
@@ -489,7 +489,7 @@ a {
 
 .uni-sheet-btn--ghost {
   background: transparent;
-  color: rgba(243, 241, 235, 0.78);
+  color: rgba(241, 243, 246, 0.78);
 }
 
 .uni-sheet-btn--ghost:hover {
@@ -499,11 +499,11 @@ a {
 
 .uni-curator-sheet__status {
   padding-top: 7px;
-  border-top: 1px solid rgba(243, 241, 235, 0.12);
+  border-top: 1px solid rgba(241, 243, 246, 0.12);
   font-family: var(--sic-font-mono);
   font-size: 0.58rem;
   line-height: 1.4;
-  color: rgba(243, 241, 235, 0.54);
+  color: rgba(241, 243, 246, 0.54);
 }
 
 /* ---------- Capsula Flotante Central Inferior de Onda Sonora (Fiel a Propuesta C) ---------- */
@@ -519,7 +519,7 @@ a {
   height: 44px;
   padding: 0 16px;
   background: rgba(12, 12, 12, 0.88);
-  border: 1px solid rgba(243, 241, 235, 0.14);
+  border: 1px solid rgba(241, 243, 246, 0.14);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.62);
   white-space: nowrap;
 }
@@ -527,7 +527,7 @@ a {
 .uni-pill-play {
   height: 26px;
   padding-inline: 10px;
-  border: 1px solid rgba(243, 241, 235, 0.24);
+  border: 1px solid rgba(241, 243, 246, 0.24);
   background: transparent;
   color: var(--sic-paper);
   font-family: var(--sic-font-mono);
@@ -579,7 +579,7 @@ html[data-signal="active"] .uni-pill-play {
   font-family: var(--sic-font-body);
   font-size: 0.78rem;
   letter-spacing: 0.02em;
-  color: rgba(243, 241, 235, 0.9);
+  color: rgba(241, 243, 246, 0.9);
 }
 
 .uni-pill-title {
@@ -587,28 +587,28 @@ html[data-signal="active"] .uni-pill-play {
 }
 
 .uni-pill-dash {
-  color: rgba(243, 241, 235, 0.42);
+  color: rgba(241, 243, 246, 0.42);
 }
 
 .uni-pill-time {
   font-family: var(--sic-font-mono);
   font-size: 0.72rem;
-  color: rgba(243, 241, 235, 0.68);
+  color: rgba(241, 243, 246, 0.68);
 }
 
 .uni-pill-steps {
   display: inline-flex;
   gap: 3px;
   padding-left: 6px;
-  border-left: 1px solid rgba(243, 241, 235, 0.12);
+  border-left: 1px solid rgba(241, 243, 246, 0.12);
 }
 
 .uni-pill-step {
   width: 22px;
   height: 22px;
-  border: 1px solid rgba(243, 241, 235, 0.16);
+  border: 1px solid rgba(241, 243, 246, 0.16);
   background: transparent;
-  color: rgba(243, 241, 235, 0.72);
+  color: rgba(241, 243, 246, 0.72);
   font-family: var(--sic-font-mono);
   font-size: 0.64rem;
   cursor: pointer;
@@ -622,9 +622,9 @@ html[data-signal="active"] .uni-pill-play {
 .uni-pill-sfx {
   height: 22px;
   padding-inline: 7px;
-  border: 1px solid rgba(243, 241, 235, 0.16);
+  border: 1px solid rgba(241, 243, 246, 0.16);
   background: transparent;
-  color: rgba(243, 241, 235, 0.56);
+  color: rgba(241, 243, 246, 0.56);
   font-family: var(--sic-font-mono);
   font-size: 0.56rem;
   letter-spacing: 0.08em;
@@ -632,15 +632,16 @@ html[data-signal="active"] .uni-pill-play {
 }
 
 .uni-pill-sfx[aria-pressed="true"] {
-  color: rgba(243, 241, 235, 0.88);
-  border-color: rgba(243, 241, 235, 0.32);
+  color: rgba(241, 243, 246, 0.88);
+  border-color: rgba(241, 243, 246, 0.32);
 }
 
 /* ---------- Modo Vista Limpia [H] ---------- */
 body.uni-hud-clean .uni-curator-sheet,
 body.uni-hud-clean .uni-markers-layer,
 body.uni-hud-clean .uni-mobile-cam-strip,
-body.uni-hud-clean .uni-gallery-nav {
+body.uni-hud-clean .uni-gallery-nav,
+body.uni-hud-clean .uni-gallery-footer {
   opacity: 0;
   pointer-events: none;
 }
@@ -683,7 +684,7 @@ body.uni-walk-active .uni-mobile-pad {
   position: relative;
   width: 84px;
   height: 84px;
-  border: 1px solid rgba(243, 241, 235, 0.34);
+  border: 1px solid rgba(241, 243, 246, 0.34);
   background: rgba(9, 9, 9, 0.76);
 }
 
@@ -720,7 +721,7 @@ body.uni-walk-active .uni-mobile-pad {
   padding: 22px;
   background: #0d0d0d;
   color: var(--sic-paper);
-  border: 1px solid rgba(243, 241, 235, 0.2);
+  border: 1px solid rgba(241, 243, 246, 0.2);
   border-left: 3px solid var(--sic-crimson);
   display: grid;
   gap: 7px;
@@ -741,7 +742,7 @@ body.uni-walk-active .uni-mobile-pad {
 
 .uni-loader__card p {
   font-size: 0.82rem;
-  color: rgba(243, 241, 235, 0.66);
+  color: rgba(241, 243, 246, 0.66);
 }
 
 /* ---------- Responsividad Movil ---------- */
@@ -769,7 +770,7 @@ body.uni-walk-active .uni-mobile-pad {
 
   .uni-mobile-cam-strip button {
     height: 28px;
-    border: 1px solid rgba(243, 241, 235, 0.2);
+    border: 1px solid rgba(241, 243, 246, 0.2);
     background: rgba(9, 9, 9, 0.84);
     color: var(--sic-paper);
     font-family: var(--sic-font-mono);
@@ -850,5 +851,33 @@ body.uni-walk-active .uni-mobile-pad {
 
   .uni-pill-sfx {
     display: none;
+  }
+}
+
+.uni-gallery-footer {
+  position: fixed;
+  left: 34px;
+  bottom: 24px;
+  z-index: 18;
+  pointer-events: auto;
+}
+
+@media (max-width: 1100px) {
+  .uni-gallery-footer {
+    left: 20px;
+    bottom: 72px;
+  }
+}
+
+@media (max-width: 768px) {
+  .uni-curator-sheet {
+    bottom: calc(var(--sic-global-bar-h) + 24px);
+    padding-bottom: calc(var(--sic-global-bar-h) + 28px);
+  }
+
+  .uni-gallery-footer {
+    left: auto;
+    right: 12px;
+    bottom: calc(var(--sic-global-bar-h) + 18px);
   }
 }

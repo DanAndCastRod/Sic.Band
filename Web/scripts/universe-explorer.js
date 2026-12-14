@@ -388,7 +388,7 @@ function drawPillWaveform(trackUrl, progressRatio = 0, isPlaying = false, liveEn
     if (u <= progressRatio && progressRatio > 0.005) {
       ctx.fillStyle = "#D21F2B";
     } else {
-      ctx.fillStyle = isPlaying ? "rgba(243, 241, 235, 0.95)" : "rgba(243, 241, 235, 0.78)";
+      ctx.fillStyle = isPlaying ? "rgba(241, 243, 246, 0.95)" : "rgba(241, 243, 246, 0.78)";
     }
     ctx.fillRect(x, y, 1.5, bh);
   }
@@ -1514,7 +1514,7 @@ function bootChiaroscuroStation(canvasEl) {
   const dustGeo = new BufferGeometry();
   dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
   const dustMat = new PointsMaterial({
-    color: 0xf3f1eb,
+    color: 0xf1f3f6,
     size: 0.026,
     transparent: true,
     opacity: 0.25,

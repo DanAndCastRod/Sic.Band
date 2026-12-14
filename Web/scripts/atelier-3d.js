@@ -336,8 +336,8 @@ export function initAtelier3D(opts = {}) {
   const crimsonStamps = rawStamps.map((s) => tintStamp(s, 204, 20, 26, 0.96));
   const vermilionStamps = rawStamps.map((s) => tintStamp(s, 224, 32, 38, 0.88));
   const oxbloodStamps = rawStamps.map((s) => tintStamp(s, 122, 7, 10, 0.92));
-  const chalkStamps = rawStamps.map((s) => tintStamp(s, 243, 241, 235, 0.97));
-  const plasterStamps = rawStamps.map((s) => tintStamp(s, 228, 224, 214, 0.94));
+  const chalkStamps = rawStamps.map((s) => tintStamp(s, 241, 243, 246, 0.97));
+  const plasterStamps = rawStamps.map((s) => tintStamp(s, 228, 231, 236, 0.94));
   const carbonStamps = rawStamps.map((s) => tintStamp(s, 16, 15, 14, 0.96));
 
   // Sellos suaves de relieve 3D (R = altura con labio de espatula, G = brillo humedo/mate, B = mascara)
@@ -632,8 +632,8 @@ export function initAtelier3D(opts = {}) {
   const camera = new PerspectiveCamera(35, MAP_W / MAP_H, 0.1, 30);
   camera.position.set(0, 0, 5.75);
 
-  scene.add(new AmbientLight(0xf3f1eb, 0.82));
-  const dirLight = new DirectionalLight(0xf3f1eb, 2.45);
+  scene.add(new AmbientLight(0xf1f3f6, 0.82));
+  const dirLight = new DirectionalLight(0xf1f3f6, 2.45);
   dirLight.position.set(2.5, 2.9, 4.3);
   scene.add(dirLight);
 

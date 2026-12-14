@@ -272,7 +272,7 @@ function buildSculpturalMonolith(disposables) {
   // Esquirlas tiza y bermellon en orbita tensionada
   const chalkMat = track(
     new MeshStandardMaterial({
-      color: 0xf3f1eb,
+      color: 0xf1f3f6,
       roughness: 0.55,
       metalness: 0.08,
       flatShading: true,
@@ -449,9 +449,9 @@ export async function createEscenaSic(opts) {
   const cam3D = new PerspectiveCamera(38, 1, 0.1, 40);
   cam3D.position.set(0, 0.1, 6.2);
 
-  const hemiLight = new HemisphereLight(0xf3f1eb, 0x0a0908, 0.72);
+  const hemiLight = new HemisphereLight(0xf1f3f6, 0x0a0908, 0.72);
   scene3D.add(hemiLight);
-  const keyLight = new DirectionalLight(0xf3f1eb, 2.35);
+  const keyLight = new DirectionalLight(0xf1f3f6, 2.35);
   keyLight.position.set(3.2, 4.5, 4.8);
   scene3D.add(keyLight);
 
@@ -459,7 +459,7 @@ export async function createEscenaSic(opts) {
   rimCrimson.position.set(-2.2, 1.6, 2.8);
   scene3D.add(rimCrimson);
 
-  const fillChalk = new PointLight(0xf3f1eb, 11, 14, 1.8);
+  const fillChalk = new PointLight(0xf1f3f6, 11, 14, 1.8);
   fillChalk.position.set(2.8, -1.5, 2.4);
   scene3D.add(fillChalk);
 
@@ -488,7 +488,7 @@ export async function createEscenaSic(opts) {
 
   const outerRingGeo = new RingGeometry(1.66, 1.678, 48);
   const outerRingMat = new MeshBasicMaterial({
-    color: 0xf3f1eb,
+    color: 0xf1f3f6,
     transparent: true,
     opacity: 0.08,
     side: DoubleSide,
@@ -504,7 +504,7 @@ export async function createEscenaSic(opts) {
   const dustPos = new Float32Array(dustCount * 3);
   const dustCol = new Float32Array(dustCount * 3);
   const colorRed = { r: 0.733, g: 0.024, b: 0.012 };
-  const colorChalk = { r: 0.953, g: 0.945, b: 0.922 };
+  const colorChalk = { r: 0.945, g: 0.953, b: 0.965 };
   for (let i = 0; i < dustCount; i++) {
     const a = Math.random() * Math.PI * 2;
     const rad = 1.55 + Math.random() * 1.9;
@@ -581,7 +581,7 @@ export async function createEscenaSic(opts) {
   // Presets de iluminacion dramatica para la escultura 3D
   const LIGHT_PRESETS = {
     basalto: {
-      keyColor: 0xf3f1eb,
+      keyColor: 0xf1f3f6,
       keyInt: 2.35,
       rimColor: 0xbb0603,
       rimBase: 20,
@@ -605,7 +605,7 @@ export async function createEscenaSic(opts) {
       rimBase: 24,
       fillColor: 0x60a5fa,
       fillInt: 16,
-      haloColor: 0xf3f1eb,
+      haloColor: 0xf1f3f6,
     },
   };
 

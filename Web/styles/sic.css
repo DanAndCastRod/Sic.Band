@@ -1,21 +1,21 @@
 /* ==========================================================================
    [ S I C ] — Sentence In Conflict (Pereira, Colombia)
    Identidad visual de choque:
-     Carbon #0A0908 | Tiza #F3F1EB | Bermellon #BB0603 | Rojo Profundo #8C0604
-     Papel Oscuro #24211F | Linea #AEA9A3 | Archivo #EAE6DD
+     Carbon #0A0908 | Mineral #F1F3F6 | Bermellon #BB0603 | Rojo Profundo #8C0604
+     Papel Oscuro #24211F | Linea #94A3B8 | Archivo #ECEEF2
    Tipografia: Anton (Display) · Inter (Lectura) · IBM Plex Mono (Tecnica)
    ========================================================================== */
 
 :root {
   --carbon: #0a0908;
-  --chalk: #f3f1eb;
+  --chalk: #f1f3f6;
   --signal: #bb0603;
   --deep-red: #8c0604;
   --paper-dark: #24211f;
-  --line: #aea9a3;
-  --trace-paper: #eae6dd;
-  --muted-light: #534e49;
-  --muted-dark: #cbc5be;
+  --line: #94a3b8;
+  --trace-paper: #eceef2;
+  --muted-light: #475569;
+  --muted-dark: #cbd5e1;
 
   --display: "Anton", Impact, "Arial Black", sans-serif;
   --text: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -385,7 +385,7 @@ button {
   position: absolute;
   width: 96px;
   height: 26px;
-  background: rgba(235, 226, 204, 0.78);
+  background: rgba(226, 230, 236, 0.84);
   border-inline: 1px dashed rgba(10, 9, 8, 0.28);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   pointer-events: none;
@@ -661,7 +661,7 @@ button {
   padding-block: clamp(64px, 8vw, 120px);
   background:
     radial-gradient(circle at 86% 18%, rgba(187, 6, 3, 0.16), transparent 28rem),
-    radial-gradient(circle at 12% 72%, rgba(243, 241, 235, 0.06), transparent 24rem),
+    radial-gradient(circle at 12% 72%, rgba(241, 243, 246, 0.06), transparent 24rem),
     var(--carbon);
   border-bottom: 1px solid #2c2825;
 }
@@ -754,7 +754,7 @@ button {
   width: 78%;
   height: 78%;
   border-radius: 50%;
-  border: 1px dashed rgba(243, 241, 235, 0.22);
+  border: 1px dashed rgba(241, 243, 246, 0.22);
 }
 
 .sic-vinyl-disc__label {
@@ -941,7 +941,7 @@ button {
 }
 
 .sic-track-btn:hover {
-  background: rgba(243, 241, 235, 0.08);
+  background: rgba(241, 243, 246, 0.08);
 }
 
 .sic-track-btn[aria-pressed="true"] {
@@ -2021,7 +2021,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   display: grid;
   gap: 0;
   background: rgba(9, 9, 9, 0.86);
-  border: 1px solid rgba(243, 241, 235, 0.22);
+  border: 1px solid rgba(241, 243, 246, 0.22);
   color: var(--sic-paper);
 }
 
@@ -2031,16 +2031,16 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  border-bottom: 1px solid rgba(243, 241, 235, 0.16);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.16);
   font-family: var(--mono);
   font-size: 0.64rem;
   letter-spacing: 0.14em;
-  color: rgba(243, 241, 235, 0.68);
+  color: rgba(241, 243, 246, 0.68);
 }
 
 .sic-v08-inspect-link {
   padding: 3px 8px;
-  border: 1px solid rgba(243, 241, 235, 0.34);
+  border: 1px solid rgba(241, 243, 246, 0.34);
   background: transparent;
   color: var(--sic-paper);
   font-family: var(--mono);
@@ -2069,7 +2069,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   width: 100%;
   padding: 12px 14px;
   border: 0;
-  border-bottom: 1px solid rgba(243, 241, 235, 0.12);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.12);
   background: transparent;
   color: inherit;
   text-align: left;
@@ -2078,7 +2078,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 }
 
 .sic-v08-state-row:hover {
-  background: rgba(243, 241, 235, 0.05);
+  background: rgba(241, 243, 246, 0.05);
 }
 
 .sic-v08-state-row[aria-pressed="true"] {
@@ -2110,7 +2110,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 .sic-v08-state-row__body small {
   font-family: var(--text);
   font-size: 0.78rem;
-  color: rgba(243, 241, 235, 0.64);
+  color: rgba(241, 243, 246, 0.64);
   line-height: 1.35;
 }
 
@@ -2119,7 +2119,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   font-family: var(--mono);
   font-size: 0.65rem;
   letter-spacing: 0.06em;
-  color: rgba(243, 241, 235, 0.68);
+  color: rgba(241, 243, 246, 0.68);
 }
 
 /* ---------- Secciones SILENCE en Papel Algodon V08 ---------- */
@@ -2211,12 +2211,12 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   font-family: var(--mono);
   font-size: 0.62rem;
   letter-spacing: 0.12em;
-  color: rgba(243, 241, 235, 0.56);
+  color: rgba(241, 243, 246, 0.56);
 }
 
 /* Tarjetas discograficas sobre papel V08 (sin inclinacion caricaturesca) */
 .sic-artifact--v08 {
-  background: #fbfaf7;
+  background: #f8fafc;
   color: var(--sic-void);
   border: 1px solid var(--sic-void);
   transform: none;
@@ -2272,11 +2272,11 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 }
 
 .sic-head-raw--dark {
-  border-bottom-color: rgba(243, 241, 235, 0.18);
+  border-bottom-color: rgba(241, 243, 246, 0.18);
 }
 
 .sic-head-raw--dark .sic-note-raw {
-  color: rgba(243, 241, 235, 0.72);
+  color: rgba(241, 243, 246, 0.72);
 }
 
 .sic-atelier-studio-grid {
@@ -2288,7 +2288,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 
 .sic-atelier-frame--clean {
   background: #0f0e0d;
-  border: 1px solid rgba(243, 241, 235, 0.2);
+  border: 1px solid rgba(241, 243, 246, 0.2);
   padding: 14px;
   gap: 12px;
 }
@@ -2300,7 +2300,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   justify-content: space-between;
   gap: 10px 16px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(243, 241, 235, 0.12);
+  border-bottom: 1px solid rgba(241, 243, 246, 0.12);
 }
 
 .sic-atelier-subjects,
@@ -2316,15 +2316,15 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   font-family: var(--mono);
   font-size: 0.64rem;
   letter-spacing: 0.14em;
-  color: rgba(243, 241, 235, 0.54);
+  color: rgba(241, 243, 246, 0.54);
   margin-right: 4px;
 }
 
 .sic-subject-chip {
   padding: 5px 10px;
-  border: 1px solid rgba(243, 241, 235, 0.18);
+  border: 1px solid rgba(241, 243, 246, 0.18);
   background: transparent;
-  color: rgba(243, 241, 235, 0.78);
+  color: rgba(241, 243, 246, 0.78);
   font-family: var(--mono);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
@@ -2350,7 +2350,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   gap: 18px;
   padding: 20px;
   background: #11100f;
-  border: 1px solid rgba(243, 241, 235, 0.18);
+  border: 1px solid rgba(241, 243, 246, 0.18);
 }
 
 .sic-palette-side__head {
@@ -2366,7 +2366,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 
 .sic-palette-side__head p {
   font-size: 0.88rem;
-  color: rgba(243, 241, 235, 0.68);
+  color: rgba(241, 243, 246, 0.68);
 }
 
 .sic-pigment-selector {
@@ -2380,7 +2380,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   gap: 12px;
   align-items: center;
   padding: 10px;
-  border: 1px solid rgba(243, 241, 235, 0.18);
+  border: 1px solid rgba(241, 243, 246, 0.18);
   background: #0a0908;
   color: var(--sic-paper);
   text-align: left;
@@ -2389,7 +2389,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 }
 
 .sic-pigment-card:hover {
-  border-color: rgba(243, 241, 235, 0.55);
+  border-color: rgba(241, 243, 246, 0.55);
 }
 
 .sic-pigment-card[aria-pressed="true"] {
@@ -2402,7 +2402,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   width: 56px;
   height: 56px;
   object-fit: cover;
-  border: 1px solid rgba(243, 241, 235, 0.25);
+  border: 1px solid rgba(241, 243, 246, 0.25);
 }
 
 .sic-pigment-card div {
@@ -2425,7 +2425,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
 
 .sic-pigment-card small {
   font-size: 0.76rem;
-  color: rgba(243, 241, 235, 0.65);
+  color: rgba(241, 243, 246, 0.65);
   line-height: 1.32;
 }
 
@@ -2433,7 +2433,7 @@ body.sic-atelier-expanded .sic-atelier .sic-wrap {
   display: grid;
   gap: 8px;
   padding-top: 6px;
-  border-top: 1px solid rgba(243, 241, 235, 0.14);
+  border-top: 1px solid rgba(241, 243, 246, 0.14);
 }
 
 .sic-palette-export .sic-btn {
@@ -2554,7 +2554,7 @@ body.sic-atelier-expanded .sic-global-player {
 }
 
 .sic-portal-slab--v08 {
-  background: #fbfaf7;
+  background: #f8fafc;
   color: var(--sic-void);
   border: 1px solid var(--sic-void);
   border-left: 5px solid var(--sic-void);
@@ -2571,7 +2571,7 @@ body.sic-atelier-expanded .sic-global-player {
 }
 
 .sic-portal-slab--v08:hover p {
-  color: rgba(243, 241, 235, 0.75);
+  color: rgba(241, 243, 246, 0.75);
 }
 
 @media (max-width: 1020px) {
@@ -2594,7 +2594,7 @@ body.sic-atelier-expanded .sic-global-player {
   background-image:
     radial-gradient(rgba(9, 9, 9, 0.045) 0.75px, transparent 0.75px),
     radial-gradient(rgba(9, 9, 9, 0.028) 0.6px, transparent 0.6px),
-    linear-gradient(180deg, #f5f3ee 0%, #efece4 100%);
+    linear-gradient(180deg, #f4f6f9 0%, #eaeef3 100%);
   background-size: 26px 26px, 17px 17px, 100% 100%;
   background-position: 0 0, 9px 11px, 0 0;
 }
@@ -2634,7 +2634,7 @@ body.sic-atelier-expanded .sic-global-player {
   flex-shrink: 0;
   z-index: 1;
   box-shadow: none;
-  border: 1px solid rgba(243, 241, 235, 0.26);
+  border: 1px solid rgba(241, 243, 246, 0.26);
 }
 
 .sic-turntable--v08 .sic-vinyl-disc {
@@ -2665,4 +2665,27 @@ body.sic-atelier-expanded .sic-global-player {
 .sic-pigment-card > * {
   pointer-events: none;
   user-select: none;
+}
+
+.sic-colophon__base {
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(var(--sic-global-bar-h) + 28px);
+  }
+
+  .sic-hero {
+    padding-bottom: calc(var(--sic-global-bar-h) + 28px);
+  }
+
+  .sic-v08-index {
+    margin-bottom: 8px;
+    padding-bottom: 12px;
+  }
+
+  .sic-colophon {
+    padding-bottom: calc(var(--sic-global-bar-h) + 32px);
+  }
 }

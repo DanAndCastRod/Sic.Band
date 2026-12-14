@@ -619,8 +619,8 @@ function initCollider() {
         camVelPitch *= 0.93;
       }
 
-      // 1. Papel algodon crudo abierto (sin cuadricula cuadrada)
-      ctx.fillStyle = "#F3F0E8";
+      // 1. Papel mineral tecnico frio abierto (sin cuadricula cuadrada)
+      ctx.fillStyle = "#F1F3F6";
       ctx.fillRect(0, 0, W, H);
 
       if (marginBleedImg.complete && marginBleedImg.naturalWidth > 0) {
@@ -920,7 +920,7 @@ function initCollider() {
 
         // C. Nucleo escultorico organico de pigmento/tinta + micro-gotas satelite (cero rectangulos)
         const coreR = b.r * sc * (1 + b.hot * 0.22);
-        ctx.fillStyle = isHollow ? "#FBF9F4" : mainColor;
+        ctx.fillStyle = isHollow ? "#F8FAFC" : mainColor;
         ctx.strokeStyle = mainColor;
         ctx.lineWidth = Math.max(1.2, 1.6 * sc);
         ctx.beginPath();
@@ -1259,7 +1259,7 @@ function initShortwaveReceiver() {
       const isHalf = m % 5 === 0;
       const tickH = isMajor ? 28 : isHalf ? 18 : 10;
 
-      drumCtx.strokeStyle = isMajor ? "rgba(243, 241, 235, 0.72)" : "rgba(243, 241, 235, 0.24)";
+      drumCtx.strokeStyle = isMajor ? "rgba(241, 243, 246, 0.72)" : "rgba(241, 243, 246, 0.24)";
       drumCtx.lineWidth = isMajor ? 1.5 : 1;
       drumCtx.beginPath();
       drumCtx.moveTo(x, H - tickH);
@@ -1267,7 +1267,7 @@ function initShortwaveReceiver() {
       drumCtx.stroke();
 
       if (isMajor) {
-        drumCtx.fillStyle = "rgba(243, 241, 235, 0.78)";
+        drumCtx.fillStyle = "rgba(241, 243, 246, 0.78)";
         drumCtx.fillText(mhz.toFixed(0), x, 24);
       }
     }
@@ -1276,7 +1276,7 @@ function initShortwaveReceiver() {
     RADIO_STATIONS.forEach((st) => {
       const sx = centerX + (st.freq - currentFreq) * pxPerMhz;
       if (sx < 0 || sx > W) return;
-      drumCtx.fillStyle = st.ghost ? "#F3F1EB" : "#D21F2B";
+      drumCtx.fillStyle = st.ghost ? "#F1F3F6" : "#D21F2B";
       drumCtx.fillRect(sx - 2, 34, 4, 12);
     });
 
@@ -1526,7 +1526,7 @@ function initShortwaveReceiver() {
     scopeCtx.fillRect(0, 0, W, H);
 
     // Reticula CRT
-    scopeCtx.strokeStyle = "rgba(243, 241, 235, 0.06)";
+    scopeCtx.strokeStyle = "rgba(241, 243, 246, 0.06)";
     scopeCtx.lineWidth = 1;
     scopeCtx.beginPath();
     scopeCtx.moveTo(W * 0.5, 0);
@@ -1549,7 +1549,7 @@ function initShortwaveReceiver() {
       const delta = t * (0.7 + tapeSpeed * 0.4) + bands.high * 2.2;
 
       scopeCtx.strokeStyle =
-        powered && lockStrength > 0.55 ? "#D21F2B" : "rgba(243, 241, 235, 0.55)";
+        powered && lockStrength > 0.55 ? "#D21F2B" : "rgba(241, 243, 246, 0.55)";
       scopeCtx.lineWidth = 2;
       scopeCtx.beginPath();
       for (let i = 0; i <= 180; i += 1) {
@@ -1574,7 +1574,7 @@ function initShortwaveReceiver() {
         scopeCtx.fillRect(i * slot + 2, H - h, slot - 4, h);
       }
 
-      scopeCtx.strokeStyle = powered && lockStrength > 0.55 ? "#F3F1EB" : "#D21F2B";
+      scopeCtx.strokeStyle = powered && lockStrength > 0.55 ? "#F1F3F6" : "#D21F2B";
       scopeCtx.lineWidth = 2;
       scopeCtx.beginPath();
       const sigAmp = powered ? (12 + bands.level * 52) * lockStrength : 3;
@@ -1927,7 +1927,7 @@ function initCollagePress() {
       g.lineTo(-halfW + jag, y);
     }
     g.closePath();
-    g.fillStyle = "rgba(229, 222, 206, 0.84)";
+    g.fillStyle = "rgba(226, 230, 236, 0.84)";
     g.fill();
     g.strokeStyle = "rgba(9, 9, 9, 0.16)";
     g.lineWidth = 0.8;
@@ -1963,9 +1963,9 @@ function initCollagePress() {
     g.scale(scale, scale);
 
     const palettes = {
-      chalk: { bg: "#F2EFE8", ink: "#090909", accent: "#D21F2B", sub: "#3F3B36", hairline: "rgba(9,9,9,0.24)" },
-      obsidian: { bg: "#090909", ink: "#F3F1EB", accent: "#D21F2B", sub: "#B8B2A8", hairline: "rgba(243,241,235,0.22)" },
-      crimson: { bg: "#B3131D", ink: "#F3F1EB", accent: "#090909", sub: "#F3F1EB", hairline: "rgba(9,9,9,0.34)" },
+      chalk: { bg: "#F1F3F6", ink: "#090909", accent: "#D21F2B", sub: "#475569", hairline: "rgba(9,9,9,0.24)" },
+      obsidian: { bg: "#090909", ink: "#F1F3F6", accent: "#D21F2B", sub: "#94A3B8", hairline: "rgba(241,243,246,0.22)" },
+      crimson: { bg: "#B3131D", ink: "#F1F3F6", accent: "#090909", sub: "#F1F3F6", hairline: "rgba(9,9,9,0.34)" },
     };
     const pal = palettes[theme] || palettes.chalk;
 
@@ -1973,7 +1973,7 @@ function initCollagePress() {
     g.fillStyle = pal.bg;
     g.fillRect(0, 0, 600, 800);
 
-    g.fillStyle = theme === "chalk" ? "rgba(9,9,9,0.05)" : "rgba(243,241,235,0.048)";
+    g.fillStyle = theme === "chalk" ? "rgba(9,9,9,0.05)" : "rgba(241,243,246,0.048)";
     for (let i = 0; i < 480; i += 1) {
       const px = (i * 97) % 600;
       const py = (i * 151) % 800;
@@ -2075,7 +2075,7 @@ function initCollagePress() {
     if (showCensor) {
       g.fillStyle = "#090909";
       g.fillRect(layers.censor.x, layers.censor.y, layers.censor.w, layers.censor.h);
-      g.fillStyle = "#F3F1EB";
+      g.fillStyle = "#F1F3F6";
       g.font = '700 11px "IBM Plex Mono", monospace';
       g.fillText("[ EVIDENCIA INTERVENIDA ]", layers.censor.x + 12, layers.censor.y + 11);
     }
@@ -2498,9 +2498,9 @@ function initDarkroom() {
 
           const o = idx * 4;
           if (newVal > 128) {
-            d[o] = 243;
-            d[o + 1] = 241;
-            d[o + 2] = 235;
+            d[o] = 241;
+            d[o + 1] = 243;
+            d[o + 2] = 246;
           } else {
             d[o] = 9;
             d[o + 1] = 9;
@@ -2513,7 +2513,7 @@ function initDarkroom() {
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(workCanvas, 0, 0, W, H);
     } else if (filterMode === "halftone") {
-      ctx.fillStyle = "#F3F1EB";
+      ctx.fillStyle = "#F1F3F6";
       ctx.fillRect(0, 0, W, H);
       const cell = 4;
       const scaleX = W / DW;
@@ -2549,9 +2549,9 @@ function initDarkroom() {
             hd[i + 1] = 31;
             hd[i + 2] = 43;
           } else {
-            hd[i] = 243;
-            hd[i + 1] = 241;
-            hd[i + 2] = 235;
+            hd[i] = 241;
+            hd[i + 1] = 243;
+            hd[i + 2] = 246;
           }
         } else {
           const v = luma > cut ? Math.min(244, luma * 1.24) : luma * 0.3;
@@ -2591,7 +2591,7 @@ function initDarkroom() {
         const rh = Math.max(22, Math.abs(mk.y1 - mk.y0));
         ctx.fillStyle = "#090909";
         ctx.fillRect(rx, ry, rw, rh);
-        ctx.strokeStyle = "#F3F1EB";
+        ctx.strokeStyle = "#F1F3F6";
         ctx.lineWidth = 1;
         ctx.strokeRect(rx, ry, rw, rh);
       }
@@ -2600,7 +2600,7 @@ function initDarkroom() {
     // Sello tecnico discreto
     ctx.fillStyle = "rgba(9, 9, 9, 0.82)";
     ctx.fillRect(16, H - 36, 290, 22);
-    ctx.fillStyle = "#F3F1EB";
+    ctx.fillStyle = "#F1F3F6";
     ctx.font = '700 11px "IBM Plex Mono", monospace';
     ctx.fillText(`[ S I C ] · ${filterMode.toUpperCase()} // ${activeLabel}`, 24, H - 21);
   }
