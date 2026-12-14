@@ -1,36 +1,42 @@
-# Guía de Diseño Web: [SIC]
+# Guia de Diseno Visual - SIC (Sistema Editorial v17)
 
-## 1. Concepto Visual: "Alto Contraste Editorial"
-La estética de [SIC] se basa en la **tensión absoluta** entre la luz y la oscuridad, con la sangre (rojo) como único elemento vital. Representa la dualidad de las ideas: blanco o negro, sin matices grises, pero con una ejecución "manchada" o grunge que sugiere la imperfección humana.
+Proyecto musical y laboratorio experimental del colectivo sonoro Releven.  
+Especificacion tecnica del sistema editorial y visual vigente para web, piezas de prensa y estaciones 3D.
 
-## 2. Paleta de Colores (Estricta)
-Solo se permite el uso de estos tres tonos. No hay grises medios, no hay otros colores.
+---
 
-### Primarios
-*   **Negro Absoluto (The Void):** `#000000` (o `#0A0A0A` para pantallas). Fondo predominante. Representa lo desconocido, el abismo de las ideas no formuladas.
-*   **Blanco Crudo (The Page):** `#F5F5F5` (o `#FFFFFF`). Tipografía y elementos estructurales. Representa "lo escrito", la luz, la razón.
+## 1. Paleta Cromatica Oficial
 
-### Acento Único
-*   **Rojo Visceral (The Pulse):** `#D21F3C` (Rojo sangre/fuerte).
-    *   **Uso:** Exclusivamente para interacciones, errores, correcciones, énfasis y el "latido" visual.
-    *   **Significado:** La emoción cruda rompiendo la lógica del blanco y negro.
+Prohibicion estricta de fondos crema, beige o papel hueso calido. Todas las superficies claras emplean gris mineral tecnico frio o blanco tecnico de alto contraste.
 
-## 3. Tipografía
-*   **Títulos Minimalistas/Caos Controlado:** *Syncopate*. Para los títulos principales y momentos de tensión. Reemplaza al grunge literal con una distorsión geométrica moderna.
-*   **Títulos Tech/Estructurales:** *Audiowide*. Para los conceptos de "Ideas" y "Estructura".
-*   **Cuerpo/Interfaces:** *Orbitron*. Para la sensación de "Laboratorio" y legibilidad técnica.
-*   **Tratamiento:** Uso de *cursivas* para sugerir ambigüedad o voces alternas.
+| Token / Rol | Hexadecimal | Uso Editorial y UI |
+| :--- | :--- | :--- |
+| **Obsidiana Base** | `#090909` | Lienzo principal oscuro, tarjetas de senal, marcos del cuarto oscuro y nav en modo oscuro. |
+| **Obsidiana Profunda** | `#050505` | Fondos de inmersion 3D, reproductor global y camara de silencio absoluto. |
+| **Papel Mineral Frio** | `#F1F3F6` | Superficies de lectura limpia, pliegos diurnos, nav en modo papel y luz neutra sobre oscuro. |
+| **Papel Mineral Profundo** | `#E4E7EC` | Bordes sutiles sobre claro, sombras tecnicas y pliegos de segundo plano. |
+| **Superficie Silencio** | `#ECEEF2` | Bandas de respiro editorial, cintas de archivo y degradados frios (`#F4F6F9` -> `#EAEEF3`). |
+| **Tinta Grafito / Aceite** | `#0B0D11` / `#1A1A1A` | Tipografia de alto contraste sobre papel mineral frio. |
+| **Tinta Tecnica Atenuada** | `#475569` | Metadatos, subtitulos operativos y anotaciones sobre fondo claro. |
+| **Pizarra Atenuada** | `#94A3B8` | Telemetria secundaria y pies de nota sobre obsidiana. |
+| **Bermellon / Rojo Oxido** | `#D21F2B` / `#A83232` | Acento primario de senal, frecuencia critica, acentos de colision e indicadores activos. |
+| **Gris Acero / Cemento** | `#2B2E33` / `#64748B` | Estructuras mecanicas, divisiones 1px y hardware de laboratorio. |
 
-## 4. Elementos de UI
-*   **Bordes:** Líneas finas de 1px (Blancas o Rojas). Sin bordes redondeados.
-*   **Imágenes:** Tratamiento **Bitonal (Dithering)** o **Alto Contraste**. Las fotos deben convertirse estrictamente a escala de grises o duotono Negro/Rojo.
-*   **Espacio Negativo:** Uso masivo del negro para generar sensación de vacío e incertidumbre.
+---
 
-## 5. Assets Web
-*   **Logo:** Siempre en Blanco sobre Negro, o Negro sobre Blanco. Nunca en Rojo (el rojo es para la acción, no la identidad).
-*   **Texturas:** Ruido digital (Noise) en el fondo negro para que no se sienta plano, sino como estática de TV o "nieve" visual.
+## 2. Sistema Tipografico
 
-## 6. Referencias Visuales
-*   Estilo de fanzines de propaganda soviética (Constructivismo).
-*   Documentos clasificados censurados (redacted text).
-*   Cine Noir de alto contraste.
+| Rol | Familia | Estilo y Aplicacion |
+| :--- | :--- | :--- |
+| **Display / Titulares** | `Anton` | Caja alta condensada, tracking ajustado, impacto de cartel serigrafico y cabeceras de estacion. |
+| **Telemetria / Codigo / Etiquetas** | `IBM Plex Mono` | Datos de frecuencia, coordenadas, numeracion de pista (`01`, `02`, `03`), metadatos y controles tecnicos. |
+| **Lectura / Manifiesto / Notas** | `Inter` | Cuerpos de texto curatorial, manifiesto del colectivo, biografias y descripciones extensas. |
+
+---
+
+## 3. Reglas de Interfaz y Acabado
+
+1. **Cero Emojis**: Prohibido el uso de iconos emoji en UI, SVG, documentacion o mensajes del sistema. Usar exclusivamente iconos vectoriales SVG monocromos o etiquetas alfanumericas en `IBM Plex Mono`.
+2. **Estetica de Collage y Ruptura**: Las salpicaduras, marcas de registro, trazos de tinta y cintas de archivo mantienen borde tecnico preciso sin ensuciar la legibilidad de controles interactivos.
+3. **Estandar de Navegacion y Reproductor**: Barra superior fija con adaptacion cromatica `data-nav-tone` (`obsidian` / `paper`) y reproductor persistente inferior (`.sic-global-player`) con holgura inferior en viewport movil (`<= 768px`) para no obstruir controles.
+4. **Garantia Institucional**: Todo pie de pagina del ecosistema web incorpora el sello vectorial monocromo de Releven (`RELEVEN · COLECTIVO SONORO`) enlazado a `https://releven.cc` y el credito discreto `Infraestructura URiT` hacia `https://urit.services`.

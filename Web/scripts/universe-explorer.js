@@ -1,2566 +1,2362 @@
-import * as THREE from "https://esm.sh/three@0.183.2";
-import { GLTFLoader } from "https://esm.sh/three@0.183.2/examples/jsm/loaders/GLTFLoader.js";
-import { OutlineEffect } from "https://esm.sh/three@0.183.2/examples/jsm/effects/OutlineEffect.js";
-import { EffectComposer } from "https://esm.sh/three@0.183.2/examples/jsm/postprocessing/EffectComposer.js";
-import { Pass } from "https://esm.sh/three@0.183.2/examples/jsm/postprocessing/Pass.js";
-import { ShaderPass } from "https://esm.sh/three@0.183.2/examples/jsm/postprocessing/ShaderPass.js";
-import { FullScreenQuad } from "https://esm.sh/three@0.183.2/examples/jsm/postprocessing/Pass.js";
-// Post-processing desactivado — bloom global quema superficies claras.
-// En su lugar usamos glow sprites localizados en cristales.
+// Estacion 3D · Plataforma 03 de [SIC] — Propuesta C Pura (Galeria Ferroviaria Chiaroscuro).
+// 100% Three.js y GLTFLoader vendoreados locales + continuidad sonora sic-session.js:
+// - Nave museografica simetrica tipo Turbine Hall / Chiaroscuro en perspectiva central:
+//   anden continuo de concreto mineral con juntas arquitectonicas, dos trincheras ferroviarias
+//   laterales con rieles de acero brillante y andenes exteriores perimetrales en penumbra.
+// - Iluminacion chiaroscuro real con SpotLights focalizados + luminarias visibles en altura
+//   con haces volumetricos suaves sin bordes poligonales duros y neblina profunda.
+// - Cuatro focos escultoricos e interactivos:
+//     [01] Tren metropolitano industrial de 3 vagones en carbon mate sobre los rieles izquierdos.
+//     [02] Crater central en primer plano de 36 cristales facetados de obsidiana con refraccion
+//          interna bermellon reactiva en tiempo real a las 3 bandas del audio.
+//     [03] Cuatro bastidores monumentales en plata/gelatina B/N suspendidos por cables de acero
+//          sobre la via derecha, intervenidos por trazos impasto bermellon 3D con cerdas reales
+//          y fisica pendular al paso del puntero.
+//     [04] Escultura central Meshy en el punto de fuga bajo haz cenital dedicado (intercambiable
+//          en el pedestal entre Gesto: Signal, Gesto: Silence y Gesto: Trace, con expansion 3D).
 
-const HOTSPOTS = [
-    {
-        id: "portal",
-        objectName: "Portal_Board",
-        aliases: ["Portal_Board", "Portal_Post", "Portal_Text"],
-        label: "Portal / Line to Body",
-        type: "Gateway",
-        phase: "Core system",
-        copy: "El umbral fija la sintaxis del universo: editorial, transito y tension material antes de que aparezca la musica."
-    },
-    {
-        id: "platform",
-        objectName: "Platform_Sign_post",
-        aliases: ["Platform_Sign"],
-        label: "Platform 3",
-        type: "Signal",
-        phase: "Transit",
-        copy: "La senaletica vuelve explicita la ficcion ferroviaria del anden: navegar [SIC] implica pasar por estaciones conceptuales."
-    },
-    {
-        id: "poster-ambiguity",
-        objectName: "Poster_Ambiguous",
-        aliases: ["Poster_Ambiguous"],
-        label: "Poster / Ambiguity",
-        type: "Poster",
-        phase: "Phase IV",
-        copy: "La ambiguedad ya no es ruido lateral sino una verdad material, impresa y dejada a la vista dentro del campo."
-    },
-    {
-        id: "poster-mss-white",
-        objectName: "Poster_MssWhite",
-        aliases: ["Poster_MssWhite"],
-        label: "Poster / MSS WHITE",
-        type: "Poster",
-        phase: "Phase III",
-        copy: "La fase oscura entra al escenario como expediente visual: densidad, repeticion y una blancura que no resuelve la herida."
-    },
-    {
-        id: "poster-desde-sol",
-        objectName: "Poster_DesdeSol",
-        aliases: ["Poster_DesdeSol"],
-        label: "Poster / Desde el sol",
-        type: "Poster",
-        phase: "Phase II",
-        copy: "La luz aparece en el anden como prueba de exposicion emocional, no como cierre. El sistema recuerda el momento del despertar."
-    },
-    {
-        id: "poster-al-reves",
-        objectName: "Poster_AlReves",
-        aliases: ["Poster_AlReves"],
-        label: "Poster / Al reves",
-        type: "Poster",
-        phase: "Phase I",
-        copy: "La inversion original se incrusta en la arquitectura del tren: mirar de lado para entender lo que el frente no muestra."
-    },
-    {
-        id: "poster-map",
-        objectName: "Poster_UniverseMap",
-        aliases: ["Poster_UniverseMap"],
-        label: "Mapa del universo",
-        type: "Lore map",
-        phase: "Archive",
-        copy: "El mapa no describe un lugar estable; registra como las fases y simbolos de [SIC] se conectan dentro del mismo laboratorio mental."
-    },
-    {
-        id: "cassette-mss-white",
-        objectName: "Cassette_MssWhite",
-        aliases: ["Cassette_MssWhite"],
-        label: "Cassette / MSS WHITE",
-        type: "Cassette",
-        phase: "Phase III",
-        copy: "Objeto de archivo fisico. El soporte magnetico aterriza la abstraccion y hace legible la musica como rastro tangible."
-    },
-    {
-        id: "cassette-al-reves",
-        objectName: "Cassette_AlReves",
-        aliases: ["Cassette_AlReves"],
-        label: "Cassette / Al reves",
-        type: "Cassette",
-        phase: "Phase I",
-        copy: "Cinta de origen. El gesto de invertir no es nostalgia: es un metodo para romper la lectura lineal del sistema."
-    },
-    {
-        id: "cassette-desde-sol",
-        objectName: "Cassette_DesdeSol",
-        aliases: ["Cassette_DesdeSol"],
-        label: "Cassette / Desde el sol",
-        type: "Cassette",
-        phase: "Phase II",
-        copy: "La claridad entra como cassette de transito, dejado a la mano como si fuera una senal abierta sobre el banco del anden."
-    },
-    {
-        id: "cassette-ambiguity",
-        objectName: "Cassette_Ambiguous",
-        aliases: ["Cassette_Ambiguous"],
-        label: "Cassette / Ambiguity",
-        type: "Cassette",
-        phase: "Phase IV",
-        copy: "La nueva etapa se deja caer a ras de suelo: algo que ya puede tocarse pero que sigue diciendo varias cosas al mismo tiempo."
-    },
-    {
-        id: "cards",
-        objectName: "CardStack_Right_top",
-        aliases: ["CardStack_Right", "CardStack_Left"],
-        label: "Tarjetas [SIC]",
-        type: "Field cards",
-        phase: "Editorial mark",
-        copy: "Las tarjetas repliegan el simbolo en formato objeto. No son merch: funcionan como piezas de navegacion dentro del dossier fisico."
-    },
-    {
-        id: "crystal-fortress",
-        objectName: "Crystal_Base",
-        aliases: ["Crystal_Base", "Crystal_0", "Crystal_"],
-        label: "Fortaleza de cristal",
-        type: "Monumento",
-        phase: "Core system",
-        copy: "La fortaleza de cristal emerge del centro del anden como un sistema nervioso visible. Cada aguja es una frecuencia congelada del universo [SIC]."
-    }
+import {
+  ACESFilmicToneMapping,
+  AdditiveBlending,
+  Box3,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  CircleGeometry,
+  ClampToEdgeWrapping,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  DirectionalLight,
+  DoubleSide,
+  ExtrudeGeometry,
+  FogExp2,
+  Group,
+  HemisphereLight,
+  IcosahedronGeometry,
+  InstancedMesh,
+  LinearFilter,
+  MathUtils,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  PlaneGeometry,
+  PointLight,
+  Points,
+  PointsMaterial,
+  Raycaster,
+  RepeatWrapping,
+  Scene,
+  Shape,
+  SpotLight,
+  SRGBColorSpace,
+  TextureLoader,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "./vendor/three.module.min.js";
+import { GLTFLoader } from "./vendor/GLTFLoader.js";
+import { TRACK_ENVELOPES } from "./audio-envelopes.js";
+import { initSicEcosystem, saveLabTransfer } from "./sic-session.js";
+
+// Vista panoramica inaugural calibrada 1:1 con la composicion de Propuesta C
+const OVERVIEW_CAMERA = {
+  target: [0.0, 1.34, -2.1],
+  orbit: { yaw: 0.0, pitch: 0.056, dist: 10.75 },
+  walkPos: [0.0, 1.72, 8.8],
+};
+
+const GALLERY_CANVAS_SPECS = [
+  {
+    key: "francisco",
+    label: "01 · Francisco",
+    title: "BASTIDOR I · FRANCISCO VALENCIA",
+    tag: "BAJO DE 5 CUERDAS · PLATA GELATINA Y MATERIA REAL",
+    copy: "Fotografía monumental en haluro de plata suspendida sobre la vía derecha, intervenida por carga diagonal de espátula bermellón, arrastre de cerda seca, salpicadura real y estarcido S | C.",
+    photo: "./assets/v17/live-francisco-bajo-960.webp",
+    gestureColor: "./assets/v17/gesture-slash-01.webp",
+    gestureBump: "./assets/v17/gesture-slash-01-bump.webp",
+    trackKey: "uroboros",
+    z: 1.75,
+    w: 2.1,
+    h: 2.76,
+    target: [3.25, 2.06, 1.75],
+    orbit: { yaw: -1.16, pitch: 0.04, dist: 4.05 },
+  },
+  {
+    key: "juan",
+    label: "02 · Juan Pablo",
+    title: "BASTIDOR II · JUAN PABLO HURTADO",
+    tag: "ATAQUE DE BATERÍA · PLATA GELATINA Y MATERIA REAL",
+    copy: "Segundo gran lienzo suspendido por cables tensores de acero. Cruz violenta de espátula bermellón, carbón seco y esquirlas de pigmento con relieve tridimensional bajo luz cenital.",
+    photo: "./assets/v17/live-juan-ataque-760.webp",
+    gestureColor: "./assets/v17/gesture-slash-02.webp",
+    gestureBump: "./assets/v17/gesture-slash-02-bump.webp",
+    trackKey: "animal",
+    z: -0.92,
+    w: 2.08,
+    h: 2.74,
+    target: [3.25, 2.06, -0.92],
+    orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
+  },
+  {
+    key: "daniel",
+    label: "03 · Daniel",
+    title: "BASTIDOR III · DANIEL CASTAÑEDA",
+    tag: "VOZ Y GUITARRA · PLATA GELATINA Y MATERIA REAL",
+    copy: "Tercer bastidor en suspensión sobre el foso ferroviario derecho. Abrasión de brocha seca, fricción de carbón y barrido diagonal de pigmento rojo sobre plata gelatina.",
+    photo: "./assets/v17/live-daniel-4750-760.webp",
+    gestureColor: "./assets/v17/gesture-slash-03.webp",
+    gestureBump: "./assets/v17/gesture-slash-03-bump.webp",
+    trackKey: "mssWhite",
+    z: -3.48,
+    w: 2.04,
+    h: 2.7,
+    target: [3.25, 2.06, -3.48],
+    orbit: { yaw: -1.18, pitch: 0.04, dist: 4.05 },
+  },
+  {
+    key: "trio",
+    label: "04 · Trío",
+    title: "BASTIDOR IV · TRÍO EN DIRECTO",
+    tag: "FORMACIÓN PEREIRA · PLATA GELATINA Y MATERIA REAL",
+    copy: "Cuarto lienzo al fondo de la galería suspendida: Daniel, Juan Pablo y Francisco atravesados por fractura vertical-diagonal de espátula y salpicadura orgánica.",
+    photo: "./assets/v17/banda-shuffle-stage.webp",
+    gestureColor: "./assets/v17/gesture-slash-04.webp",
+    gestureBump: "./assets/v17/gesture-slash-04-bump.webp",
+    trackKey: "desdeSol",
+    z: -5.98,
+    w: 2.02,
+    h: 2.66,
+    target: [3.25, 2.06, -5.98],
+    orbit: { yaw: -1.16, pitch: 0.05, dist: 4.1 },
+  },
 ];
 
-const HOTSPOT_BY_ID = new Map(HOTSPOTS.map((item) => [item.id, item]));
-const HOTSPOT_ORDER = HOTSPOTS.map((item) => item.id);
-const HOTSPOT_MEDIA = {
-    portal: {
-        src: "./assets/sic_universe_station_preview.png",
-        alt: "Vista general de la plataforma [SIC]",
-        caption: "Umbral principal y encuadre maestro de la estacion."
-    },
-    platform: {
-        src: "./assets/sic_universe_station_preview.png",
-        alt: "Senaletica de Platform 3",
-        caption: "La senal funciona como nodo de transito dentro del recorrido."
-    },
-    "poster-ambiguity": {
-        src: "./assets/sic_phase_iv_ambiguity.png",
-        alt: "Poster Ambiguity",
-        caption: "Fase IV fijada como pieza editorial dentro del anden."
-    },
-    "poster-mss-white": {
-        src: "./assets/sic_album_mss_white_universe.png",
-        alt: "Poster MSS WHITE",
-        caption: "Portada utilizada como objeto fisico y punto de memoria."
-    },
-    "poster-desde-sol": {
-        src: "./assets/sic_album_desde_sol.png",
-        alt: "Poster Desde el sol",
-        caption: "Portada solar desplegada en el piso del campo."
-    },
-    "poster-al-reves": {
-        src: "./assets/sic_album_al_reves.png",
-        alt: "Poster Al reves",
-        caption: "Archivo de origen montado sobre la arquitectura del tren."
-    },
-    "poster-map": {
-        src: "./assets/sic_universe_map.png",
-        alt: "Mapa del universo SIC",
-        caption: "Mapa conceptual para leer relaciones, fases y simbolos."
-    },
-    "cassette-mss-white": {
-        src: "./assets/sic_album_mss_white_universe.png",
-        alt: "Cassette MSS WHITE",
-        caption: "Etiqueta del cassette usada como huella tangible del archivo."
-    },
-    "cassette-al-reves": {
-        src: "./assets/sic_album_al_reves.png",
-        alt: "Cassette Al reves",
-        caption: "Cinta de origen integrada al recorrido como pieza interactiva."
-    },
-    "cassette-desde-sol": {
-        src: "./assets/sic_album_desde_sol.png",
-        alt: "Cassette Desde el sol",
-        caption: "Soporte de transito luminoso dentro de la estacion."
-    },
-    "cassette-ambiguity": {
-        src: "./assets/sic_phase_iv_ambiguity.png",
-        alt: "Cassette Ambiguity",
-        caption: "Nueva fase materializada a ras de piso."
-    },
-    cards: {
-        src: "./assets/sic_symbol_daniel.png",
-        alt: "Tarjetas SIC",
-        caption: "Tarjetas de campo usadas como interfaz editorial y simbolo."
-    },
-    "crystal-fortress": {
-        src: "./assets/sic_universe_station_preview.png",
-        alt: "Fortaleza de cristal",
-        caption: "Agujas de cristal emergen del centro del anden, frecuencias congeladas del universo [SIC]."
-    }
+const PLINTH_SCULPTURE_SPECS = {
+  signal: {
+    key: "signal",
+    chipLabel: "Signal",
+    title: "GESTO: SIGNAL",
+    tag: "ESCULTURA EN PIGMENTO ROJO HÚMEDO · EXPANDIBLE",
+    copy: "Pieza escultórica central bajo el haz cenital de fuga. Toca la escultura para separar radialmente sus fragmentos en el espacio o cambia la obra expuesta en el pedestal.",
+    image: "./assets/v17/plate-03-signal-static.webp",
+    glbUrl: "./assets/gesture/gesture-signal.glb",
+    trackKey: "mssWhite",
+    labHeadline: "CUANDO LA INTENCIÓN TOCA MATERIA APARECE LA SEÑAL.",
+  },
+  silence: {
+    key: "silence",
+    chipLabel: "Silence",
+    title: "GESTO: SILENCE",
+    tag: "ESCULTURA EN YESO MINERAL POROSO · EXPANDIBLE",
+    copy: "Anillo escultórico en yeso hueso crudo bajo luz cenital dura. Representa la latencia física y el silencio cargado que precede al impacto sonoro.",
+    image: "./assets/v17/plate-01-silence-speaks.webp",
+    glbUrl: "./assets/gesture/gesture-silence.glb",
+    trackKey: "desdeSol",
+    labHeadline: "EL VACÍO CONTIENE TODAS LAS POSIBILIDADES ANTES DEL RUIDO.",
+  },
+  trace: {
+    key: "trace",
+    chipLabel: "Trace",
+    title: "GESTO: TRACE",
+    tag: "ESCULTURA EN BASALTO EROSIONADO · EXPANDIBLE",
+    copy: "Materia mineral fracturada que conserva la memoria del corte. Al expandirla, deja flotando esquirlas de basalto y bermellón bajo el cono de luz.",
+    image: "./assets/v17/trace-dmp06423-960.webp",
+    glbUrl: "./assets/gesture/gesture-trace.glb",
+    trackKey: "alReves",
+    labHeadline: "TODA SEÑAL QUE GOLPEA DEJA UN RASTRO EN LA MATERIA.",
+  },
 };
 
-const doc = document;
-const win = window;
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const lerp = (from, to, alpha) => from + (to - from) * alpha;
+const STATION_WORKS = [
+  {
+    id: "tren",
+    code: "01",
+    calloutTitle: "TREN EN TRÁNSITO",
+    armSide: "right",
+    featuredInOverview: false,
+    kicker: "01 / 04 · VÍA FERROVIARIA IZQUIERDA",
+    title: "TREN EN TRÁNSITO",
+    tag: "ACERO CARBÓN MATE · PENUMBRA INDUSTRIAL",
+    copy: "Convoy ferroviario de tres vagones detenido sobre los rieles izquierdos emergiendo de la neblina bajo dos haces cenitales. Toca su carrocería para activar resonancia de vía y desplazamiento.",
+    image: "./assets/v17/live-stage-red-960.webp",
+    trackKey: "animal",
+    actionLabel: "Impulsar en Vía",
+    actionType: "train",
+    labHeadline: "EL TREN CRUZA EN SILENCIO ENTRE LA BRUMA Y EL ACERO.",
+    markerPos: [-2.55, 1.82, -0.75],
+    target: [-3.35, 1.12, -2.4],
+    orbit: { yaw: 0.62, pitch: 0.11, dist: 6.4 },
+    walkPos: [-1.75, 1.72, 2.6],
+  },
+  {
+    id: "cristal",
+    code: "02",
+    calloutTitle: "CRÁTER DE CRISTAL",
+    armSide: "left",
+    featuredInOverview: false,
+    kicker: "02 / 04 · EJE CENTRAL EN PRIMER PLANO",
+    title: "CRÁTER DE CRISTAL",
+    tag: "OBSIDIANA FACETADA Y REFRACCIÓN ROJA · 3 BANDAS",
+    copy: "Treinta y seis agujas facetadas de obsidiana irrumpen desde la losa fracturada. Reflejan la luz cenital por fuera y laten en rojo profundo desde el núcleo con cada golpe de batería y bajo.",
+    image: "./assets/v17/kvs17-altb-impasto.webp",
+    trackKey: "uroboros",
+    actionLabel: "Detonar Pulso Sísmico",
+    actionType: "crater",
+    labHeadline: "FRECUENCIAS CONGELADAS EN OBSIDIANA Y LUZ CENITAL.",
+    markerPos: [-0.54, 0.92, 2.05],
+    target: [0.0, 0.56, 2.05],
+    orbit: { yaw: -0.34, pitch: 0.22, dist: 4.1 },
+    walkPos: [-1.25, 1.72, 5.2],
+  },
+  {
+    id: "lienzos",
+    code: "03",
+    calloutTitle: "BASTIDORES EN VUELO",
+    armSide: "left",
+    featuredInOverview: false,
+    kicker: "03 / 04 · GALERÍA SUSPENDIDA DERECHA",
+    title: "BASTIDORES EN VUELO",
+    tag: "4 LIENZOS EN PLATA GELATINA E IMPASTO 3D",
+    copy: "Cuatro fotografías monumentales del trío suspendidas por cables de acero sobre la vía derecha. Pasa el cursor para hacerlas oscilar o inspecciona cada bastidor de cerca.",
+    image: "./assets/v17/live-francisco-bajo-960.webp",
+    trackKey: "uroboros",
+    actionLabel: "Oscilar Bastidores",
+    actionType: "sway",
+    labHeadline: "LA FOTOGRAFÍA EN PLATA CORTADA POR MATERIA ROJA EN SUSPENSIÓN.",
+    markerPos: [3.22, 2.74, 1.35],
+    target: [3.25, 2.06, 2.25],
+    orbit: { yaw: -1.16, pitch: 0.04, dist: 4.05 },
+    walkPos: [1.55, 1.72, 2.8],
+  },
+  {
+    id: "signal",
+    code: "04",
+    calloutTitle: "GESTO: SIGNAL",
+    armSide: "left",
+    featuredInOverview: true,
+    kicker: "04 / 04 · PEDESTAL EN PUNTO DE FUGA",
+    title: "GESTO: SIGNAL",
+    tag: "ESCULTURA EN PIGMENTO HÚMEDO · EXPANDIBLE",
+    copy: "Pieza escultórica central bajo el haz cenital de fuga. Toca la escultura para expandir radialmente sus fragmentos en 3D o alterna Signal, Silence y Trace sobre el pedestal.",
+    image: "./assets/v17/plate-03-signal-static.webp",
+    trackKey: "mssWhite",
+    actionLabel: "Expandir Fragmentos",
+    actionType: "expand-plinth",
+    labHeadline: "CUANDO LA INTENCIÓN TOCA MATERIA APARECE LA SEÑAL.",
+    markerPos: [-0.22, 1.72, -5.65],
+    target: [0.0, 1.28, -5.65],
+    orbit: { yaw: 0.14, pitch: 0.09, dist: 4.25 },
+    walkPos: [0.0, 1.72, -1.8],
+  },
+];
 
-const canvas = doc.getElementById("universe-canvas");
-const loadingScreen = doc.getElementById("loading-screen");
-const loadingProgress = doc.getElementById("loading-progress");
-const loadingCopy = doc.getElementById("loading-copy");
-const sceneStatus = doc.getElementById("scene-status");
-const modeStatus = doc.getElementById("mode-status");
-const focusStatus = doc.getElementById("focus-status");
-const hotspotList = doc.getElementById("hotspot-list");
-const quickHotspots = doc.getElementById("quick-hotspots");
-const hotspotCounter = doc.getElementById("hotspot-counter");
-const inspectTitle = doc.getElementById("inspect-title");
-const inspectImage = doc.getElementById("inspect-image");
-const inspectCaption = doc.getElementById("inspect-caption");
-const inspectCopy = doc.getElementById("inspect-copy");
-const inspectType = doc.getElementById("inspect-type");
-const inspectPhase = doc.getElementById("inspect-phase");
-const inspectTypePill = doc.getElementById("inspect-type-pill");
-const inspectPhasePill = doc.getElementById("inspect-phase-pill");
-const inspectModePill = doc.getElementById("inspect-mode-pill");
-const inspectIndex = doc.getElementById("inspect-index");
-const inspectTotal = doc.getElementById("inspect-total");
-const dockIndex = doc.getElementById("dock-index");
-const dockTitle = doc.getElementById("dock-title");
-const dockCopy = doc.getElementById("dock-copy");
-const commandDock = doc.getElementById("command-dock");
-const reticle = doc.getElementById("reticle");
-const reticleHint = doc.getElementById("reticle-hint");
-const movePad = doc.getElementById("move-pad");
-const moveKnob = doc.getElementById("move-knob");
-const mobileInspect = doc.getElementById("mobile-inspect");
+const canvas = document.getElementById("universe-canvas");
+const loaderOverlay = document.getElementById("uni-loader");
+const loaderPct = document.getElementById("uni-loader-pct");
+const loaderMsg = document.getElementById("uni-loader-msg");
+const markersLayer = document.getElementById("uni-markers-layer");
+const monographEl = document.getElementById("uni-monograph");
+const subselectorEl = document.getElementById("uni-subselector");
+const statusEl = document.getElementById("uni-status");
 
-const modeButtons = Array.from(doc.querySelectorAll("[data-mode]"));
-const resetViewButton = doc.getElementById("reset-view");
-const focusHotspotButton = doc.getElementById("focus-hotspot");
-const enterExploreButton = doc.getElementById("enter-explore");
-const prevHotspotButton = doc.getElementById("prev-hotspot");
-const nextHotspotButton = doc.getElementById("next-hotspot");
-const dockPrevButton = doc.getElementById("dock-prev");
-const dockNextButton = doc.getElementById("dock-next");
-const dockFocusButton = doc.getElementById("dock-focus");
-const tourHotspotsButton = doc.getElementById("tour-hotspots");
-const toggleGuideButton = doc.getElementById("toggle-guide");
-const toggleHudButton = doc.getElementById("toggle-hud");
-const hudFab = doc.getElementById("hud-fab");
+const nodeKickerEl = document.getElementById("uni-node-kicker");
+const nodeTitleEl = document.getElementById("uni-node-title");
+const nodeImgEl = document.getElementById("uni-node-img");
+const nodeTagEl = document.getElementById("uni-node-tag");
+const nodeCopyEl = document.getElementById("uni-node-copy");
+const nodePlayBtn = document.getElementById("uni-node-play");
+const nodeInteractBtn = document.getElementById("uni-node-interact");
+const nodeLabLink = document.getElementById("uni-node-lab-link");
 
-if (!canvas) {
-    throw new Error("Universe canvas not found.");
-}
+const prevBtn = document.getElementById("uni-prev-btn");
+const nextBtn = document.getElementById("uni-next-btn");
+const closeMonographBtn = document.getElementById("uni-close-monograph");
+const toggleMonographBtn = document.getElementById("uni-toggle-monograph");
+const mobileFichaBtn = document.getElementById("uni-mobile-ficha-btn");
+const mobileOverviewBtn = document.getElementById("uni-mobile-overview-btn");
+const toggleHudBtn = document.getElementById("uni-toggle-hud");
+const hudFabBtn = document.getElementById("uni-hud-fab");
+const resetCamBtn = document.getElementById("uni-reset-cam");
 
-canvas.style.touchAction = "none";
+const camModeBtns = Array.from(document.querySelectorAll("[data-cam-mode]"));
+const padBase = document.getElementById("uni-pad-base");
+const padKnob = document.getElementById("uni-pad-knob");
+const pillWaveCanvas = document.getElementById("uni-pill-wave");
+const pillWaveWrap = document.getElementById("uni-pill-wave-wrap");
 
-const isCoarsePointer = win.matchMedia("(pointer: coarse)").matches;
-const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: !isCoarsePointer,
-    alpha: true,
-    powerPreference: "high-performance",
-    preserveDrawingBuffer: true
+let activeWorkIndex = 3; // [04] Gesto: Signal por defecto al abrir ficha
+let isOverviewMode = true;
+let activePlinthKey = "signal";
+let activeCanvasIndex = 0;
+let pillPlayRatio = 0;
+let wakeStationLoop = () => {};
+
+const session = initSicEcosystem({
+  page: "estacion",
+  onTrackChange(track) {
+    pillPlayRatio = 0;
+    syncMonographPlayLabel();
+    drawPillWaveform(track.url, 0, Boolean(session?.audio && !session.audio.paused), 0);
+    wakeStationLoop(4);
+  },
+  onPlayStateChange(isPlaying, track) {
+    syncMonographPlayLabel();
+    drawPillWaveform(track.url, pillPlayRatio, isPlaying, 0);
+    wakeStationLoop(isPlaying ? 12 : 3);
+  },
+  onTimeUpdate(_cur, _dur, ratio) {
+    pillPlayRatio = ratio;
+  },
 });
-const outlineEffect = new OutlineEffect(renderer, {
-    defaultThickness: 0.0036,
-    defaultColor: [0.07, 0.05, 0.06],
-    defaultAlpha: 0.88,
-    defaultKeepAlive: true
-});
 
-const toonGradientMap = createToonGradientMap();
-const surfaceTextures = createSurfaceTextures();
-const textureSlots = ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap", "alphaMap"];
-
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
-renderer.setClearColor(0x090809, 1);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
-
-const prefersReducedMotion = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// Altura de los ojos sobre el anden, en metros de escena.
-const EYE_HEIGHT = 1.58;
-
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x090809, isCoarsePointer ? 0.026 : 0.022);
-
-const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 120);
-camera.position.set(0, 5, 14);
-
-/* ──────────────────────────────────────────────────────────────
-   POST-PROCESADO
-   El contorno (OutlineEffect) solo delega en renderer.render, asi
-   que se puede envolver en un pass y encadenar bloom + grading sin
-   perder la linea de tinta que define la estetica [SIC].
-   ────────────────────────────────────────────────────────────── */
-
-class OutlineRenderPass extends Pass {
-    constructor(renderScene, renderCamera, effect) {
-        super();
-        this.scene = renderScene;
-        this.camera = renderCamera;
-        this.effect = effect;
-        this.needsSwap = false;
-        this.clear = true;
-    }
-
-    render(activeRenderer, writeBuffer, readBuffer) {
-        const previousTarget = activeRenderer.getRenderTarget();
-        activeRenderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
-        if (this.clear) {
-            activeRenderer.clear(true, true, true);
-        }
-        this.effect.render(this.scene, this.camera);
-        activeRenderer.setRenderTarget(previousTarget);
-    }
-}
-
-/* Bloom cromatico a media resolucion.
-   El mundo es blanco casi saturado, asi que un bloom por luminancia haria
-   brillar el anden entero. Este extrae por SATURACION: solo el rojo visceral,
-   los cristales y las balizas emiten halo; el blanco crudo se queda limpio.
-   Corre despues del tone mapping, sobre valores de pantalla en rango 0-1. */
-class GlowBloomPass extends Pass {
-    constructor(strength, threshold, knee) {
-        super();
-        this.strength = strength;
-        this.needsSwap = true;
-
-        const targetOptions = { depthBuffer: false, stencilBuffer: false };
-        this.brightTarget = new THREE.WebGLRenderTarget(1, 1, targetOptions);
-        this.blurTarget = new THREE.WebGLRenderTarget(1, 1, targetOptions);
-
-        const quadVertex = /* glsl */`
-            varying vec2 vUv;
-            void main() {
-                vUv = uv;
-                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }
-        `;
-
-        this.brightMaterial = new THREE.ShaderMaterial({
-            uniforms: {
-                tDiffuse: { value: null },
-                threshold: { value: threshold },
-                knee: { value: knee }
-            },
-            vertexShader: quadVertex,
-            fragmentShader: /* glsl */`
-                uniform sampler2D tDiffuse;
-                uniform float threshold;
-                uniform float knee;
-                varying vec2 vUv;
-                void main() {
-                    vec3 color = clamp(texture2D(tDiffuse, vUv).rgb, 0.0, 1.0);
-
-                    float maxChannel = max(color.r, max(color.g, color.b));
-                    float minChannel = min(color.r, min(color.g, color.b));
-                    float saturation = (maxChannel - minChannel) / max(maxChannel, 0.0001);
-
-                    // Color saturado con cuerpo: el acento cromatico emite halo.
-                    float chroma = smoothstep(threshold, threshold + knee, saturation) * maxChannel;
-
-                    // Blancos ya al limite (focos, balizas) aportan un halo leve.
-                    float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-                    float highlight = smoothstep(0.97, 1.0, luma) * 0.35;
-
-                    gl_FragColor = vec4(color * max(chroma, highlight), 1.0);
-                }
-            `
-        });
-
-        this.blurMaterial = new THREE.ShaderMaterial({
-            uniforms: {
-                tDiffuse: { value: null },
-                direction: { value: new THREE.Vector2(1, 0) },
-                texelSize: { value: new THREE.Vector2() }
-            },
-            vertexShader: quadVertex,
-            fragmentShader: /* glsl */`
-                uniform sampler2D tDiffuse;
-                uniform vec2 direction;
-                uniform vec2 texelSize;
-                varying vec2 vUv;
-                void main() {
-                    // Gaussiana separable de 9 muestras.
-                    float weights[5];
-                    weights[0] = 0.227027; weights[1] = 0.194594; weights[2] = 0.121621;
-                    weights[3] = 0.054054; weights[4] = 0.016216;
-
-                    vec3 result = texture2D(tDiffuse, vUv).rgb * weights[0];
-                    for (int i = 1; i < 5; i++) {
-                        vec2 offset = direction * texelSize * float(i) * 1.6;
-                        result += texture2D(tDiffuse, vUv + offset).rgb * weights[i];
-                        result += texture2D(tDiffuse, vUv - offset).rgb * weights[i];
-                    }
-                    gl_FragColor = vec4(result, 1.0);
-                }
-            `
-        });
-
-        this.compositeMaterial = new THREE.ShaderMaterial({
-            uniforms: {
-                tDiffuse: { value: null },
-                tGlow: { value: null },
-                strength: { value: strength }
-            },
-            vertexShader: quadVertex,
-            fragmentShader: /* glsl */`
-                uniform sampler2D tDiffuse;
-                uniform sampler2D tGlow;
-                uniform float strength;
-                varying vec2 vUv;
-                void main() {
-                    vec4 base = texture2D(tDiffuse, vUv);
-                    vec3 glow = texture2D(tGlow, vUv).rgb;
-                    gl_FragColor = vec4(base.rgb + glow * strength, base.a);
-                }
-            `
-        });
-
-        this._quad = new FullScreenQuad(this.brightMaterial);
-    }
-
-    setSize(width, height) {
-        const w = Math.max(1, Math.round(width * 0.5));
-        const h = Math.max(1, Math.round(height * 0.5));
-        this.brightTarget.setSize(w, h);
-        this.blurTarget.setSize(w, h);
-        this.blurMaterial.uniforms.texelSize.value.set(1 / w, 1 / h);
-    }
-
-    render(activeRenderer, writeBuffer, readBuffer) {
-        const previousAutoClear = activeRenderer.autoClear;
-        activeRenderer.autoClear = false;
-
-        // 1. Altas luces.
-        this.brightMaterial.uniforms.tDiffuse.value = readBuffer.texture;
-        this._quad.material = this.brightMaterial;
-        activeRenderer.setRenderTarget(this.brightTarget);
-        activeRenderer.clear(true, false, false);
-        this._quad.render(activeRenderer);
-
-        // 2. Difuminado horizontal y vertical.
-        this._quad.material = this.blurMaterial;
-        this.blurMaterial.uniforms.tDiffuse.value = this.brightTarget.texture;
-        this.blurMaterial.uniforms.direction.value.set(1, 0);
-        activeRenderer.setRenderTarget(this.blurTarget);
-        activeRenderer.clear(true, false, false);
-        this._quad.render(activeRenderer);
-
-        this.blurMaterial.uniforms.tDiffuse.value = this.blurTarget.texture;
-        this.blurMaterial.uniforms.direction.value.set(0, 1);
-        activeRenderer.setRenderTarget(this.brightTarget);
-        activeRenderer.clear(true, false, false);
-        this._quad.render(activeRenderer);
-
-        // 3. Suma sobre la escena.
-        this.compositeMaterial.uniforms.tDiffuse.value = readBuffer.texture;
-        this.compositeMaterial.uniforms.tGlow.value = this.brightTarget.texture;
-        this.compositeMaterial.uniforms.strength.value = this.strength;
-        this._quad.material = this.compositeMaterial;
-        activeRenderer.setRenderTarget(this.renderToScreen ? null : writeBuffer);
-        activeRenderer.clear(true, false, false);
-        this._quad.render(activeRenderer);
-
-        activeRenderer.autoClear = previousAutoClear;
-    }
-
-    dispose() {
-        this.brightTarget.dispose();
-        this.blurTarget.dispose();
-        this.brightMaterial.dispose();
-        this.blurMaterial.dispose();
-        this.compositeMaterial.dispose();
-        this._quad.dispose();
-    }
-}
-
-// Grading editorial: contraste alto, viñeta y tinte frio en sombras.
-const EditorialGradeShader = {
-    uniforms: {
-        tDiffuse: { value: null },
-        contrast: { value: 1.16 },
-        vignette: { value: 0.58 },
-        shadowTint: { value: new THREE.Color(0x0d0b10) }
-    },
-    vertexShader: /* glsl */`
-        varying vec2 vUv;
-        void main() {
-            vUv = uv;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-    `,
-    fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse;
-        uniform float contrast;
-        uniform float vignette;
-        uniform vec3 shadowTint;
-        varying vec2 vUv;
-
-        void main() {
-            vec4 texel = texture2D(tDiffuse, vUv);
-            vec3 color = texel.rgb;
-
-            // Contraste alrededor del gris medio: separa el blanco crudo del negro.
-            color = (color - 0.5) * contrast + 0.5;
-
-            // Tinte frio solo en las sombras, sin tocar altas luces ni el rojo.
-            float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-            color = mix(color + shadowTint * 0.85, color, smoothstep(0.0, 0.42, luma));
-
-            // Viñeta suave que cierra el encuadre.
-            vec2 offset = vUv - 0.5;
-            float falloff = 1.0 - dot(offset, offset) * vignette;
-            color *= clamp(falloff, 0.0, 1.0);
-
-            gl_FragColor = vec4(clamp(color, 0.0, 1.0), texel.a);
-        }
-    `
-};
-
-let composer = null;
-let bloomPass = null;
-
-try {
-    // Buffer en espacio de pantalla: la escena entra ya mapeada por ACES en
-    // los materiales, igual que en el render directo. Bloom y grading operan
-    // despues sobre valores 0-1, que es donde su matematica tiene sentido.
-    const composerTarget = new THREE.WebGLRenderTarget(1, 1, {
-        colorSpace: THREE.SRGBColorSpace,
-        samples: isCoarsePointer ? 0 : 4
-    });
-    composer = new EffectComposer(renderer, composerTarget);
-    composer.addPass(new OutlineRenderPass(scene, camera, outlineEffect));
-
-    // threshold = saturacion minima para emitir halo.
-    bloomPass = new GlowBloomPass(isCoarsePointer ? 0.6 : 0.9, 0.30, 0.25);
-    composer.addPass(bloomPass);
-
-    composer.addPass(new ShaderPass(EditorialGradeShader));
-} catch (error) {
-    console.warn("Post-procesado no disponible, usando render directo.", error);
-    composer = null;
-}
-
-const timer = new THREE.Timer();
-const loader = new GLTFLoader();
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-const poseCamera = new THREE.PerspectiveCamera();
-const tempQuat = new THREE.Quaternion();
-const drawBufferSize = new THREE.Vector2();
-const accentColor = new THREE.Color(0xff6077);
-const hoverColor = new THREE.Color(0xffd1d8);
-const renderPoseTarget = new THREE.Vector3(1.7, 0.9, -0.86);
-const crystalPoseTarget = new THREE.Vector3(1.36, 1.88, -3.08);
-const sceneBoundsIgnorePrefixes = ["VoidBase", "CityStrip_"];
-
-const world = new THREE.Group();
-const atmosphereGroup = new THREE.Group();
-scene.add(world);
-scene.add(atmosphereGroup);
-
-const hoverLight = new THREE.PointLight(0xd4434c, 1.15, 12, 2);
-hoverLight.position.set(0, 3.5, 0);
-scene.add(hoverLight);
-
-// Ambiente contenido: el relleno alto aplanaba la escena y borraba el volumen.
-scene.add(new THREE.HemisphereLight(0xfff4ea, 0x0a0608, 0.30));
-
-// KeyLight — matches Blender AREA 5000W at (-4.6,-3.9,8.2) [BL] → (-4.6,8.2,3.9) [Three]
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-keyLight.position.set(-4.6, 8.2, 3.9);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(isCoarsePointer ? 1024 : 2048, isCoarsePointer ? 1024 : 2048);
-keyLight.shadow.camera.near = 0.5;
-keyLight.shadow.camera.far = 60;
-keyLight.shadow.camera.left = -16;
-keyLight.shadow.camera.right = 16;
-keyLight.shadow.camera.top = 16;
-keyLight.shadow.camera.bottom = -16;
-scene.add(keyLight);
-
-// FillLight — matches Blender AREA 1500W at (6.7,2.6,5.0) [BL] → (6.7,5.0,-2.6) [Three]
-const fillLight = new THREE.DirectionalLight(0xffffff, 0.46);
-fillLight.position.set(6.7, 5.0, -2.6);
-scene.add(fillLight);
-
-// RimLight — matches Blender SUN 1.8W rot(44°,-2°,132°), lights from rear-left
-// Reforzada: el contraluz frio recorta la silueta contra el vacio.
-const rimLight = new THREE.DirectionalLight(0xdbe8ff, 0.62);
-rimLight.position.set(-6, 9, -8);
-scene.add(rimLight);
-
-const shadowPlane = new THREE.Mesh(
-    new THREE.CircleGeometry(8.5, 64),
-    new THREE.MeshBasicMaterial({
-        color: 0x1a1112,
-        transparent: true,
-        opacity: 0.32
-    })
-);
-shadowPlane.rotation.x = -Math.PI / 2;
-shadowPlane.position.y = 0.01;
-scene.add(shadowPlane);
-
-const beacon = new THREE.Group();
-const beaconRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.44, 0.028, 12, 40),
-    new THREE.MeshBasicMaterial({
-        color: 0xc71f32,
-        transparent: true,
-        opacity: 0.92
-    })
-);
-beaconRing.rotation.x = Math.PI / 2;
-const beaconLine = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.95, 0)]),
-    new THREE.LineBasicMaterial({
-        color: 0xf6f1ea,
-        transparent: true,
-        opacity: 0.46
-    })
-);
-beacon.add(beaconRing);
-beacon.add(beaconLine);
-beacon.visible = false;
-beacon.userData.baseY = 0;
-scene.add(beacon);
-
-const runtime = {
-    mode: "frame",
-    guideCollapsed: isCoarsePointer,
-    modelRoot: null,
-    modelAnchor: new THREE.Vector3(),
-    sceneBox: new THREE.Box3(),
-    sceneSize: new THREE.Vector3(12, 6, 12),
-    sceneCenter: new THREE.Vector3(),
-    walkBounds: {
-        minX: -6,
-        maxX: 6,
-        minZ: -5,
-        maxZ: 5
-    },
-    activeHotspotId: HOTSPOT_ORDER[0],
-    focusHotspotId: HOTSPOT_ORDER[0],
-    reticleHotspotId: null,
-    hotspotNodes: new Map(),
-    hotspotObjects: [],
-    hotspotButtons: new Map(),
-    quickHotspotButtons: new Map(),
-    hudHidden: false,
-    targetPose: {
-        position: new THREE.Vector3(),
-        quaternion: new THREE.Quaternion(),
-        fov: 46
-    },
-    referencePose: {
-        position: new THREE.Vector3(-9.35, 5.10, 7.32),
-        quaternion: new THREE.Quaternion(),
-        fov: 20
-    },
-    referencePose2: {
-        position: new THREE.Vector3(0.20, 5.90, 7.80),
-        quaternion: new THREE.Quaternion(),
-        fov: 22
-    },
-    referenceOffsetDirection: new THREE.Vector3(-0.68, 0.45, 0.57).normalize(),
-    atmosphereSprites: [],
-    crystalFortress: null,
-    dustParticles: null,
-    tour: {
-        active: false,
-        nextAdvanceAt: 0,
-        duration: 4.8
-    },
-    explore: {
-        activeLook: false,
-        pointerId: null,
-        lastX: 0,
-        lastY: 0,
-        yaw: 0,
-        pitch: -0.08,
-        position: new THREE.Vector3(0, EYE_HEIGHT, 4.6),
-        moveX: 0,
-        moveY: 0,
-        joystickX: 0,
-        joystickY: 0,
-        keyState: {
-            forward: false,
-            backward: false,
-            left: false,
-            right: false,
-            sprint: false
-        },
-        // Velocidad suavizada: el movimiento acelera y frena en vez de
-        // encenderse y apagarse de golpe con la tecla.
-        velocity: new THREE.Vector2(),
-        pointerLocked: false,
-        bobPhase: 0,
-        bobOffset: 0
-    },
-    clickStart: {
-        x: 0,
-        y: 0,
-        time: 0
-    },
-    moveStick: {
-        active: false,
-        pointerId: null
-    }
-};
-
-buildHotspotList();
-buildQuickHotspots();
-bindUI();
-setGuideCollapsed(runtime.guideCollapsed);
-setTourActive(false);
-setHudHidden(false);
-resize();
-win.addEventListener("resize", resize);
-const UNIVERSE_MODEL_URL = "https://assets.sic.releven.cc/sic_universe_station.glb";
-
-loader.load(
-    UNIVERSE_MODEL_URL,
-    handleLoaded,
-    handleProgress,
-    handleError
-);
-timer.connect(doc);
-renderer.setAnimationLoop(render);
-
-function bindUI() {
-    modeButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            setMode(button.dataset.mode || "frame", true);
-        });
-    });
-
-    resetViewButton?.addEventListener("click", () => {
-        setTourActive(false);
-        if (runtime.mode === "explore") {
-            resetExplorePose(true);
-            return;
-        }
-        const poseIndex = runtime.mode === "frame2" ? 1 : 0;
-        applyReferencePose(true, poseIndex);
-    });
-
-    focusHotspotButton?.addEventListener("click", () => {
-        setTourActive(false);
-        focusHotspot(runtime.activeHotspotId, true);
-    });
-
-    enterExploreButton?.addEventListener("click", () => {
-        setTourActive(false);
-        enterExploreFromHotspot(runtime.activeHotspotId);
-    });
-
-    prevHotspotButton?.addEventListener("click", () => {
-        setTourActive(false);
-        focusRelativeHotspot(-1);
-    });
-
-    nextHotspotButton?.addEventListener("click", () => {
-        setTourActive(false);
-        focusRelativeHotspot(1);
-    });
-
-    dockPrevButton?.addEventListener("click", () => {
-        setTourActive(false);
-        focusRelativeHotspot(-1);
-    });
-
-    dockNextButton?.addEventListener("click", () => {
-        setTourActive(false);
-        focusRelativeHotspot(1);
-    });
-
-    dockFocusButton?.addEventListener("click", () => {
-        setTourActive(false);
-        focusHotspot(runtime.activeHotspotId, true);
-    });
-
-    tourHotspotsButton?.addEventListener("click", () => {
-        setTourActive(!runtime.tour.active);
-    });
-
-    toggleGuideButton?.addEventListener("click", () => {
-        setGuideCollapsed(!runtime.guideCollapsed);
-    });
-
-    toggleHudButton?.addEventListener("click", () => {
-        setHudHidden(!runtime.hudHidden);
-    });
-
-    hudFab?.addEventListener("click", () => {
-        setHudHidden(!runtime.hudHidden);
-    });
-
-    mobileInspect?.addEventListener("click", () => {
-        const targetId = runtime.reticleHotspotId || runtime.activeHotspotId;
-        if (targetId) {
-            setTourActive(false);
-            setActiveHotspot(targetId);
-            focusHotspot(targetId, true);
-            if (isCoarsePointer) {
-                setGuideCollapsed(true);
-            }
-        }
-    });
-
-    canvas.addEventListener("pointerdown", onCanvasPointerDown);
-    canvas.addEventListener("pointermove", onCanvasPointerMove);
-    canvas.addEventListener("pointerup", onCanvasPointerUp);
-    canvas.addEventListener("pointerleave", onCanvasPointerUp);
-    canvas.addEventListener("pointercancel", onCanvasPointerUp);
-
-    doc.addEventListener("pointerlockchange", onPointerLockChange);
-    doc.addEventListener("mousemove", onPointerLockMove);
-
-    doc.addEventListener("keydown", onKeyDown);
-    doc.addEventListener("keyup", onKeyUp);
-    doc.addEventListener("visibilitychange", () => {
-        if (doc.hidden) {
-            setTourActive(false);
-        }
-    });
-
-    movePad?.addEventListener("pointerdown", onMovePadDown);
-    movePad?.addEventListener("pointermove", onMovePadMove);
-    movePad?.addEventListener("pointerup", onMovePadUp);
-    movePad?.addEventListener("pointercancel", onMovePadUp);
-
-    bindDockSwipe();
-}
-
-function setGuideCollapsed(collapsed) {
-    runtime.guideCollapsed = collapsed;
-    doc.body.classList.toggle("guide-collapsed", collapsed);
-    if (toggleGuideButton) {
-        toggleGuideButton.textContent = collapsed ? "Mostrar guia" : "Ocultar guia";
-    }
-}
-
-function setHudHidden(hidden) {
-    runtime.hudHidden = hidden;
-    doc.body.classList.toggle("hud-hidden", hidden);
-    if (toggleHudButton) {
-        toggleHudButton.textContent = hidden ? "Mostrar UI" : "Ocultar UI";
-    }
-    if (hudFab) {
-        hudFab.textContent = hidden ? "Ver UI" : "UI";
-    }
-}
-
-function setTourActive(active) {
-    runtime.tour.active = active;
-    runtime.tour.nextAdvanceAt = timer.getElapsed() + runtime.tour.duration;
-
-    if (tourHotspotsButton) {
-        tourHotspotsButton.textContent = active ? "Detener tour" : "Iniciar tour";
-        tourHotspotsButton.classList.toggle("is-active", active);
-    }
-
-    if (active) {
-        if (runtime.mode === "explore") {
-            setMode("frame", false);
-        }
-    }
-}
-
-function buildHotspotList() {
-    if (!hotspotList) {
-        return;
-    }
-
-    hotspotList.innerHTML = "";
-
-    HOTSPOTS.forEach((hotspot) => {
-        const button = doc.createElement("button");
-        button.type = "button";
-        button.className = "hotspot-button";
-        button.dataset.hotspot = hotspot.id;
-        button.innerHTML = `<strong>${hotspot.label}</strong><span>${hotspot.type} / ${hotspot.phase}</span>`;
-        button.addEventListener("click", () => {
-            setTourActive(false);
-            setActiveHotspot(hotspot.id);
-            setMode("frame", false);
-            focusHotspot(hotspot.id, true);
-        });
-        hotspotList.appendChild(button);
-        runtime.hotspotButtons.set(hotspot.id, button);
-    });
-}
-
-function buildQuickHotspots() {
-    if (!quickHotspots) {
-        return;
-    }
-
-    quickHotspots.innerHTML = "";
-
-    HOTSPOTS.forEach((hotspot) => {
-        const button = doc.createElement("button");
-        button.type = "button";
-        button.className = "quick-hotspot";
-        button.dataset.hotspot = hotspot.id;
-        button.textContent = hotspot.label;
-        button.addEventListener("click", () => {
-            setTourActive(false);
-            setActiveHotspot(hotspot.id);
-            setMode("frame", false);
-            focusHotspot(hotspot.id, true);
-        });
-        quickHotspots.appendChild(button);
-        runtime.quickHotspotButtons.set(hotspot.id, button);
-    });
-}
-
-function createToonGradientMap() {
-    const colors = new Uint8Array([
-        22, 22, 22, 255,
-        48, 48, 48, 255,
-        82, 82, 82, 255,
-        118, 118, 118, 255,
-        152, 152, 152, 255,
-        184, 184, 184, 255,
-        214, 214, 214, 255,
-        244, 244, 244, 255,
-    ]);
-    const texture = new THREE.DataTexture(colors, 8, 1, THREE.RGBAFormat);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.magFilter = THREE.NearestFilter;
-    texture.minFilter = THREE.NearestFilter;
-    texture.generateMipmaps = false;
-    texture.needsUpdate = true;
-    return texture;
-}
-
-function createSurfaceTextures() {
+function getCurrentWorkEffectiveMeta() {
+  const work = STATION_WORKS[activeWorkIndex] || STATION_WORKS[3];
+  if (work.id === "signal") {
+    const sc = PLINTH_SCULPTURE_SPECS[activePlinthKey] || PLINTH_SCULPTURE_SPECS.signal;
     return {
-        paper: makeCanvasTexture(256, 7, 7, (ctx, size) => {
-            ctx.fillStyle = "#f3ede4";
-            ctx.fillRect(0, 0, size, size);
-            ctx.strokeStyle = "rgba(70, 54, 50, 0.14)";
-            ctx.lineWidth = 2;
-            for (let y = 20; y < size + 20; y += 28) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.bezierCurveTo(size * 0.2, y - 9, size * 0.74, y + 8, size, y - 3);
-                ctx.stroke();
-            }
-            for (let i = 0; i < 180; i += 1) {
-                ctx.fillStyle = `rgba(120, 96, 88, ${0.04 + (i % 5) * 0.01})`;
-                ctx.fillRect((i * 17) % size, (i * 37) % size, 2, 2);
-            }
-        }),
-        panel: makeCanvasTexture(256, 3.2, 2.6, (ctx, size) => {
-            ctx.fillStyle = "#dfd3c5";
-            ctx.fillRect(0, 0, size, size);
-            ctx.strokeStyle = "rgba(24, 17, 18, 0.12)";
-            ctx.lineWidth = 6;
-            for (let x = -size; x < size * 2; x += 34) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x + size, size);
-                ctx.stroke();
-            }
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
-            ctx.lineWidth = 2;
-            for (let y = 18; y < size; y += 52) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(size, y);
-                ctx.stroke();
-            }
-            ctx.fillStyle = "rgba(24, 17, 18, 0.08)";
-            for (let i = 0; i < 90; i += 1) {
-                ctx.fillRect((i * 29) % size, (i * 53) % size, 3, 3);
-            }
-        }),
-        halftone: makeCanvasTexture(256, 4.5, 4.5, (ctx, size) => {
-            ctx.fillStyle = "#efe5de";
-            ctx.fillRect(0, 0, size, size);
-            ctx.fillStyle = "rgba(80, 16, 24, 0.18)";
-            for (let y = 14; y < size; y += 22) {
-                for (let x = 14; x < size; x += 22) {
-                    const radius = 2 + ((x + y) % 3);
-                    ctx.beginPath();
-                    ctx.arc(x, y, radius, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(4, 4, size - 8, size - 8);
-        }),
-        organic: makeCanvasTexture(256, 3.8, 3.8, (ctx, size) => {
-            ctx.fillStyle = "#f2e9dc";
-            ctx.fillRect(0, 0, size, size);
-            ctx.strokeStyle = "rgba(40, 24, 28, 0.12)";
-            ctx.lineWidth = 3;
-            for (let i = 0; i < 22; i += 1) {
-                const startX = (i * 41) % size;
-                const startY = (i * 67) % size;
-                ctx.beginPath();
-                ctx.moveTo(startX, startY);
-                ctx.bezierCurveTo(startX + 18, startY - 12, startX + 34, startY + 14, startX + 58, startY + 2);
-                ctx.stroke();
-            }
-            ctx.fillStyle = "rgba(30, 20, 20, 0.05)";
-            for (let i = 0; i < 140; i += 1) {
-                ctx.fillRect((i * 19) % size, (i * 71) % size, 2, 2);
-            }
-        }),
-        glow: makeRadialTexture(),
+      ...work,
+      title: sc.title,
+      tag: sc.tag,
+      copy: sc.copy,
+      image: sc.image,
+      trackKey: sc.trackKey,
+      labHeadline: sc.labHeadline,
     };
-}
-
-function makeCanvasTexture(size, repeatX, repeatY, painter) {
-    const textureCanvas = doc.createElement("canvas");
-    textureCanvas.width = size;
-    textureCanvas.height = size;
-    const ctx = textureCanvas.getContext("2d");
-    painter(ctx, size);
-    const texture = new THREE.CanvasTexture(textureCanvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(repeatX, repeatY);
-    texture.needsUpdate = true;
-    return texture;
-}
-
-function makeRadialTexture() {
-    const textureCanvas = doc.createElement("canvas");
-    textureCanvas.width = 256;
-    textureCanvas.height = 256;
-    const ctx = textureCanvas.getContext("2d");
-    const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.22, "rgba(255,255,255,0.78)");
-    gradient.addColorStop(0.58, "rgba(255,255,255,0.18)");
-    gradient.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 256, 256);
-    const texture = new THREE.CanvasTexture(textureCanvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.needsUpdate = true;
-    return texture;
-}
-
-function handleLoaded(gltf) {
-    try {
-        runtime.modelRoot = gltf.scene;
-        world.add(runtime.modelRoot);
-
-        centerModel(runtime.modelRoot);
-        runtime.modelRoot.updateMatrixWorld(true);
-        prepareModel(runtime.modelRoot);
-        cacheHotspots(runtime.modelRoot);
-        buildAtmosphere(runtime.modelRoot);
-        captureReferencePose(gltf);
-        applyReferencePose(true);
-        resetExplorePose(false);
-        setActiveHotspot(HOTSPOT_ORDER[0]);
-
-        let nodeCount = 0;
-        runtime.modelRoot.traverse(() => {
-            nodeCount += 1;
-        });
-
-        if (sceneStatus) {
-            sceneStatus.textContent = `modelo listo / ${nodeCount} nodos`;
-        }
-        if (loadingCopy) {
-            loadingCopy.textContent = "Modelo cargado. Puedes abrir objetos del lore, iniciar el tour o entrar en modo recorrido.";
-        }
-        loadingScreen?.classList.add("is-hidden");
-        doc.body.dataset.universeReady = "true";
-        console.info("SIC universe ready");
-    } catch (error) {
-        console.error(error);
-        doc.body.dataset.universeReady = "error";
-        if (sceneStatus) {
-            sceneStatus.textContent = "error al inicializar el modelo";
-        }
-        if (loadingCopy) {
-            loadingCopy.textContent = error?.message || "Fallo la inicializacion del universo 3D.";
-        }
-    }
-}
-
-function handleProgress(event) {
-    if (!loadingProgress) {
-        return;
-    }
-
-    if (event.total > 0) {
-        const percent = Math.round((event.loaded / event.total) * 100);
-        loadingProgress.textContent = `${percent}%`;
-    } else {
-        loadingProgress.textContent = "cargando";
-    }
-}
-
-function handleError(error) {
-    console.error(error);
-
-    // Cloudflare Pages limita cada asset estático a 25 MiB.
-    // Si el GLB principal no está desplegado, degradamos de forma controlada
-    // a una vista editorial 2D en lugar de bloquear toda la experiencia.
-    doc.body.dataset.universeReady = "fallback";
-
-    if (sceneStatus) {
-        sceneStatus.textContent = "preview editorial / 3D externalizado";
-    }
-
-    if (loadingCopy) {
-        loadingCopy.textContent = "No se pudo cargar el modelo 3D remoto. La experiencia continúa en modo preview."
-    }
-
-    if (loadingProgress) {
-        loadingProgress.textContent = "preview";
-    }
-
-    canvas.style.background = [
-        "linear-gradient(180deg, rgba(9,8,9,.18), rgba(9,8,9,.72))",
-        "url('./assets/sic_universe_station_preview.png') center / cover no-repeat"
-    ].join(",");
-
-    loadingScreen?.classList.add("is-hidden");
-}
-
-function centerModel(root) {
-    const box = new THREE.Box3().setFromObject(root);
-    const center = box.getCenter(new THREE.Vector3());
-    const anchor = new THREE.Vector3(center.x, box.min.y, center.z);
-    runtime.modelAnchor.copy(anchor);
-    root.position.sub(anchor);
-    root.updateMatrixWorld(true);
-
-    runtime.sceneBox.copy(computeFocusBounds(root));
-    runtime.sceneBox.getCenter(runtime.sceneCenter);
-    runtime.sceneBox.getSize(runtime.sceneSize);
-
-    runtime.walkBounds.minX = runtime.sceneBox.min.x + 0.5;
-    runtime.walkBounds.maxX = runtime.sceneBox.max.x - 0.5;
-    runtime.walkBounds.minZ = runtime.sceneBox.min.z + 0.5;
-    runtime.walkBounds.maxZ = runtime.sceneBox.max.z - 0.5;
-
-    shadowPlane.scale.setScalar(Math.max(runtime.sceneSize.x, runtime.sceneSize.z) / 8.5);
-    shadowPlane.position.copy(runtime.sceneCenter);
-    shadowPlane.position.y = 0.012;
-}
-
-function computeFocusBounds(root) {
-    const focusBox = new THREE.Box3();
-    const meshBox = new THREE.Box3();
-    let hasContent = false;
-
-    root.traverse((node) => {
-        if (!node?.isMesh) {
-            return;
-        }
-
-        if (sceneBoundsIgnorePrefixes.some((prefix) => node.name?.startsWith(prefix))) {
-            return;
-        }
-
-        meshBox.setFromObject(node);
-        if (meshBox.isEmpty()) {
-            return;
-        }
-
-        if (!hasContent) {
-            focusBox.copy(meshBox);
-            hasContent = true;
-            return;
-        }
-
-        focusBox.union(meshBox);
-    });
-
-    return hasContent ? focusBox : new THREE.Box3().setFromObject(root);
-}
-
-function buildAtmosphere(root) {
-    runtime.atmosphereSprites.forEach((sprite) => {
-        sprite.material.dispose?.();
-    });
-    runtime.atmosphereSprites = [];
-    atmosphereGroup.clear();
-
-    const glowTexture = surfaceTextures.glow;
-    const crystal = root.getObjectByName("Crystal_Base");
-    const frontCar = root.getObjectByName("FrontCar");
-    const portal = root.getObjectByName("Portal_Board");
-
-    // Lamp post warm point lights — match Blender 5× point 650W #fff4ea
-    const lampNames = ["LampPost_01", "LampPost_02", "LampPost_03", "LampPost_04", "LampPost_05",
-                       "Lamp_Post_1", "Lamp_Post_2", "Lamp_Post_3", "Lamp_Post_4", "Lamp_Post_5"];
-    const seenLamps = new Set();
-    root.traverse((node) => {
-        const matchedName = lampNames.find((n) => node.name === n || node.name.startsWith(n));
-        if (matchedName && !seenLamps.has(matchedName)) {
-            seenLamps.add(matchedName);
-            const lampPos = node.getWorldPosition(new THREE.Vector3());
-            const lampLight = new THREE.PointLight(0xfff4ea, 0.30, 12, 2);
-            lampLight.position.set(lampPos.x, lampPos.y + 2.8, lampPos.z);
-            atmosphereGroup.add(lampLight);
-        }
-    });
-
-    if (crystal) {
-        const crystalPos = crystal.getWorldPosition(new THREE.Vector3());
-
-        // Fortaleza de la Soledad — cluster de cristales procedurales
-        const fortressBase = crystalPos.clone();
-        fortressBase.y = 0;
-        runtime.crystalFortress = buildCrystalFortress(fortressBase, atmosphereGroup);
-
-        // Capas de glow localizado (simula bloom sin post-process global)
-        // Capa externa — halo amplio azul difuso
-        const outerGlow = createGlowSprite(glowTexture, 0x6688cc, 0.14, new THREE.Vector3(14, 14, 1));
-        outerGlow.position.copy(crystalPos);
-        outerGlow.position.y += 3.0;
-        outerGlow.userData.floatPhase = 0;
-        atmosphereGroup.add(outerGlow);
-        runtime.atmosphereSprites.push(outerGlow);
-
-        // Capa media — azul-hielo más visible
-        const midGlow = createGlowSprite(glowTexture, 0x88bbff, 0.22, new THREE.Vector3(8, 10, 1));
-        midGlow.position.copy(crystalPos);
-        midGlow.position.y += 3.5;
-        midGlow.userData.floatPhase = 1.2;
-        atmosphereGroup.add(midGlow);
-        runtime.atmosphereSprites.push(midGlow);
-
-        // Core brillante blanco
-        const coreGlow = createGlowSprite(glowTexture, 0xddeeff, 0.28, new THREE.Vector3(3.5, 5.5, 1));
-        coreGlow.position.copy(crystalPos);
-        coreGlow.position.y += 2.4;
-        coreGlow.userData.floatPhase = 2.5;
-        atmosphereGroup.add(coreGlow);
-        runtime.atmosphereSprites.push(coreGlow);
-
-        // Acento rojo sutil — referencia a la identidad [SIC]
-        const redAccent = createGlowSprite(glowTexture, 0xff3355, 0.06, new THREE.Vector3(6, 4, 1));
-        redAccent.position.copy(crystalPos);
-        redAccent.position.y += 1.2;
-        redAccent.userData.floatPhase = 3.8;
-        atmosphereGroup.add(redAccent);
-        runtime.atmosphereSprites.push(redAccent);
-    }
-
-    // Partículas de polvo brillante
-    runtime.dustParticles = buildDustParticles(
-        isCoarsePointer ? 220 : 500,
-        runtime.sceneBox,
-        atmosphereGroup
-    );
-
-    if (frontCar) {
-        const sprite = createGlowSprite(glowTexture, 0xff9d86, 0.12, new THREE.Vector3(9.6, 5.4, 1));
-        sprite.position.copy(frontCar.getWorldPosition(new THREE.Vector3()));
-        sprite.position.y += 0.9;
-        atmosphereGroup.add(sprite);
-        runtime.atmosphereSprites.push(sprite);
-    }
-
-    if (portal) {
-        const sprite = createGlowSprite(glowTexture, 0xffffff, 0.08, new THREE.Vector3(5.8, 4.8, 1));
-        sprite.position.copy(portal.getWorldPosition(new THREE.Vector3()));
-        sprite.position.y += 1.2;
-        atmosphereGroup.add(sprite);
-        runtime.atmosphereSprites.push(sprite);
-    }
-
-    for (let index = 0; index < 7; index += 1) {
-        const sprite = createGlowSprite(glowTexture, index % 2 === 0 ? 0xff6477 : 0xfff0e3, 0.04, new THREE.Vector3(1.5, 1.5, 1));
-        sprite.position.set(
-            runtime.sceneBox.min.x + 1.5 + (index * 1.7) % Math.max(runtime.sceneSize.x - 3, 1),
-            1.2 + (index % 3) * 0.5,
-            runtime.sceneBox.min.z + 1.2 + (index * 2.1) % Math.max(runtime.sceneSize.z - 2.4, 1)
-        );
-        sprite.userData.floatPhase = index * 0.7;
-        atmosphereGroup.add(sprite);
-        runtime.atmosphereSprites.push(sprite);
-    }
-}
-
-function createGlowSprite(map, color, opacity, scale) {
-    const material = new THREE.SpriteMaterial({
-        map,
-        color,
-        transparent: true,
-        opacity,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending
-    });
-    const sprite = new THREE.Sprite(material);
-    sprite.scale.copy(scale);
-    return sprite;
-}
-
-// Genera una aguja de cristal individual (geometría procedural hexagonal)
-function createCrystalShard(height, radius, color, emissiveColor, emissiveIntensity) {
-    const sides = 6;
-    const geo = new THREE.ConeGeometry(radius, height, sides, 1, false);
-    // Estirar asimetría para aspecto natural
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-        const y = pos.getY(i);
-        if (y > height * 0.35) {
-            pos.setX(i, pos.getX(i) * 0.55);
-            pos.setZ(i, pos.getZ(i) * 0.55);
-        }
-    }
-    geo.computeVertexNormals();
-
-    const mat = new THREE.MeshPhysicalMaterial({
-        color,
-        roughness: 0.04,
-        metalness: 0.02,
-        transmission: 0.68,
-        thickness: 1.2,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.03,
-        emissive: emissiveColor,
-        emissiveIntensity,
-        transparent: true,
-        opacity: 0.82,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-    });
-
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    return mesh;
-}
-
-// Genera el cluster de cristales tipo "Fortaleza de la Soledad" alrededor de un punto
-function buildCrystalFortress(basePosition, parentGroup) {
-    const crystalGroup = new THREE.Group();
-    crystalGroup.position.copy(basePosition);
-    crystalGroup.userData.isCrystalFortress = true;
-
-    // Paleta de cristales — tonos hielo/blanco/rojo-profundo
-    const palettes = [
-        { color: 0xe8f0ff, emissive: 0x8ab4ff, intensity: 0.35 }, // hielo azulado
-        { color: 0xf7f4f9, emissive: 0xb8d4ff, intensity: 0.28 }, // blanco cristal
-        { color: 0xd0d8f0, emissive: 0x6e9fff, intensity: 0.32 }, // steel-ice
-        { color: 0xfff0f3, emissive: 0xff4466, intensity: 0.22 }, // cristal rosado [SIC]
-        { color: 0x561419, emissive: 0xff2244, intensity: 0.40 }, // rojo profundo
-    ];
-
-    // Aguja central — la más alta y visible
-    const mainShard = createCrystalShard(4.8, 0.42, 0xe8f0ff, 0x88bbff, 0.38);
-    mainShard.position.set(0, 2.4, 0);
-    mainShard.rotation.set(0.05, 0, -0.04);
-    crystalGroup.add(mainShard);
-
-    // Agujas satélite: configuración explícita para aspecto dramático
-    const shards = [
-        { h: 3.6, r: 0.34, x: 0.8, z: 0.4, tiltX: 0.15, tiltZ: -0.22, p: 0 },
-        { h: 3.2, r: 0.30, x: -0.6, z: 0.7, tiltX: -0.12, tiltZ: 0.18, p: 1 },
-        { h: 2.8, r: 0.26, x: 0.3, z: -0.9, tiltX: 0.20, tiltZ: 0.10, p: 2 },
-        { h: 2.4, r: 0.22, x: -1.1, z: -0.3, tiltX: -0.18, tiltZ: -0.14, p: 3 },
-        { h: 2.0, r: 0.20, x: 1.2, z: -0.5, tiltX: 0.10, tiltZ: 0.25, p: 4 },
-        { h: 3.0, r: 0.28, x: -0.2, z: -1.2, tiltX: -0.08, tiltZ: -0.20, p: 0 },
-        { h: 1.8, r: 0.18, x: 0.9, z: 1.0, tiltX: 0.22, tiltZ: -0.08, p: 1 },
-        { h: 2.6, r: 0.24, x: -1.3, z: 0.5, tiltX: -0.14, tiltZ: 0.12, p: 2 },
-        { h: 1.5, r: 0.16, x: 0.5, z: 1.3, tiltX: 0.08, tiltZ: 0.30, p: 3 },
-        { h: 1.2, r: 0.14, x: -0.8, z: -1.1, tiltX: -0.25, tiltZ: -0.05, p: 4 },
-        { h: 3.4, r: 0.32, x: 0.0, z: 1.1, tiltX: 0.04, tiltZ: -0.16, p: 0 },
-        { h: 1.6, r: 0.15, x: 1.4, z: 0.1, tiltX: 0.18, tiltZ: 0.14, p: 1 },
-    ];
-
-    shards.forEach((cfg) => {
-        const pal = palettes[cfg.p];
-        const shard = createCrystalShard(cfg.h, cfg.r, pal.color, pal.emissive, pal.intensity);
-        shard.position.set(cfg.x, cfg.h * 0.5, cfg.z);
-        shard.rotation.set(cfg.tiltX, Math.random() * Math.PI * 2, cfg.tiltZ);
-        crystalGroup.add(shard);
-    });
-
-    // Luces internas del cluster
-    const innerLight1 = new THREE.PointLight(0x88bbff, 1.2, 10, 2);
-    innerLight1.position.set(0, 3.5, 0);
-    innerLight1.userData.baseIntensity = 1.2;
-    crystalGroup.add(innerLight1);
-
-    const innerLight2 = new THREE.PointLight(0xff4466, 0.5, 6, 2);
-    innerLight2.position.set(0.5, 1.5, -0.5);
-    innerLight2.userData.baseIntensity = 0.5;
-    crystalGroup.add(innerLight2);
-
-    parentGroup.add(crystalGroup);
-    return crystalGroup;
-}
-
-// Partículas flotantes — polvo brillante alrededor de los cristales
-function buildDustParticles(count, bounds, parentGroup) {
-    const geometry = new THREE.BufferGeometry();
-    const positions = new Float32Array(count * 3);
-    const sizes = new Float32Array(count);
-    const phases = new Float32Array(count);
-
-    for (let i = 0; i < count; i++) {
-        positions[i * 3] = bounds.min.x + Math.random() * (bounds.max.x - bounds.min.x);
-        positions[i * 3 + 1] = Math.random() * 5.5;
-        positions[i * 3 + 2] = bounds.min.z + Math.random() * (bounds.max.z - bounds.min.z);
-        sizes[i] = 0.02 + Math.random() * 0.06;
-        phases[i] = Math.random() * Math.PI * 2;
-    }
-
-    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
-    geometry.setAttribute("phase", new THREE.BufferAttribute(phases, 1));
-
-    const material = new THREE.PointsMaterial({
-        color: 0xd0e4ff,
-        size: 0.05,
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        sizeAttenuation: true,
-    });
-
-    const points = new THREE.Points(geometry, material);
-    points.userData.isDustParticles = true;
-    parentGroup.add(points);
-    return points;
-}
-
-// Blender-exact material overrides por nombre de objeto
-// Valores: Charcoal=#0c0c0d r=0.42 m=0.18 | Cream=#f6f2ee r=0.90 | Crimson=#c1564c r=0.48 m=0.02
-// Graphite=#1c1a1c r=0.46 m=0.12 | GlassRed=#561419 r=0.08 emit=0.24
-function getNameBasedOverride(name) {
-    // Tren — cuerpo Charcoal + trim Crimson
-    if (name.startsWith("FrontCar") || name.startsWith("BackCar") || name.startsWith("TrainCar") ||
-        name.startsWith("Train_Body") || name.startsWith("Train_Roof") || name.startsWith("Train_Floor") ||
-        name.startsWith("Train_Frame") || name.startsWith("Track_")) {
-        return { color: 0x0c0c0d, roughness: 0.42, metalness: 0.18 };
-    }
-    if (name.includes("_Trim") || name.includes("_Accent") || name.includes("_Strip") ||
-        name.startsWith("Train_Door") || name.startsWith("FloorLine")) {
-        return { color: 0xc1564c, roughness: 0.48, metalness: 0.02 };
-    }
-    // Suelo y plataforma — Cream mate
-    if (name.startsWith("Ground") || name.startsWith("Back_Platform") || name.startsWith("Right_Service_Pad")) {
-        return { color: 0xf6f2ee, roughness: 0.90, metalness: 0.0 };
-    }
-    // Mobiliario de andén — Graphite
-    if (name.startsWith("Bench_") || name.startsWith("Table_") || name.startsWith("Pillar_") ||
-        name.startsWith("LampPost") || name.startsWith("Lamp_Post")) {
-        return { color: 0x1c1a1c, roughness: 0.46, metalness: 0.12 };
-    }
-    // Árboles — Crimson orgánico
-    if (name.startsWith("Tree_")) {
-        return { color: 0xc1564c, roughness: 0.88, metalness: 0.0 };
-    }
-    return null;
-}
-
-function createStylizedMaterial(material, object) {
-    const baseColor = material?.color?.clone?.() || new THREE.Color(0xffffff);
-    const emissive = material?.emissive?.clone?.() || new THREE.Color(0x000000);
-    const transparent = Boolean(material?.transparent);
-    const opacity = material?.opacity ?? 1;
-    const alphaTest = material?.alphaTest ?? 0;
-    const originalMap = material?.map || null;
-    const normalMap = material?.normalMap || null;
-    const roughnessMap = material?.roughnessMap || null;
-    const metalnessMap = material?.metalnessMap || null;
-    const aoMap = material?.aoMap || null;
-    const emissiveMap = material?.emissiveMap || null;
-    const alphaMap = material?.alphaMap || null;
-
-    // Cassettes con textura y paneles de señal con textura → MeshBasicMaterial (igual que posters)
-    const isCassetteWithMap = object.name.startsWith("Cassette_") && Boolean(originalMap);
-    const isSignPanel = (object.name.startsWith("Portal_") || object.name.startsWith("Platform_Sign") ||
-                         object.name.startsWith("Sign_")) && Boolean(originalMap);
-    const isGraphic = object.name.startsWith("Poster_") || object.name.includes("_label") ||
-        object.name.includes("_art") || object.name.startsWith("CardStack_") ||
-        isCassetteWithMap || isSignPanel;
-
-    const side = (object.name.startsWith("Poster_") || object.name.includes("_label") || object.name.includes("_art"))
-        ? THREE.DoubleSide
-        : material?.side ?? THREE.FrontSide;
-
-    const isLampGlobe = object.name.includes("globe") || object.name.includes("Globe") ||
-        object.name.includes("_bulb") || object.name.includes("_Bulb") ||
-        object.name.includes("lamp_light") || object.name.includes("Lamp_Light");
-    const isGlass = transparent || object.name.includes("Glass") || object.name.startsWith("Crystal_") || isLampGlobe;
-    const hasSurfaceMaps = Boolean(originalMap || normalMap || roughnessMap || metalnessMap || aoMap || emissiveMap || alphaMap);
-
-    // Overrides PBR por nombre (no aplica a gráficos ni vidrio)
-    const nameOv = (!isGraphic && !isGlass) ? getNameBasedOverride(object.name) : null;
-    const effectiveColor = nameOv?.color !== undefined ? new THREE.Color(nameOv.color) : baseColor;
-    const effectiveRoughness = nameOv?.roughness ?? material?.roughness ?? 0.72;
-    const effectiveMetalness = nameOv?.metalness ?? material?.metalness ?? 0.08;
-
-    const proceduralMap = !isGraphic && !isGlass && !originalMap ? pickProceduralTexture(object, effectiveColor) : null;
-
-    if (isGraphic) {
-        return rememberMaterialState(new THREE.MeshBasicMaterial({
-            color: originalMap ? new THREE.Color(0xffffff) : baseColor,
-            map: originalMap,
-            alphaMap,
-            transparent,
-            opacity,
-            alphaTest: alphaTest || 0.05,
-            side,
-        }));
-    }
-
-    if (isGlass) {
-        const glassRoughness = material?.roughness ?? (roughnessMap ? 0.08 : 0.05);
-        const isCrystal = object.name.startsWith("Crystal_");
-        return rememberMaterialState(new THREE.MeshPhysicalMaterial({
-            color: originalMap ? new THREE.Color(0xffffff) : baseColor,
-            map: originalMap,
-            normalMap,
-            roughnessMap,
-            alphaMap,
-            transparent: true,
-            opacity: Math.min(opacity, 0.88),
-            roughness: glassRoughness,
-            metalness: 0.04,
-            transmission: isCrystal ? 0.72 : 0.34,
-            thickness: 0.58,
-            clearcoat: 0.96,
-            clearcoatRoughness: glassRoughness * 0.5,
-            emissive: (emissive.r + emissive.g + emissive.b) > 0.03 ? emissive : baseColor.clone().multiplyScalar(0.18),
-            emissiveIntensity: isCrystal ? 0.20 : 0.24,
-            side,
-            depthWrite: false,
-        }));
-    }
-
-    if (hasSurfaceMaps) {
-        return rememberMaterialState(new THREE.MeshStandardMaterial({
-            color: originalMap ? new THREE.Color(0xffffff) : effectiveColor,
-            map: originalMap || proceduralMap,
-            normalMap,
-            roughnessMap,
-            metalnessMap,
-            aoMap,
-            emissive,
-            emissiveMap,
-            emissiveIntensity: material?.emissiveIntensity ?? 0,
-            alphaMap,
-            transparent,
-            opacity,
-            alphaTest,
-            roughness: effectiveRoughness,
-            metalness: effectiveMetalness,
-            side,
-        }));
-    }
-
-    return rememberMaterialState(new THREE.MeshStandardMaterial({
-        color: effectiveColor,
-        map: proceduralMap,
-        transparent,
-        opacity,
-        emissive,
-        emissiveIntensity: material?.emissiveIntensity ?? 0,
-        roughness: effectiveRoughness,
-        metalness: effectiveMetalness,
-        side,
-    }));
-}
-
-function rememberMaterialState(material) {
-    material.userData.baseColor = material.color?.clone?.() || null;
-    material.userData.baseEmissive = material.emissive?.clone?.() || null;
-    material.userData.baseEmissiveIntensity = material.emissiveIntensity ?? 0;
-    return material;
-}
-
-function setMaterialTextureAnisotropy(material, anisotropy) {
-    textureSlots.forEach((slot) => {
-        const texture = material?.[slot];
-        if (texture) {
-            texture.anisotropy = anisotropy;
-        }
-    });
-}
-
-function bindDockSwipe() {
-    if (!commandDock || !isCoarsePointer) {
-        return;
-    }
-
-    const touchState = {
-        active: false,
-        startX: 0,
-        startY: 0,
+  }
+  if (work.id === "lienzos") {
+    const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex] || GALLERY_CANVAS_SPECS[0];
+    return {
+      ...work,
+      title: cv.title,
+      tag: cv.tag,
+      copy: cv.copy,
+      image: cv.photo,
+      trackKey: cv.trackKey,
     };
-
-    commandDock.addEventListener("pointerdown", (event) => {
-        if (event.pointerType !== "touch") {
-            return;
-        }
-        touchState.active = true;
-        touchState.startX = event.clientX;
-        touchState.startY = event.clientY;
-    });
-
-    commandDock.addEventListener("pointerup", (event) => {
-        if (!touchState.active || event.pointerType !== "touch") {
-            return;
-        }
-
-        const deltaX = event.clientX - touchState.startX;
-        const deltaY = event.clientY - touchState.startY;
-        touchState.active = false;
-
-        if (Math.abs(deltaX) < 48 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) {
-            return;
-        }
-
-        setTourActive(false);
-        focusRelativeHotspot(deltaX < 0 ? 1 : -1);
-    });
-
-    commandDock.addEventListener("pointercancel", () => {
-        touchState.active = false;
-    });
+  }
+  return work;
 }
 
-function pickProceduralTexture(object, baseColor) {
-    const name = object.name;
-    const isRedDominant = baseColor.r > baseColor.g * 1.22 && baseColor.r > baseColor.b * 1.12;
-
-    if (
-        name.startsWith("Ground") ||
-        name.startsWith("Platform") ||
-        name.startsWith("Back_Platform") ||
-        name.startsWith("Right_Service_Pad") ||
-        name.startsWith("FloorLine")
-    ) {
-        return surfaceTextures.paper;
-    }
-
-    if (name.startsWith("Tree_")) {
-        return surfaceTextures.organic;
-    }
-
-    if (isRedDominant) {
-        return surfaceTextures.halftone;
-    }
-
-    return surfaceTextures.panel;
+function syncMonographPlayLabel() {
+  if (!nodePlayBtn || !session) return;
+  const meta = getCurrentWorkEffectiveMeta();
+  const activeTrack = session.getActiveTrack();
+  const isThisPlaying = !session.audio.paused && activeTrack.key === meta.trackKey;
+  const targetTrack = session.catalog.find((t) => t.key === meta.trackKey) || activeTrack;
+  nodePlayBtn.textContent = isThisPlaying
+    ? `Pausar · ${targetTrack.title}`
+    : `Escuchar · ${targetTrack.title}`;
 }
 
-function prepareModel(root) {
-    const anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+/* ==========================================================================
+   ONDA VERTICAL SIMETRICA EN CAPSULA FLOTANTE INFERIOR (FIEL A PROPUESTA C)
+   ========================================================================== */
+function drawPillWaveform(trackUrl, progressRatio = 0, isPlaying = false, liveEnergy = 0) {
+  if (!pillWaveCanvas) return;
+  const ctx = pillWaveCanvas.getContext("2d");
+  if (!ctx) return;
+  const W = pillWaveCanvas.width;
+  const H = pillWaveCanvas.height;
+  ctx.clearRect(0, 0, W, H);
 
-    root.traverse((object) => {
-        if (!object.isMesh) {
-            return;
-        }
+  const env = TRACK_ENVELOPES[trackUrl];
+  const barCount = 39;
+  const step = W / barCount;
+  const now = performance.now() * 0.014;
 
-        object.castShadow = true;
-        object.receiveShadow = true;
+  for (let i = 0; i < barCount; i += 1) {
+    const u = i / (barCount - 1);
+    const envIdx = env && env.length ? Math.min(env.length - 1, Math.floor(u * env.length)) : -1;
+    const rawEnv = envIdx >= 0 ? env[envIdx] : 0.72;
+    // Silueta acustica modulada con picos y valles naturales como en Propuesta C
+    const taper = Math.pow(Math.sin(u * Math.PI), 0.55);
+    const packets =
+      0.24 +
+      0.76 * Math.abs(Math.sin(i * 0.78 + 0.4) * Math.cos(i * 0.31 - 0.2));
+    const baseAmp = 0.1 + Math.pow(rawEnv, 1.6) * taper * packets * 0.88;
+    const anim = isPlaying ? Math.sin(now + i * 0.85) * (0.12 + liveEnergy * 0.24) : 0;
+    const amp = MathUtils.clamp(baseAmp + anim, 0.09, 0.96);
+    const bh = Math.max(2, Math.round(amp * (H - 3)));
+    const x = Math.round(i * step + step * 0.4);
+    const y = Math.round((H - bh) * 0.5);
 
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        const stylizedMaterials = materials.map((material) => {
-            if (!material) {
-                return material;
-            }
+    if (u <= progressRatio && progressRatio > 0.005) {
+      ctx.fillStyle = "#D21F2B";
+    } else {
+      ctx.fillStyle = isPlaying ? "rgba(241, 243, 246, 0.95)" : "rgba(241, 243, 246, 0.78)";
+    }
+    ctx.fillRect(x, y, 1.5, bh);
+  }
+}
 
-            setMaterialTextureAnisotropy(material, anisotropy);
+/* ==========================================================================
+   TEXTURAS Y GEOMETRIAS PROCEDURALES DE ALTA FIDELIDAD (PROPUESTA C)
+   ========================================================================== */
 
-            if (!object.name.startsWith("Poster_") && !object.name.includes("_label") && !object.name.includes("_art")) {
-                object.geometry.computeVertexNormals();
-            }
+function createArchitecturalConcreteAlbedo() {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 2048;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = "#c9c5bc";
+    g.fillRect(0, 0, c.width, c.height);
 
-            const nextMaterial = createStylizedMaterial(material, object);
-            setMaterialTextureAnisotropy(nextMaterial, anisotropy);
+    for (let i = 0; i < 1800; i += 1) {
+      const x = (i * 173) % c.width;
+      const y = (i * 311) % c.height;
+      const r = 14 + (i % 58);
+      g.fillStyle = i % 2 === 0 ? "rgba(24, 22, 20, 0.032)" : "rgba(255, 253, 248, 0.034)";
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
 
-            nextMaterial.needsUpdate = true;
-            nextMaterial.userData.outlineParameters = {
-                thickness: object.name.startsWith("Poster_")
-                    ? 0.0013
-                    : object.name.includes("Crystal_")
-                        ? 0.0018
-                        : 0.0029,
-                color: [0.08, 0.06, 0.07],
-                alpha: 0.88,
-                keepAlive: true,
-            };
+    for (let i = 0; i < 10000; i += 1) {
+      const x = (i * 97 + (i % 7) * 13) % c.width;
+      const y = (i * 193 + (i % 11) * 17) % c.height;
+      g.fillStyle = i % 3 === 0 ? "rgba(18, 17, 16, 0.085)" : "rgba(250, 248, 242, 0.07)";
+      g.fillRect(x, y, 2, 2);
+    }
 
-            return nextMaterial;
+    const edgeL = g.createLinearGradient(0, 0, 140, 0);
+    edgeL.addColorStop(0, "rgba(16, 15, 14, 0.46)");
+    edgeL.addColorStop(0.32, "rgba(16, 15, 14, 0.14)");
+    edgeL.addColorStop(1, "rgba(16, 15, 14, 0)");
+    g.fillStyle = edgeL;
+    g.fillRect(0, 0, 140, c.height);
+
+    const edgeR = g.createLinearGradient(c.width, 0, c.width - 140, 0);
+    edgeR.addColorStop(0, "rgba(16, 15, 14, 0.46)");
+    edgeR.addColorStop(0.32, "rgba(16, 15, 14, 0.14)");
+    edgeR.addColorStop(1, "rgba(16, 15, 14, 0)");
+    g.fillStyle = edgeR;
+    g.fillRect(c.width - 140, 0, 140, c.height);
+
+    // Costura longitudinal central fina
+    g.fillStyle = "rgba(26, 24, 22, 0.36)";
+    g.fillRect(c.width * 0.5 - 1.5, 0, 3, c.height);
+    g.fillStyle = "rgba(255, 255, 255, 0.13)";
+    g.fillRect(c.width * 0.5 + 1.5, 0, 1.5, c.height);
+
+    // Juntas transversales de dilatacion
+    for (let y = 128; y < c.height; y += 256) {
+      g.fillStyle = "rgba(26, 24, 22, 0.38)";
+      g.fillRect(0, y, c.width, 3);
+      g.fillStyle = "rgba(255, 255, 255, 0.12)";
+      g.fillRect(0, y + 3, c.width, 1.5);
+    }
+  }
+  const tex = new CanvasTexture(c);
+  tex.colorSpace = SRGBColorSpace;
+  tex.wrapS = ClampToEdgeWrapping;
+  tex.wrapT = RepeatWrapping;
+  tex.repeat.set(1, 2);
+  return tex;
+}
+
+function createSoftVolumetricBeamTexture() {
+  const W = 128;
+  const H = 256;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const g = c.getContext("2d");
+  if (g) {
+    const img = g.createImageData(W, H);
+    const d = img.data;
+    for (let y = 0; y < H; y += 1) {
+      const v = y / (H - 1);
+      const spread = 0.11 + v * 0.85;
+      const vertFade = Math.pow(1 - v, 1.18) * MathUtils.smoothstep(v, 0.0, 0.04);
+      for (let x = 0; x < W; x += 1) {
+        const u = (x / (W - 1)) * 2 - 1;
+        const normX = Math.abs(u) / spread;
+        const radial = normX >= 1 ? 0 : Math.pow(Math.cos(normX * Math.PI * 0.5), 2.0);
+        const alpha = MathUtils.clamp(radial * vertFade, 0, 1);
+        const o = (y * W + x) * 4;
+        d[o] = 250;
+        d[o + 1] = 248;
+        d[o + 2] = 243;
+        d[o + 3] = Math.round(alpha * 255);
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  const tex = new CanvasTexture(c);
+  tex.minFilter = LinearFilter;
+  tex.magFilter = LinearFilter;
+  return tex;
+}
+
+function createLampHaloTexture() {
+  const S = 128;
+  const c = document.createElement("canvas");
+  c.width = S;
+  c.height = S;
+  const g = c.getContext("2d");
+  if (g) {
+    const grad = g.createRadialGradient(S * 0.5, S * 0.5, 2, S * 0.5, S * 0.5, S * 0.5);
+    grad.addColorStop(0, "rgba(255, 254, 248, 1.0)");
+    grad.addColorStop(0.18, "rgba(255, 252, 244, 0.85)");
+    grad.addColorStop(0.45, "rgba(245, 242, 234, 0.22)");
+    grad.addColorStop(1, "rgba(245, 242, 234, 0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, S, S);
+  }
+  return new CanvasTexture(c);
+}
+
+function loadSilverGelatinTexture(url, onReady) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const W = 768;
+    const H = 960;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    if (g) {
+      g.fillStyle = "#080808";
+      g.fillRect(0, 0, W, H);
+
+      const iw = img.naturalWidth || W;
+      const ih = img.naturalHeight || H;
+      const targetAsp = W / H;
+      const srcAsp = iw / ih;
+      let sx = 0;
+      let sy = 0;
+      let sw = iw;
+      let sh = ih;
+      if (srcAsp > targetAsp) {
+        sw = ih * targetAsp;
+        sx = (iw - sw) * 0.5;
+      } else {
+        sh = iw / targetAsp;
+        sy = (ih - sh) * 0.25;
+      }
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+
+      const frame = g.getImageData(0, 0, W, H);
+      const d = frame.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const n = lum / 255;
+        const curved = MathUtils.clamp((n - 0.45) * 1.36 + 0.48, 0, 1);
+        const v = Math.round(curved * 246);
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = Math.round(v * 0.985);
+      }
+      g.putImageData(frame, 0, 0);
+
+      const vig = g.createRadialGradient(W * 0.5, H * 0.46, W * 0.26, W * 0.5, H * 0.5, H * 0.74);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.48)");
+      g.fillStyle = vig;
+      g.fillRect(0, 0, W, H);
+    }
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    onReady(tex);
+  };
+  img.src = url;
+}
+
+/**
+ * Desplaza los vertices en +Z de la malla de pintura segun el mapa de altura real
+ * de las cargas de espatula, cerda seca y salpicadura fotografiados.
+ */
+function displaceImpastoGeometryFromBump(geo, imgEl, segX, segY, maxRelief = 0.052) {
+  if (!geo || !imgEl) return;
+  const cols = segX + 1;
+  const rows = segY + 1;
+  const c = document.createElement("canvas");
+  c.width = cols;
+  c.height = rows;
+  const g = c.getContext("2d", { willReadFrequently: true });
+  if (!g) return;
+
+  g.clearRect(0, 0, cols, rows);
+  g.drawImage(imgEl, 0, 0, cols, rows);
+  const data = g.getImageData(0, 0, cols, rows).data;
+  const posAttr = geo.attributes.position;
+  const total = Math.min(posAttr.count, cols * rows);
+  for (let v = 0; v < total; v += 1) {
+    const lum = data[v * 4] / 255;
+    posAttr.setZ(v, lum > 0.02 ? Math.pow(lum, 1.15) * maxRelief : 0);
+  }
+  posAttr.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+/**
+ * Construye un convoy ferroviario metropolitano / industrial de 3 vagones acoplados
+ * en acero carbon mate sentado exactamente sobre los rieles izquierdos (fiel a Propuesta C).
+ */
+function buildArchitecturalMetroConsist(metalNormal, metalRough, useMaps = true) {
+  const group = new Group();
+
+  const bodyMat = new MeshStandardMaterial({
+    color: 0x31302e,
+    roughness: 0.56,
+    metalness: 0.24,
+    normalMap: useMaps ? metalNormal : null,
+    normalScale: new Vector2(0.36, 0.36),
+    roughnessMap: useMaps ? metalRough : null,
+  });
+
+  const panelRibMat = new MeshStandardMaterial({
+    color: 0x3d3b38,
+    roughness: 0.48,
+    metalness: 0.28,
+  });
+
+  const darkTrimMat = new MeshStandardMaterial({
+    color: 0x171615,
+    roughness: 0.64,
+    metalness: 0.3,
+  });
+
+  const glassMat = new MeshStandardMaterial({
+    color: 0x0b0c0e,
+    roughness: 0.14,
+    metalness: 0.78,
+  });
+
+  const carW = 1.98;
+  const carH = 2.42;
+  const hw = carW * 0.5;
+  const profile = new Shape();
+  profile.moveTo(-hw, 0);
+  profile.lineTo(hw, 0);
+  profile.lineTo(hw, carH - 0.36);
+  profile.quadraticCurveTo(hw, carH, hw - 0.34, carH);
+  profile.lineTo(-hw + 0.34, carH);
+  profile.quadraticCurveTo(-hw, carH, -hw, carH - 0.36);
+  profile.closePath();
+
+  const coachLen = 7.2;
+  const hullGeo = new ExtrudeGeometry(profile, {
+    depth: coachLen,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
+    bevelSegments: 2,
+  });
+  hullGeo.translate(0, 0, -coachLen);
+
+  const beltGeo = new BoxGeometry(0.035, 0.055, coachLen - 0.16);
+  const eavesGeo = new BoxGeometry(0.03, 0.05, coachLen - 0.16);
+  const underGeo = new BoxGeometry(1.76, 0.24, coachLen - 0.2);
+  const bogieGeo = new BoxGeometry(1.52, 0.2, 1.35);
+  const ribGeo = new BoxGeometry(0.07, 0.05, coachLen - 0.4);
+  const doorOuterGeo = new BoxGeometry(0.045, 1.88, 1.02);
+  const doorRecessGeo = new BoxGeometry(0.05, 1.8, 0.92);
+  const doorGlassGeo = new BoxGeometry(0.06, 0.84, 0.32);
+  const winFrameGeo = new BoxGeometry(0.045, 0.94, 1.06);
+  const winGlassGeo = new BoxGeometry(0.055, 0.78, 0.92);
+
+  // Ruedas instanciadas en 1 solo draw call para todo el convoy
+  const wheelGeo = new CylinderGeometry(0.19, 0.19, 0.08, 10);
+  wheelGeo.rotateZ(Math.PI * 0.5);
+  const wheelsInst = new InstancedMesh(wheelGeo, panelRibMat, 16);
+  const wm = new Matrix4();
+  let wi = 0;
+
+  for (let c = 0; c < 2; c += 1) {
+    const cz = -c * (coachLen + 0.42);
+    const coach = new Group();
+    coach.position.z = cz;
+
+    const hull = new Mesh(hullGeo, bodyMat);
+    hull.position.y = 0.38;
+    coach.add(hull);
+
+    // Molduras longitudinales en el costado derecho (visible hacia el anden central)
+    const beltRail = new Mesh(beltGeo, panelRibMat);
+    beltRail.position.set(hw + 0.014, 1.18, -coachLen * 0.5);
+    coach.add(beltRail);
+
+    const eavesRail = new Mesh(eavesGeo, panelRibMat);
+    eavesRail.position.set(hw + 0.01, 2.34, -coachLen * 0.5);
+    coach.add(eavesRail);
+
+    const underFrame = new Mesh(underGeo, darkTrimMat);
+    underFrame.position.set(0, 0.26, -coachLen * 0.5);
+    coach.add(underFrame);
+
+    [-1.15, -coachLen + 1.15].forEach((bz) => {
+      const bogie = new Mesh(bogieGeo, darkTrimMat);
+      bogie.position.set(0, 0.18, bz);
+      coach.add(bogie);
+
+      [-0.42, 0.42].forEach((wzOff) => {
+        [-0.44, 0.44].forEach((wx) => {
+          wm.makeTranslation(wx, 0.19, cz + bz + wzOff);
+          wheelsInst.setMatrixAt(wi, wm);
+          wi += 1;
         });
-
-        object.material = Array.isArray(object.material) ? stylizedMaterials : stylizedMaterials[0];
+      });
     });
-}
 
-function cacheHotspots(root) {
-    runtime.hotspotNodes.clear();
-    runtime.hotspotObjects = [];
-
-    root.traverse((object) => {
-        const hotspot = HOTSPOTS.find((entry) =>
-            entry.aliases.some((alias) => object.name === alias || object.name.startsWith(alias))
-        );
-
-        if (!hotspot) {
-            return;
-        }
-
-        if (!runtime.hotspotNodes.has(hotspot.id)) {
-            runtime.hotspotNodes.set(hotspot.id, []);
-        }
-
-        runtime.hotspotNodes.get(hotspot.id).push(object);
-
-        if (object.isMesh) {
-            object.userData.hotspotId = hotspot.id;
-            runtime.hotspotObjects.push(object);
-        }
+    [-0.42, 0, 0.42].forEach((rx) => {
+      const rib = new Mesh(ribGeo, panelRibMat);
+      rib.position.set(rx, 0.38 + carH + 0.02, -coachLen * 0.5);
+      coach.add(rib);
     });
-}
 
-function captureReferencePose(gltf) {
-    const sx = runtime.sceneSize.x;
-    const sy = runtime.sceneSize.y;
-    const sz = runtime.sceneSize.z;
-    let cameraNode = gltf.scene?.getObjectByName("SceneCamera") || runtime.modelRoot?.getObjectByName("SceneCamera");
-    if (!cameraNode && Array.isArray(gltf.cameras) && gltf.cameras.length) {
-        cameraNode = gltf.cameras[0];
+    // Puertas dobles corredizas y ventanas en el costado orientado al anden (+X)
+    for (let slot = 0; slot < 5; slot += 1) {
+      const sz = -0.82 - slot * 1.38;
+      const isDoor = slot === 1 || slot === 3;
+      if (isDoor) {
+        const doorOuter = new Mesh(doorOuterGeo, panelRibMat);
+        doorOuter.position.set(hw + 0.01, 1.34, sz);
+        coach.add(doorOuter);
+
+        const doorRecess = new Mesh(doorRecessGeo, darkTrimMat);
+        doorRecess.position.set(hw + 0.014, 1.34, sz);
+        coach.add(doorRecess);
+
+        [-0.23, 0.23].forEach((dw) => {
+          const dGlass = new Mesh(doorGlassGeo, glassMat);
+          dGlass.position.set(hw + 0.018, 1.68, sz + dw);
+          coach.add(dGlass);
+        });
+      } else {
+        const wFrame = new Mesh(winFrameGeo, panelRibMat);
+        wFrame.position.set(hw + 0.01, 1.7, sz);
+        coach.add(wFrame);
+
+        const wGlass = new Mesh(winGlassGeo, glassMat);
+        wGlass.position.set(hw + 0.016, 1.7, sz);
+        coach.add(wGlass);
+      }
     }
 
-    if (cameraNode && cameraNode.isCamera) {
-        const cameraPosition = cameraNode.getWorldPosition(new THREE.Vector3());
-        runtime.referencePose.position.copy(cameraPosition);
-        runtime.referencePose.quaternion.copy(quaternionFromLookAt(cameraPosition, renderPoseTarget));
-        runtime.referencePose.fov = cameraNode.fov || 20;
+    if (c === 0) {
+      [-0.54, 0.54].forEach((fx) => {
+        const cabFrame = new Mesh(new BoxGeometry(0.64, 0.88, 0.06), panelRibMat);
+        cabFrame.position.set(fx, 1.74, 0.018);
+        coach.add(cabFrame);
+
+        const cabWin = new Mesh(new BoxGeometry(0.56, 0.78, 0.08), glassMat);
+        cabWin.position.set(fx, 1.74, 0.025);
+        coach.add(cabWin);
+      });
+      const frontDoorFrame = new Mesh(new BoxGeometry(0.44, 1.74, 0.06), panelRibMat);
+      frontDoorFrame.position.set(0, 1.32, 0.016);
+      coach.add(frontDoorFrame);
+
+      const frontDoor = new Mesh(new BoxGeometry(0.36, 1.66, 0.075), darkTrimMat);
+      frontDoor.position.set(0, 1.32, 0.022);
+      coach.add(frontDoor);
+
+      const frontDoorWin = new Mesh(new BoxGeometry(0.22, 0.64, 0.085), glassMat);
+      frontDoorWin.position.set(0, 1.72, 0.028);
+      coach.add(frontDoorWin);
+
+      const destBox = new Mesh(new BoxGeometry(1.18, 0.18, 0.08), glassMat);
+      destBox.position.set(0, 2.38, 0.015);
+      coach.add(destBox);
+
+      const bumper = new Mesh(new BoxGeometry(1.96, 0.22, 0.16), darkTrimMat);
+      bumper.position.set(0, 0.42, 0.08);
+      coach.add(bumper);
+
+      const coupler = new Mesh(new BoxGeometry(0.28, 0.18, 0.36), panelRibMat);
+      coupler.position.set(0, 0.32, 0.2);
+      coach.add(coupler);
+
+      [-0.68, 0.68].forEach((lx) => {
+        const lampRing = new Mesh(new CylinderGeometry(0.105, 0.105, 0.08, 12), panelRibMat);
+        lampRing.rotation.x = Math.PI * 0.5;
+        lampRing.position.set(lx, 0.78, 0.04);
+        coach.add(lampRing);
+      });
     } else {
-        const t1 = renderPoseTarget.clone();
-        const p1 = t1.clone().add(new THREE.Vector3(-sx * 0.42, sy * 2.8, sz * 0.66));
-        runtime.referencePose.position.copy(p1);
-        runtime.referencePose.quaternion.copy(quaternionFromLookAt(p1, t1));
-        runtime.referencePose.fov = 20;
+      const bellow = new Mesh(new BoxGeometry(1.62, 2.1, 0.44), darkTrimMat);
+      bellow.position.set(0, 1.45, 0.22);
+      coach.add(bellow);
     }
 
-    const crystalObject = runtime.modelRoot?.getObjectByName("Crystal_0") || runtime.modelRoot?.getObjectByName("Crystal_Base");
-    const t2 = crystalObject
-        ? new THREE.Box3().setFromObject(crystalObject).getCenter(new THREE.Vector3()).setY(crystalPoseTarget.y)
-        : crystalPoseTarget.clone();
-    const p2 = t2.clone().add(new THREE.Vector3(sx * 0.12, sy * 2.55, sz * 0.54));
-    runtime.referencePose2.position.copy(p2);
-    runtime.referencePose2.quaternion.copy(quaternionFromLookAt(p2, t2));
-    runtime.referencePose2.fov = 22;
+    group.add(coach);
+  }
 
-    const baseDirection = runtime.referencePose.position.clone().sub(renderPoseTarget);
-    if (baseDirection.lengthSq() > 0) {
-        runtime.referenceOffsetDirection.copy(baseDirection.normalize());
-    }
+  wheelsInst.instanceMatrix.needsUpdate = true;
+  group.add(wheelsInst);
+  return group;
 }
 
-function applyReferencePose(instant, poseIndex) {
-    const pose = poseIndex === 1 ? runtime.referencePose2 : runtime.referencePose;
-    runtime.focusHotspotId = HOTSPOT_ORDER[0];
-    runtime.targetPose.position.copy(pose.position);
-    runtime.targetPose.quaternion.copy(pose.quaternion);
-    runtime.targetPose.fov = pose.fov;
+function createChiseledCrystalGeometry(radius = 0.18, height = 1.4, sides = 5, shear = 0.28) {
+  const geo = new CylinderGeometry(radius * 0.68, radius, height * 0.7, sides, 1, false);
+  geo.translate(0, height * 0.35, 0);
 
-    if (instant) {
-        camera.position.copy(runtime.targetPose.position);
-        camera.quaternion.copy(runtime.targetPose.quaternion);
-        camera.fov = runtime.targetPose.fov;
-        camera.updateProjectionMatrix();
+  const tipH = height * 0.36;
+  const cone = new ConeGeometry(radius * 0.68, tipH, sides, 1, false);
+  cone.translate(0, height * 0.7 + tipH * 0.5, 0);
+
+  const g1 = geo.toNonIndexed();
+  const g2 = cone.toNonIndexed();
+  const p1 = g1.attributes.position.array;
+  const p2 = g2.attributes.position.array;
+  const merged = new Float32Array(p1.length + p2.length);
+  merged.set(p1, 0);
+  merged.set(p2, p1.length);
+
+  for (let i = 0; i < merged.length; i += 3) {
+    const y = merged[i + 1];
+    if (y > height * 0.52) {
+      merged[i] += (y - height * 0.52) * shear;
     }
+  }
 
-    setActiveHotspot(HOTSPOT_ORDER[0]);
+  const out = new BufferGeometry();
+  out.setAttribute("position", new BufferAttribute(merged, 3));
+  out.computeVertexNormals();
+  g1.dispose();
+  g2.dispose();
+  return out;
 }
 
-function setMode(mode, fromUser) {
-    if (mode === "explore") {
-        runtime.mode = "explore";
-    } else if (mode === "frame2") {
-        runtime.mode = "frame2";
-    } else {
-        runtime.mode = "frame";
-    }
+if (canvas) {
+  bootChiaroscuroStation(canvas);
+}
 
-    modeButtons.forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.mode === runtime.mode);
+function bootChiaroscuroStation(canvasEl) {
+  let renderer = null;
+  try {
+    renderer = new WebGLRenderer({
+      canvas: canvasEl,
+      antialias: window.innerWidth > 860,
+      alpha: false,
+      powerPreference: "high-performance",
     });
+  } catch {
+    if (loaderMsg) loaderMsg.textContent = "WebGL no disponible en este navegador.";
+    return;
+  }
 
-    if (inspectModePill) {
-        if (runtime.mode === "explore") {
-            inspectModePill.textContent = "Explore";
-        } else if (runtime.mode === "frame2") {
-            inspectModePill.textContent = "Frame / UV2";
-        } else {
-            inspectModePill.textContent = "Frame / UV1";
-        }
-    }
+  let softwarePacing = false;
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const rName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+    softwarePacing = /swiftshader|llvmpipe|software/i.test(rName);
+  } catch {
+    softwarePacing = false;
+  }
 
-    if (runtime.mode === "explore") {
-        reticle?.classList.add("is-visible");
-        if (fromUser) {
-            if (isCoarsePointer) {
-                setGuideCollapsed(true);
-            }
-            resetExplorePose(false);
-        }
-        if (modeStatus) {
-            modeStatus.textContent = "recorrido libre";
-        }
-        return;
-    }
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.16;
+  renderer.setPixelRatio(softwarePacing ? 0.62 : Math.min(window.devicePixelRatio || 1, 1.65));
 
-    runtime.reticleHotspotId = null;
-    setReticleHint("");
-    reticle?.classList.remove("is-visible");
-
-    if (modeStatus) {
-        modeStatus.textContent = runtime.mode === "frame2" ? "encuadre cristal" : "encuadre exacto";
-    }
-
-    if (fromUser) {
-        const poseIndex = runtime.mode === "frame2" ? 1 : 0;
-        if (poseIndex === 0 && runtime.activeHotspotId && runtime.activeHotspotId !== HOTSPOT_ORDER[0]) {
-            focusHotspot(runtime.activeHotspotId, false);
-        } else {
-            applyReferencePose(false, poseIndex);
-        }
-    }
-}
-
-function resetExplorePose(instant) {
-    // El punto de mira se calculaba sobre sceneCenter.y (2.0) mientras la
-    // camara vive a 1.58: se entraba al recorrido mirando 12 grados al cielo,
-    // contra el vacio. Ahora se entra por el borde del anden, a la altura de
-    // los ojos y con la vista sobre la escena.
-    const start = new THREE.Vector3(
-        runtime.sceneCenter.x,
-        EYE_HEIGHT,
-        runtime.walkBounds.minZ + 1.4
-    );
-
-    runtime.explore.position.copy(start);
-    clampExplorePosition();
-
-    const lookPoint = new THREE.Vector3(
-        runtime.sceneCenter.x + 0.3,
-        EYE_HEIGHT - 0.28,
-        runtime.sceneCenter.z
-    );
-    const direction = lookPoint.sub(runtime.explore.position).normalize();
-    runtime.explore.yaw = Math.atan2(direction.x, direction.z);
-    runtime.explore.pitch = clamp(Math.asin(clamp(direction.y, -0.7, 0.7)), -0.35, 0.1);
-    runtime.explore.velocity.set(0, 0);
-
-    if (instant) {
-        applyExploreCamera(true);
-    }
-}
-
-function enterExploreFromHotspot(hotspotId) {
-    const object = getHotspotObject(hotspotId);
-    if (!object) {
-        return;
-    }
-
-    const bounds = new THREE.Box3().setFromObject(object);
-    const focusPoint = bounds.getCenter(new THREE.Vector3());
-    const radius = Math.max(bounds.getSize(new THREE.Vector3()).length(), 0.65);
-    const approach = runtime.referenceOffsetDirection.clone().multiplyScalar(-Math.max(radius * 1.55, 1.5));
-    const position = focusPoint.clone().add(approach);
-    position.y = EYE_HEIGHT;
-
-    runtime.explore.position.copy(position);
-    clampExplorePosition();
-
-    const lookDirection = focusPoint.clone().sub(runtime.explore.position).normalize();
-    runtime.explore.yaw = Math.atan2(lookDirection.x, lookDirection.z);
-    runtime.explore.pitch = clamp(Math.asin(lookDirection.y), -0.75, 0.42);
-
-    setMode("explore", false);
-    if (isCoarsePointer) {
-        setGuideCollapsed(true);
-    }
-    applyExploreCamera(true);
-    setActiveHotspot(hotspotId);
-}
-
-function applyExploreCamera(instant) {
-    const cameraQuaternion = quaternionFromEuler(runtime.explore.pitch, runtime.explore.yaw);
-
-    runtime.targetPose.position.copy(runtime.explore.position);
-    runtime.targetPose.position.y += runtime.explore.bobOffset;
-    runtime.targetPose.quaternion.copy(cameraQuaternion);
-    // Un pelo mas de campo al esprintar: da sensacion de velocidad.
-    runtime.targetPose.fov = runtime.explore.keyState.sprint ? 60 : 56;
-
-    if (instant) {
-        camera.position.copy(runtime.targetPose.position);
-        camera.quaternion.copy(runtime.targetPose.quaternion);
-        camera.fov = runtime.targetPose.fov;
-        camera.updateProjectionMatrix();
-    }
-}
-
-function focusHotspot(hotspotId, forceFrame) {
-    const hotspot = HOTSPOT_BY_ID.get(hotspotId);
-    const object = getHotspotObject(hotspotId);
-
-    if (!hotspot || !object) {
-        return;
-    }
-
-    if (forceFrame) {
-        setMode("frame", false);
-    }
-
-    const bounds = new THREE.Box3().setFromObject(object);
-    const focusPoint = bounds.getCenter(new THREE.Vector3());
-    const radius = Math.max(bounds.getSize(new THREE.Vector3()).length(), 0.65);
-    const distance = clamp(radius * 4.45, runtime.sceneSize.length() * 0.11, runtime.sceneSize.length() * 0.26);
-    const position = focusPoint.clone().add(runtime.referenceOffsetDirection.clone().multiplyScalar(distance));
-
-    position.y = Math.max(position.y, focusPoint.y + radius * 1.36);
-
-    runtime.targetPose.position.copy(position);
-    runtime.targetPose.quaternion.copy(quaternionFromLookAt(position, focusPoint));
-    runtime.targetPose.fov = hotspot.type === "Cassette" ? 34 : hotspot.type === "Poster" ? 38 : 42;
-    runtime.focusHotspotId = hotspotId;
-
-    setActiveHotspot(hotspotId);
-}
-
-function focusRelativeHotspot(direction) {
-    const currentIndex = getHotspotIndex(runtime.activeHotspotId);
-    const nextIndex = (currentIndex + direction + HOTSPOT_ORDER.length) % HOTSPOT_ORDER.length;
-    const nextHotspotId = HOTSPOT_ORDER[nextIndex];
-    setActiveHotspot(nextHotspotId);
-    focusHotspot(nextHotspotId, true);
-}
-
-function getHotspotIndex(hotspotId) {
-    const index = HOTSPOT_ORDER.indexOf(hotspotId);
-    return index >= 0 ? index : 0;
-}
-
-function setActiveHotspot(hotspotId) {
-    const hotspot = HOTSPOT_BY_ID.get(hotspotId);
-    const object = getHotspotObject(hotspotId);
-
-    if (!hotspot || !object) {
-        return;
-    }
-
-    runtime.activeHotspotId = hotspotId;
-
-    const hotspotIndex = getHotspotIndex(hotspotId);
-    const indexLabel = `${String(hotspotIndex + 1).padStart(2, "0")} / ${String(HOTSPOT_ORDER.length).padStart(2, "0")}`;
-    const compactIndex = String(hotspotIndex + 1).padStart(2, "0");
-
-    if (inspectTitle) {
-        inspectTitle.textContent = hotspot.label;
-    }
-    if (inspectCopy) {
-        inspectCopy.textContent = hotspot.copy;
-    }
-    if (inspectType) {
-        inspectType.textContent = hotspot.type;
-    }
-    if (inspectPhase) {
-        inspectPhase.textContent = hotspot.phase;
-    }
-    if (inspectTypePill) {
-        inspectTypePill.textContent = hotspot.type;
-    }
-    if (inspectPhasePill) {
-        inspectPhasePill.textContent = hotspot.phase;
-    }
-    if (inspectIndex) {
-        inspectIndex.textContent = compactIndex;
-    }
-    if (inspectTotal) {
-        inspectTotal.textContent = `/ ${String(HOTSPOT_ORDER.length).padStart(2, "0")}`;
-    }
-    if (focusStatus) {
-        focusStatus.textContent = hotspot.label.toLowerCase();
-    }
-    if (hotspotCounter) {
-        hotspotCounter.textContent = indexLabel;
-    }
-    if (dockIndex) {
-        dockIndex.textContent = compactIndex;
-    }
-    if (dockTitle) {
-        dockTitle.textContent = hotspot.label;
-    }
-    if (dockCopy) {
-        dockCopy.textContent = hotspot.copy;
-    }
-
-    const media = HOTSPOT_MEDIA[hotspotId] || HOTSPOT_MEDIA.portal;
-    if (inspectImage && media) {
-        inspectImage.src = media.src;
-        inspectImage.alt = media.alt || hotspot.label;
-    }
-    if (inspectCaption && media) {
-        inspectCaption.textContent = media.caption || hotspot.label;
-    }
-
-    runtime.hotspotButtons.forEach((button, id) => {
-        button.classList.toggle("is-active", id === hotspotId);
-    });
-    runtime.quickHotspotButtons.forEach((button, id) => {
-        button.classList.toggle("is-active", id === hotspotId);
-    });
-
-    const bounds = new THREE.Box3().setFromObject(object);
-    const center = bounds.getCenter(new THREE.Vector3());
-    const lift = Math.max(bounds.getSize(new THREE.Vector3()).y, 0.5) * 0.72;
-    beacon.position.set(center.x, center.y + lift, center.z);
-    beacon.userData.baseY = center.y + lift;
-    hoverLight.position.set(center.x, center.y + 1.8, center.z);
-    beacon.visible = true;
-}
-
-function getHotspotObject(hotspotId) {
-    const nodes = runtime.hotspotNodes.get(hotspotId);
-    if (!nodes || !nodes.length) {
-        return null;
-    }
-
-    const exact = nodes.find((node) => node.name === HOTSPOT_BY_ID.get(hotspotId)?.objectName);
-    return exact || nodes[0];
-}
-
-function quaternionFromLookAt(position, target) {
-    poseCamera.position.copy(position);
-    poseCamera.lookAt(target);
-    return poseCamera.quaternion.clone();
-}
-
-function quaternionFromEuler(pitch, yaw) {
-    tempQuat.setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
-    return tempQuat.clone();
-}
-
-function onCanvasPointerDown(event) {
-    runtime.clickStart.x = event.clientX;
-    runtime.clickStart.y = event.clientY;
-    runtime.clickStart.time = performance.now();
-
-    if (runtime.mode !== "explore") {
-        return;
-    }
-
-    // En escritorio el raton se captura: mirar deja de exigir arrastrar.
-    // El arrastre se arma igual, para que siga habiendo control si el
-    // navegador deniega el bloqueo de puntero.
-    if (!isCoarsePointer && !runtime.explore.pointerLocked) {
-        requestPointerLock();
-    }
-
-    runtime.explore.activeLook = true;
-    runtime.explore.pointerId = event.pointerId;
-    runtime.explore.lastX = event.clientX;
-    runtime.explore.lastY = event.clientY;
-    capturePointerSafely(canvas, event.pointerId);
-}
-
-/* El bloqueo de puntero desactiva el puntero como tal, asi que capturarlo
-   lanza InvalidStateError. Ahi la captura sobra —mirar ya va por el bloqueo—
-   y liberar un puntero no capturado tambien puede lanzar. */
-function capturePointerSafely(element, pointerId) {
+  window.addEventListener("pagehide", () => {
     try {
-        element?.setPointerCapture?.(pointerId);
-    } catch (error) {
-        /* sin captura: el arrastre sigue via los listeners del elemento */
+      renderer.dispose();
+    } catch {
+      // Ignorar al salir
     }
-}
+  });
 
-function releasePointerSafely(element, pointerId) {
-    try {
-        element?.releasePointerCapture?.(pointerId);
-    } catch (error) {
-        /* el puntero ya no estaba capturado */
+  const scene = new Scene();
+  scene.background = new Color(0x070707);
+  scene.fog = new FogExp2(0x090909, 0.043);
+
+  const camera = new PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.15, 95);
+
+  /* ========================================================================
+     1. ILUMINACION CHIAROSCURO REAL (3 SPOTLIGHTS CALIBRADOS + HACES DE BRUMA)
+     ======================================================================== */
+  const hemiLight = new HemisphereLight(0xdedad2, 0x090909, 0.32);
+  scene.add(hemiLight);
+
+  // Luz rasante frontal-superior que esculpe las facetas del crater, el costado del tren y el anden
+  const frontFill = new DirectionalLight(0xf3efe6, 0.56);
+  frontFill.position.set(-0.9, 5.2, 8.8);
+  scene.add(frontFill);
+
+  const beamTex = createSoftVolumetricBeamTexture();
+  const haloTex = createLampHaloTexture();
+
+  const makeVolumetricBeam = (
+    x,
+    topY,
+    z,
+    targetX,
+    targetY,
+    targetZ,
+    widthBottom,
+    opacity,
+    showFixture = true
+  ) => {
+    const start = new Vector3(x, topY, z);
+    const end = new Vector3(targetX, targetY, targetZ);
+    const dir = end.clone().sub(start);
+    const len = dir.length();
+    const mid = start.clone().add(end).multiplyScalar(0.5);
+
+    const holder = new Group();
+    holder.position.copy(mid);
+    holder.quaternion.setFromUnitVectors(new Vector3(0, -1, 0), dir.clone().normalize());
+
+    const mat = new MeshBasicMaterial({
+      map: beamTex,
+      transparent: true,
+      opacity,
+      blending: AdditiveBlending,
+      side: DoubleSide,
+      depthWrite: false,
+    });
+
+    const angles = softwarePacing ? [0, Math.PI * 0.5] : [0, Math.PI * 0.5, Math.PI * 0.25];
+    angles.forEach((rotY) => {
+      const plane = new Mesh(new PlaneGeometry(widthBottom, len), mat);
+      plane.rotation.y = rotY;
+      holder.add(plane);
+    });
+    scene.add(holder);
+
+    if (showFixture) {
+      const halo = new Mesh(
+        new PlaneGeometry(0.56, 0.56),
+        new MeshBasicMaterial({
+          map: haloTex,
+          transparent: true,
+          blending: AdditiveBlending,
+          side: DoubleSide,
+          depthWrite: false,
+        })
+      );
+      halo.position.set(x, topY - 0.03, z);
+      halo.lookAt(0, 1.6, 9.5);
+      scene.add(halo);
     }
-}
+    return mat;
+  };
 
-function requestPointerLock() {
-    canvas.requestPointerLock?.();
-}
+  // SpotLight 1: Anden en primer plano, Crater de Cristal y flanco derecho del Tren
+  const spotFore = new SpotLight(0xfffaf0, 108, 25, 0.74, 0.94, 1.18);
+  spotFore.position.set(-0.85, 8.2, 4.4);
+  spotFore.target.position.set(-0.55, 0.2, 1.4);
+  scene.add(spotFore, spotFore.target);
 
-function onPointerLockChange() {
-    const locked = doc.pointerLockElement === canvas;
-    runtime.explore.pointerLocked = locked;
-    canvas.classList.toggle("is-locked", locked);
+  makeVolumetricBeam(-1.65, 6.9, 0.8, -2.5, 0.0, -0.4, 4.4, 0.125, false);
+  makeVolumetricBeam(-0.55, 7.2, 1.2, 0.15, 0.0, 2.3, 4.6, 0.115, false);
+  makeVolumetricBeam(-1.28, 4.55, -3.35, -1.85, 0.0, -3.75, 3.0, 0.15, true);
 
-    if (locked) {
-        setReticleHint("");
+  // SpotLight 2: Luminaria cenital central visible coronando Gesto: Signal con penumbra sedosa
+  const spotPlinth = new SpotLight(0xfffcf5, 96, 22, 0.48, 0.96, 1.18);
+  spotPlinth.position.set(0.0, 4.55, -5.65);
+  spotPlinth.target.position.set(0.0, 0.9, -5.65);
+  scene.add(spotPlinth, spotPlinth.target);
+  makeVolumetricBeam(0.0, 4.48, -5.65, 0.0, 0.0, -5.65, 2.85, 0.185, true);
+
+  // SpotLight 3: Galeria derecha iluminando los 4 bastidores B/N suspendidos y rieles derechos
+  const spotGallery = new SpotLight(0xfffaf2, 102, 26, 0.72, 0.92, 1.18);
+  spotGallery.position.set(1.25, 8.0, -0.6);
+  spotGallery.target.position.set(3.4, 1.8, -1.5);
+  scene.add(spotGallery, spotGallery.target);
+  makeVolumetricBeam(1.56, 4.92, -1.75, 3.05, 0.15, -2.05, 3.35, 0.145, true);
+  makeVolumetricBeam(2.75, 7.1, 1.9, 3.25, 0.4, 2.15, 3.2, 0.095, false);
+
+  // Luz roja profunda en el nucleo del Crater de Cristal
+  const craterCoreLight = new PointLight(0xd21f2b, 18, 3.8, 1.55);
+  craterCoreLight.position.set(0.0, 0.34, 2.05);
+  scene.add(craterCoreLight);
+
+  /* ========================================================================
+     2. ARQUITECTURA SIMETRICA: ANDEN CENTRAL + 2 VIAS + ANDENES EXTERIORES
+     ======================================================================== */
+  const texLoader = new TextureLoader();
+  const concreteAlbedo = createArchitecturalConcreteAlbedo();
+  const concreteNormal = texLoader.load(
+    "./assets/textures/Concrete032/Concrete032_1K-JPG_NormalGL.jpg",
+    () => wakeStationLoop(3)
+  );
+  const concreteRough = texLoader.load(
+    "./assets/textures/Concrete032/Concrete032_1K-JPG_Roughness.jpg",
+    () => wakeStationLoop(3)
+  );
+  [concreteNormal, concreteRough].forEach((t) => {
+    t.wrapS = RepeatWrapping;
+    t.wrapT = RepeatWrapping;
+    t.repeat.set(3, 16);
+  });
+
+  const metalNormal = texLoader.load("./assets/textures/PaintedMetal004/PaintedMetal004_1K-JPG_NormalGL.jpg");
+  const metalRough = texLoader.load("./assets/textures/PaintedMetal004/PaintedMetal004_1K-JPG_Roughness.jpg");
+  [metalNormal, metalRough].forEach((t) => {
+    t.wrapS = RepeatWrapping;
+    t.wrapT = RepeatWrapping;
+    t.repeat.set(2, 2);
+  });
+
+  const barkNormal = texLoader.load("./assets/textures/Bark007/Bark007_1K-JPG_NormalGL.jpg");
+  const useSecondaryMaps = !softwarePacing;
+
+  const centralSlabMat = new MeshStandardMaterial({
+    map: concreteAlbedo,
+    normalMap: concreteNormal,
+    normalScale: new Vector2(0.42, 0.42),
+    roughnessMap: useSecondaryMaps ? concreteRough : null,
+    roughness: 0.86,
+    metalness: 0.04,
+  });
+
+  const outerLedgeMat = new MeshStandardMaterial({
+    map: concreteAlbedo,
+    normalMap: useSecondaryMaps ? concreteNormal : null,
+    normalScale: new Vector2(0.38, 0.38),
+    color: 0xa8a49c,
+    roughness: 0.88,
+    metalness: 0.04,
+  });
+
+  const slabWallMat = new MeshStandardMaterial({
+    color: 0x45413d,
+    normalMap: useSecondaryMaps ? concreteNormal : null,
+    roughness: 0.9,
+    metalness: 0.05,
+  });
+
+  const centralPlatform = new Mesh(
+    new BoxGeometry(4.7, 0.76, 36),
+    [slabWallMat, slabWallMat, centralSlabMat, slabWallMat, slabWallMat, slabWallMat]
+  );
+  centralPlatform.position.set(0, -0.38, -5.0);
+  scene.add(centralPlatform);
+
+  [-7.15, 7.15].forEach((lx) => {
+    const outerPlatform = new Mesh(
+      new BoxGeometry(5.2, 0.74, 36),
+      [slabWallMat, slabWallMat, outerLedgeMat, slabWallMat, slabWallMat, slabWallMat]
+    );
+    outerPlatform.position.set(lx, -0.39, -5.0);
+    scene.add(outerPlatform);
+  });
+
+  const hallWallMat = new MeshStandardMaterial({ color: 0x111111, roughness: 0.94 });
+  const pilasterGeo = new BoxGeometry(0.45, 12, 0.32);
+  const pilasterInst = new InstancedMesh(pilasterGeo, hallWallMat, 18);
+  const instM = new Matrix4();
+  let pIdx = 0;
+  [-9.6, 9.6].forEach((wx) => {
+    const wall = new Mesh(new BoxGeometry(0.3, 12, 36), hallWallMat);
+    wall.position.set(wx, 5.2, -5.0);
+    scene.add(wall);
+
+    for (let pz = 7; pz >= -21; pz -= 3.5) {
+      instM.makeTranslation(wx > 0 ? wx - 0.2 : wx + 0.2, 5.2, pz);
+      pilasterInst.setMatrixAt(pIdx, instM);
+      pIdx += 1;
+    }
+  });
+  pilasterInst.instanceMatrix.needsUpdate = true;
+  scene.add(pilasterInst);
+
+  const railSteelMat = new MeshStandardMaterial({
+    color: 0xb8b5ae,
+    roughness: 0.26,
+    metalness: 0.86,
+  });
+  const railCrownMat = new MeshStandardMaterial({
+    color: 0xf4f2ec,
+    emissive: 0x262523,
+    emissiveIntensity: 0.24,
+    roughness: 0.14,
+    metalness: 0.68,
+  });
+  const sleeperMat = new MeshStandardMaterial({ color: 0x262422, roughness: 0.88 });
+  const ballastMat = new MeshStandardMaterial({ color: 0x141312, roughness: 0.95 });
+  const sleeperGeo = new BoxGeometry(1.54, 0.06, 0.18);
+
+  const buildRailwayTrack = (centerX) => {
+    const bed = new Mesh(new BoxGeometry(2.24, 0.14, 36), ballastMat);
+    bed.position.set(centerX, -0.78, -5.0);
+    scene.add(bed);
+
+    [-0.44, 0.44].forEach((ro) => {
+      const rail = new Mesh(new BoxGeometry(0.068, 0.11, 36), railSteelMat);
+      rail.position.set(centerX + ro, -0.66, -5.0);
+      scene.add(rail);
+
+      const crown = new Mesh(new BoxGeometry(0.056, 0.018, 36), railCrownMat);
+      crown.position.set(centerX + ro, -0.6, -5.0);
+      scene.add(crown);
+    });
+
+    const sleeperCoords = [];
+    for (let sz = 11.5; sz >= -21.5; sz -= 0.6) {
+      sleeperCoords.push(sz);
+    }
+    const sleepersInst = new InstancedMesh(sleeperGeo, sleeperMat, sleeperCoords.length);
+    sleeperCoords.forEach((sz, idx) => {
+      instM.makeTranslation(centerX, -0.71, sz);
+      sleepersInst.setMatrixAt(idx, instM);
+    });
+    sleepersInst.instanceMatrix.needsUpdate = true;
+    scene.add(sleepersInst);
+  };
+
+  buildRailwayTrack(-3.45);
+  buildRailwayTrack(3.45);
+
+  const interactiveTargets = [];
+  const registerHit = (obj, workIdx, extra = {}) => {
+    obj.userData = { ...obj.userData, workIdx, ...extra };
+    interactiveTargets.push(obj);
+  };
+
+  /* ========================================================================
+     3. [01] TREN METROPOLITANO EN CARBON MATE SOBRE VIA IZQUIERDA
+     ======================================================================== */
+  const trainGroup = new Group();
+  trainGroup.position.set(-3.45, -0.61, -0.35);
+  scene.add(trainGroup);
+
+  const metroConsist = buildArchitecturalMetroConsist(metalNormal, metalRough, useSecondaryMaps);
+  trainGroup.add(metroConsist);
+
+  const trainCabGlow = new PointLight(0xd21f2b, 0.35, 3.2, 1.8);
+  trainCabGlow.position.set(0.0, 1.65, -0.5);
+  trainGroup.add(trainCabGlow);
+
+  const trainHitBox = new Mesh(
+    new BoxGeometry(2.1, 2.75, 16.0),
+    new MeshBasicMaterial({ visible: false })
+  );
+  trainHitBox.position.set(0, 1.45, -7.8);
+  trainGroup.add(trainHitBox);
+  registerHit(trainHitBox, 0, { kind: "train" });
+
+  /* ========================================================================
+     4. [02] CRATER CENTRAL DE 36 CRISTALES FACETADOS CON CORONA ABIERTA
+     ======================================================================== */
+  const craterGroup = new Group();
+  craterGroup.position.set(0.0, 0.0, 2.05);
+  scene.add(craterGroup);
+
+  const pitDisc = new Mesh(
+    new CircleGeometry(0.72, 20),
+    new MeshBasicMaterial({ color: 0x050404 })
+  );
+  pitDisc.rotation.x = -Math.PI * 0.5;
+  pitDisc.position.y = 0.008;
+  craterGroup.add(pitDisc);
+
+  const rubbleGeo = new IcosahedronGeometry(0.11, 0);
+  const rubbleMat = new MeshStandardMaterial({
+    color: 0x262422,
+    roughness: 0.84,
+    flatShading: true,
+  });
+  for (let r = 0; r < 22; r += 1) {
+    const ang = (r / 22) * Math.PI * 2 + (r % 3) * 0.11;
+    const rad = 0.64 + (r % 4) * 0.065;
+    const chunk = new Mesh(rubbleGeo, rubbleMat);
+    chunk.position.set(Math.cos(ang) * rad * 1.15, 0.02, Math.sin(ang) * rad * 0.78);
+    chunk.scale.set(1.22, 0.32 + (r % 3) * 0.12, 0.85);
+    chunk.rotation.set(r * 0.5, ang, r * 0.3);
+    craterGroup.add(chunk);
+  }
+
+  const obsidianFacetMat = new MeshStandardMaterial({
+    color: 0x2a292d,
+    emissive: 0x1c0204,
+    emissiveIntensity: 0.18,
+    roughness: 0.2,
+    metalness: 0.54,
+    flatShading: true,
+  });
+
+  const deepGarnetFacetMat = new MeshStandardMaterial({
+    color: 0x3f0a0f,
+    emissive: 0x5c050a,
+    emissiveIntensity: 0.34,
+    roughness: 0.18,
+    metalness: 0.46,
+    flatShading: true,
+  });
+
+  const crystalShards = [];
+  const SHARD_COUNT = 36;
+
+  for (let i = 0; i < SHARD_COUNT; i += 1) {
+    const tier = i < 10 ? 0 : i < 24 ? 1 : 2;
+    const tierIdx = tier === 0 ? i : tier === 1 ? i - 10 : i - 24;
+    const tierTotal = tier === 0 ? 10 : tier === 1 ? 14 : 12;
+
+    const ang = (tierIdx / tierTotal) * Math.PI * 2 + tier * 0.35 + Math.sin(i * 2.1) * 0.1;
+    // Corona abierta en V en el centro para enmarcar limpio el pedestal de Gesto: Signal al fondo
+    const lateralWeight = Math.abs(Math.cos(ang));
+    const radiusPos =
+      tier === 0
+        ? 0.18 + (i % 3) * 0.055
+        : tier === 1
+          ? 0.39 + (i % 3) * 0.075
+          : 0.62 + (i % 3) * 0.08;
+    const rawH =
+      tier === 0
+        ? 0.72 + lateralWeight * 0.48 + (i % 3) * 0.09
+        : tier === 1
+          ? 0.6 + lateralWeight * 0.34 + (i % 4) * 0.08
+          : 0.32 + (i % 3) * 0.09;
+    const thick = tier === 0 ? 0.105 : tier === 1 ? 0.092 : 0.068;
+    const tilt =
+      tier === 0
+        ? 0.24 + lateralWeight * 0.12 + (i % 3) * 0.05
+        : tier === 1
+          ? 0.5 + (i % 3) * 0.08
+          : 0.96 + (i % 3) * 0.12;
+
+    const geo = createChiseledCrystalGeometry(
+      thick,
+      rawH,
+      i % 2 === 0 ? 5 : 6,
+      (i % 2 === 0 ? 1 : -1) * 0.22
+    );
+    const mat = i % 3 === 0 ? deepGarnetFacetMat : obsidianFacetMat;
+    const pivot = new Group();
+    pivot.position.set(Math.cos(ang) * radiusPos * 1.15, -0.04, Math.sin(ang) * radiusPos * 0.78);
+    pivot.rotation.y = -ang;
+    pivot.rotation.z = -tilt;
+
+    const crystalMesh = new Mesh(geo, mat);
+    crystalMesh.rotation.y = i * 0.8;
+    pivot.add(crystalMesh);
+    craterGroup.add(pivot);
+
+    const shardEntry = {
+      pivot,
+      mesh: crystalMesh,
+      band: tier,
+      baseTilt: -tilt,
+      hoverBoost: 0,
+      phase: i * 0.65,
+    };
+    crystalShards.push(shardEntry);
+    registerHit(crystalMesh, 1, { kind: "crystal", shardIdx: i });
+  }
+
+  /* ========================================================================
+     5. [03] CUATRO BASTIDORES MONUMENTALES B/N COLGADOS CON IMPASTO 3D
+     ======================================================================== */
+  const wireMat = new MeshBasicMaterial({ color: 0x8a8680 });
+  const frameBackMat = new MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.86 });
+  const hangingCanvases = [];
+
+  GALLERY_CANVAS_SPECS.forEach((spec, idx) => {
+    const ceilingPivot = new Group();
+    ceilingPivot.position.set(3.38, 8.9, spec.z);
+    scene.add(ceilingPivot);
+
+    const dropDist = 6.76;
+    const wireSpread = spec.w * 0.36;
+    [-wireSpread, wireSpread].forEach((wz) => {
+      const wire = new Mesh(new CylinderGeometry(0.0085, 0.0085, dropDist, 4), wireMat);
+      wire.position.set(0, -dropDist * 0.5 + 0.6, wz);
+      ceilingPivot.add(wire);
+    });
+
+    const board = new Group();
+    board.position.set(0, -dropDist, 0);
+    board.rotation.y = -Math.PI * 0.5;
+    ceilingPivot.add(board);
+
+    const slab = new Mesh(new BoxGeometry(spec.w, spec.h, 0.055), frameBackMat);
+    board.add(slab);
+
+    const photoMat = new MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.62,
+      metalness: 0.04,
+    });
+    loadSilverGelatinTexture(spec.photo, (bwTex) => {
+      photoMat.map = bwTex;
+      photoMat.needsUpdate = true;
+      wakeStationLoop(4);
+    });
+
+    const photoPlane = new Mesh(new PlaneGeometry(spec.w - 0.03, spec.h - 0.03), photoMat);
+    photoPlane.position.z = 0.03;
+    board.add(photoPlane);
+
+    const segX = softwarePacing ? 24 : 40;
+    const segY = softwarePacing ? 30 : 50;
+    const slashGeo = new PlaneGeometry(spec.w - 0.014, spec.h - 0.014, segX, segY);
+
+    const colorTex = texLoader.load(spec.gestureColor, () => wakeStationLoop(5));
+    colorTex.colorSpace = SRGBColorSpace;
+
+    const bumpTex = texLoader.load(spec.gestureBump, (bTex) => {
+      displaceImpastoGeometryFromBump(slashGeo, bTex.image, segX, segY, 0.052);
+      wakeStationLoop(5);
+    });
+
+    const slashMat = new MeshStandardMaterial({
+      map: colorTex,
+      bumpMap: bumpTex,
+      bumpScale: 0.072,
+      transparent: true,
+      alphaTest: 0.02,
+      depthWrite: false,
+      roughness: 0.34,
+      metalness: 0.04,
+      emissive: new Color(0x1b0103),
+      emissiveIntensity: 0.07,
+    });
+
+    const slashMesh = new Mesh(slashGeo, slashMat);
+    slashMesh.position.set(0, 0, 0.036);
+    slashMesh.renderOrder = 2;
+    board.add(slashMesh);
+
+    const entry = {
+      idx,
+      spec,
+      ceilingPivot,
+      slashMat,
+      angle: 0,
+      vel: 0,
+      phase: idx * 1.35,
+    };
+    hangingCanvases.push(entry);
+
+    registerHit(slab, 2, { kind: "canvas", canvasIdx: idx });
+    registerHit(photoPlane, 2, { kind: "canvas", canvasIdx: idx });
+  });
+
+  /* ========================================================================
+     6. [04] ESCULTURA EN PEDESTAL DE FUGA (SIGNAL / SILENCE / TRACE)
+     ======================================================================== */
+  const gltfLoader = new GLTFLoader();
+
+  const plinthRoot = new Group();
+  plinthRoot.position.set(0.0, 0.0, -5.65);
+  scene.add(plinthRoot);
+
+  const plinthMat = new MeshStandardMaterial({
+    color: 0xe6e2d8,
+    roughness: 0.72,
+    metalness: 0.04,
+    normalMap: useSecondaryMaps ? concreteNormal : null,
+  });
+  const plinthMesh = new Mesh(new BoxGeometry(1.06, 0.24, 1.06), plinthMat);
+  plinthMesh.position.y = 0.12;
+  plinthRoot.add(plinthMesh);
+
+  const sculptureStage = new Group();
+  sculptureStage.position.y = 1.24;
+  plinthRoot.add(sculptureStage);
+
+  const sculptureMaterials = {
+    signal: new MeshStandardMaterial({
+      color: 0xb61118,
+      emissive: 0x260204,
+      emissiveIntensity: 0.22,
+      roughness: 0.34,
+      metalness: 0.06,
+      normalMap: useSecondaryMaps ? concreteNormal : null,
+      normalScale: new Vector2(0.18, 0.18),
+    }),
+    silence: new MeshStandardMaterial({
+      color: 0xece8df,
+      roughness: 0.86,
+      metalness: 0.02,
+      normalMap: useSecondaryMaps ? concreteNormal : null,
+    }),
+    trace: new MeshStandardMaterial({
+      color: 0x1d1c1b,
+      roughness: 0.6,
+      metalness: 0.24,
+      normalMap: useSecondaryMaps ? barkNormal : null,
+    }),
+  };
+
+  const fallbackSculpture = new Group();
+  [
+    { y: -0.45, rx: 0.2, rz: -0.35, sx: 0.36, sy: 0.72, sz: 0.28 },
+    { y: 0.12, rx: -0.25, rz: 0.48, sx: 0.52, sy: 0.64, sz: 0.32 },
+    { y: 0.62, rx: 0.15, rz: -0.18, sx: 0.28, sy: 0.56, sz: 0.26 },
+  ].forEach((seg) => {
+    const m = new Mesh(new BoxGeometry(seg.sx, seg.sy, seg.sz), sculptureMaterials.signal);
+    m.position.y = seg.y;
+    m.rotation.set(seg.rx, 0.3, seg.rz);
+    fallbackSculpture.add(m);
+  });
+  sculptureStage.add(fallbackSculpture);
+
+  const plinthShards = [];
+  const shardGeo = new IcosahedronGeometry(0.13, 0);
+  for (let s = 0; s < 10; s += 1) {
+    const theta = (s / 10) * Math.PI * 2;
+    const phi = -0.45 + (s % 4) * 0.34;
+    const dir = new Vector3(
+      Math.cos(theta) * Math.cos(phi),
+      Math.sin(phi) + 0.12,
+      Math.sin(theta) * Math.cos(phi)
+    ).normalize();
+    const sm = new Mesh(shardGeo, s % 2 === 0 ? sculptureMaterials.signal : obsidianFacetMat);
+    sm.scale.set(1.15, 0.52, 0.8);
+    sm.rotation.set(s * 0.8, s * 1.1, s * 0.5);
+    sm.userData = { dir };
+    sm.visible = false;
+    sculptureStage.add(sm);
+    plinthShards.push(sm);
+  }
+
+  let plinthExpanded = false;
+  let plinthSpread = 0;
+  let plinthRecoil = 0;
+  let plinthSwapScale = 1;
+
+  const plinthHit = new Mesh(
+    new IcosahedronGeometry(1.15, 1),
+    new MeshBasicMaterial({ visible: false })
+  );
+  sculptureStage.add(plinthHit);
+  registerHit(plinthHit, 3, { kind: "plinth" });
+
+  const sculptureModels = {};
+  const loadingKeys = new Set();
+
+  const finishInitialBoot = () => {
+    if (loaderPct) loaderPct.textContent = "GALERÍA 3D LISTA";
+    loaderOverlay?.classList.add("is-done");
+    document.body.dataset.universeReady = "true";
+    wakeStationLoop(6);
+  };
+
+  window.setTimeout(finishInitialBoot, 7000);
+
+  function ensurePlinthSculptureLoaded(key, isInitial = false) {
+    const spec = PLINTH_SCULPTURE_SPECS[key];
+    if (!spec || sculptureModels[key] || loadingKeys.has(key)) return;
+    loadingKeys.add(key);
+
+    gltfLoader.load(
+      spec.glbUrl,
+      (gltf) => {
+        loadingKeys.delete(key);
+        const model = gltf.scene;
+        const mat = sculptureMaterials[key] || sculptureMaterials.signal;
+        model.traverse((ch) => {
+          if (ch.isMesh) ch.material = mat;
+        });
+        const box = new Box3().setFromObject(model);
+        const size = new Vector3();
+        const center = new Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const targetH = 1.92;
+        const sc = targetH / Math.max(size.x, size.y, size.z, 0.01);
+        model.scale.multiplyScalar(sc);
+        model.position.set(-center.x * sc, -center.y * sc, -center.z * sc);
+        model.visible = activePlinthKey === key;
+        sculptureModels[key] = model;
+        sculptureStage.add(model);
+        if (activePlinthKey === key) fallbackSculpture.visible = false;
+        wakeStationLoop(6);
+        if (isInitial) finishInitialBoot();
+      },
+      undefined,
+      () => {
+        loadingKeys.delete(key);
+        if (isInitial) finishInitialBoot();
+      }
+    );
+  }
+
+  ensurePlinthSculptureLoaded("signal", true);
+
+  function setPlinthSculpture(nextKey) {
+    if (!PLINTH_SCULPTURE_SPECS[nextKey]) return;
+    activePlinthKey = nextKey;
+    ensurePlinthSculptureLoaded(nextKey, false);
+
+    Object.entries(sculptureModels).forEach(([k, m]) => {
+      m.visible = k === nextKey;
+    });
+    fallbackSculpture.visible = !sculptureModels[nextKey];
+    fallbackSculpture.children.forEach((ch) => {
+      ch.material = sculptureMaterials[nextKey];
+    });
+    plinthSwapScale = 0.74;
+    plinthRecoil = 0.85;
+
+    const callout04 = calloutDomItems[3];
+    if (callout04?.labelSpan) {
+      callout04.labelSpan.innerHTML = `<em>[04]</em> ${PLINTH_SCULPTURE_SPECS[nextKey].title}`;
+    }
+
+    session.enableSfxNow();
+    session.sfx.playModeShift();
+    refreshCuratorSheet();
+  }
+
+  // Polvo atmosferico suspendido en los haces de luz
+  const dustCount = softwarePacing ? 75 : 190;
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i += 1) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 11;
+    dustPos[i * 3 + 1] = 0.25 + Math.random() * 6.8;
+    dustPos[i * 3 + 2] = -9 + Math.random() * 15;
+  }
+  const dustGeo = new BufferGeometry();
+  dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
+  const dustMat = new PointsMaterial({
+    color: 0xf1f3f6,
+    size: 0.026,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false,
+  });
+  const dustPoints = new Points(dustGeo, dustMat);
+  scene.add(dustPoints);
+
+  /* ========================================================================
+     7. CALLOUTS ARQUITECTONICOS FINOS 1PX ([04] GESTO: SIGNAL · PROPUESTA C)
+     ======================================================================== */
+  const calloutDomItems = [];
+
+  if (markersLayer) {
+    markersLayer.innerHTML = STATION_WORKS.map((w, idx) => {
+      const polyPoints =
+        w.armSide === "left" ? "196,54 158,20 0,20" : "0,54 38,20 196,20";
+      return `
+      <button
+        type="button"
+        class="uni-callout uni-callout--${w.armSide} ${w.featuredInOverview ? "is-featured" : ""}"
+        data-callout-idx="${idx}"
+        aria-label="Inspeccionar [${w.code}] ${w.calloutTitle}"
+      >
+        <span class="uni-callout__dot"></span>
+        <span class="uni-callout__code">[${w.code}]</span>
+        <span class="uni-callout__arm" aria-hidden="true">
+          <svg class="uni-callout__svg" viewBox="0 0 196 54">
+            <polyline points="${polyPoints}"></polyline>
+          </svg>
+          <span class="uni-callout__label"><em>[${w.code}]</em> ${w.calloutTitle}</span>
+        </span>
+      </button>`;
+    }).join("");
+
+    Array.from(markersLayer.querySelectorAll(".uni-callout")).forEach((el) => {
+      const idx = Number(el.getAttribute("data-callout-idx") || 0);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        focusWork(idx, { openSheet: true });
+      });
+      calloutDomItems.push({
+        el,
+        idx,
+        labelSpan: el.querySelector(".uni-callout__label"),
+        world: new Vector3(...STATION_WORKS[idx].markerPos),
+        lastX: -999,
+        lastY: -999,
+        lastVis: null,
+      });
+    });
+  }
+
+  /* ========================================================================
+     8. CAMARA, FICHA CURATORIAL DISCRETA E INTERACCIONES FISICAS 3D
+     ======================================================================== */
+  let camMode = "orbit";
+  const targetVec = new Vector3(...OVERVIEW_CAMERA.target);
+  const currentTarget = targetVec.clone();
+
+  let orbitYaw = OVERVIEW_CAMERA.orbit.yaw;
+  let orbitPitch = OVERVIEW_CAMERA.orbit.pitch;
+  let orbitDist = OVERVIEW_CAMERA.orbit.dist;
+  let curYaw = orbitYaw;
+  let curPitch = orbitPitch;
+  let curDist = orbitDist;
+
+  const walkPos = new Vector3(...OVERVIEW_CAMERA.walkPos);
+  let walkYaw = 0;
+  let walkPitch = 0;
+  const keys = {};
+  let joyX = 0;
+  let joyY = 0;
+
+  let tourClock = 0;
+  let trainImpulse = 0;
+  let craterSeismic = 0;
+
+  const projVec = new Vector3();
+  let lastT = performance.now();
+  let raf = 0;
+  let softTimer = 0;
+  let wakeFrames = 10;
+
+  function wakeLoop(frames = 6) {
+    wakeFrames = Math.max(wakeFrames, frames);
+    if (!raf && !softTimer && !document.hidden) {
+      lastT = performance.now();
+      raf = requestAnimationFrame(animate);
+    }
+  }
+  wakeStationLoop = wakeLoop;
+
+  function setCuratorSheetOpen(open) {
+    if (!monographEl) return;
+    monographEl.classList.toggle("is-collapsed", !open);
+    toggleMonographBtn?.setAttribute("aria-pressed", String(open));
+    wakeLoop(4);
+  }
+
+  function syncActionLabel() {
+    if (!nodeInteractBtn) return;
+    const work = STATION_WORKS[activeWorkIndex];
+    if (!work) return;
+    if (work.actionType === "expand-plinth") {
+      nodeInteractBtn.textContent = plinthExpanded
+        ? "Contraer Fragmentos"
+        : "Expandir Fragmentos";
     } else {
-        runtime.explore.activeLook = false;
-        // Al soltar el raton se para el avance: evita quedar corriendo solo.
-        runtime.explore.keyState.forward = false;
-        runtime.explore.keyState.backward = false;
-        runtime.explore.keyState.left = false;
-        runtime.explore.keyState.right = false;
-        runtime.explore.keyState.sprint = false;
+      nodeInteractBtn.textContent = work.actionLabel;
     }
-}
+  }
 
-function onPointerLockMove(event) {
-    if (!runtime.explore.pointerLocked || runtime.mode !== "explore") {
-        return;
+  if (subselectorEl) {
+    const handleSubselectorTrigger = (e) => {
+      const btn = e.target?.closest?.("button.uni-subchip");
+      if (!btn) return;
+      if (btn.hasAttribute("data-plinth-key")) {
+        const nextKey = btn.getAttribute("data-plinth-key") || "signal";
+        if (nextKey !== activePlinthKey) {
+          setPlinthSculpture(nextKey);
+        }
+      } else if (btn.hasAttribute("data-canvas-idx")) {
+        const nextIdx = Number(btn.getAttribute("data-canvas-idx") || 0);
+        if (nextIdx !== activeCanvasIndex) {
+          activeCanvasIndex = nextIdx;
+          const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex];
+          targetVec.set(...cv.target);
+          orbitYaw = cv.orbit.yaw;
+          orbitPitch = cv.orbit.pitch;
+          orbitDist = cv.orbit.dist;
+          hangingCanvases[activeCanvasIndex].vel += 0.14;
+          session.sfx.playAnalogDetent(0.5);
+          refreshCuratorSheet();
+          wakeLoop(12);
+        }
+      }
+    };
+    subselectorEl.addEventListener("pointerdown", handleSubselectorTrigger);
+    subselectorEl.addEventListener("click", handleSubselectorTrigger);
+  }
+
+  function renderSubselector() {
+    if (!subselectorEl) return;
+    const work = STATION_WORKS[activeWorkIndex];
+    if (work?.id === "signal") {
+      subselectorEl.hidden = false;
+      if (subselectorEl.dataset.mode !== "signal") {
+        subselectorEl.dataset.mode = "signal";
+        subselectorEl.innerHTML = Object.values(PLINTH_SCULPTURE_SPECS)
+          .map(
+            (sc) =>
+              `<button type="button" class="uni-subchip" data-plinth-key="${sc.key}" aria-pressed="${sc.key === activePlinthKey}">${sc.chipLabel}</button>`
+          )
+          .join("");
+      } else {
+        subselectorEl.querySelectorAll("[data-plinth-key]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-plinth-key") === activePlinthKey));
+        });
+      }
+    } else if (work?.id === "lienzos") {
+      subselectorEl.hidden = false;
+      if (subselectorEl.dataset.mode !== "lienzos") {
+        subselectorEl.dataset.mode = "lienzos";
+        subselectorEl.innerHTML = GALLERY_CANVAS_SPECS.map(
+          (cv, i) =>
+            `<button type="button" class="uni-subchip" data-canvas-idx="${i}" aria-pressed="${i === activeCanvasIndex}">${cv.label}</button>`
+        ).join("");
+      } else {
+        subselectorEl.querySelectorAll("[data-canvas-idx]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(Number(btn.getAttribute("data-canvas-idx")) === activeCanvasIndex));
+        });
+      }
+    } else {
+      subselectorEl.hidden = true;
+      subselectorEl.dataset.mode = "";
+      subselectorEl.innerHTML = "";
+    }
+  }
+
+  function refreshCuratorSheet() {
+    const meta = getCurrentWorkEffectiveMeta();
+    if (nodeKickerEl) nodeKickerEl.textContent = meta.kicker;
+    if (nodeTitleEl) nodeTitleEl.textContent = meta.title;
+    if (nodeTagEl) nodeTagEl.textContent = meta.tag;
+    if (nodeCopyEl) nodeCopyEl.textContent = meta.copy;
+    if (nodeImgEl) {
+      nodeImgEl.src = meta.image;
+      nodeImgEl.alt = meta.title;
+    }
+    syncActionLabel();
+    renderSubselector();
+    syncMonographPlayLabel();
+    wakeLoop(8);
+  }
+
+  function returnToOverview() {
+    isOverviewMode = true;
+    if (camMode === "tour") setCamMode("orbit");
+    targetVec.set(...OVERVIEW_CAMERA.target);
+    orbitYaw = OVERVIEW_CAMERA.orbit.yaw;
+    orbitPitch = OVERVIEW_CAMERA.orbit.pitch;
+    orbitDist = OVERVIEW_CAMERA.orbit.dist;
+    if (camMode === "walk") {
+      walkPos.set(...OVERVIEW_CAMERA.walkPos);
+      walkYaw = 0;
+      walkPitch = 0;
+    }
+    setCuratorSheetOpen(false);
+    resetCamBtn?.classList.add("is-active");
+    mobileOverviewBtn?.classList.add("is-active");
+    calloutDomItems.forEach((c) => {
+      c.el.classList.remove("is-active");
+      c.el.classList.toggle("is-featured", STATION_WORKS[c.idx].featuredInOverview);
+    });
+    wakeLoop(14);
+  }
+
+  function focusWork(index, { openSheet = true, canvasSubIdx = null } = {}) {
+    isOverviewMode = false;
+    activeWorkIndex = ((index % STATION_WORKS.length) + STATION_WORKS.length) % STATION_WORKS.length;
+    const work = STATION_WORKS[activeWorkIndex];
+
+    if (work.id === "lienzos" && typeof canvasSubIdx === "number") {
+      activeCanvasIndex = canvasSubIdx;
     }
 
-    runtime.explore.yaw -= event.movementX * 0.0022;
-    runtime.explore.pitch = clamp(runtime.explore.pitch - event.movementY * 0.0018, -1.1, 0.52);
-}
+    if (camMode === "tour") setCamMode("orbit");
 
-function onCanvasPointerMove(event) {
-    if (runtime.explore.pointerLocked) {
-        return;
+    if (work.id === "lienzos") {
+      const cv = GALLERY_CANVAS_SPECS[activeCanvasIndex] || GALLERY_CANVAS_SPECS[0];
+      targetVec.set(...cv.target);
+      orbitYaw = cv.orbit.yaw;
+      orbitPitch = cv.orbit.pitch;
+      orbitDist = cv.orbit.dist;
+    } else {
+      targetVec.set(...work.target);
+      orbitYaw = work.orbit.yaw;
+      orbitPitch = work.orbit.pitch;
+      orbitDist = work.orbit.dist;
     }
 
-    if (runtime.mode === "explore" && runtime.explore.activeLook && runtime.explore.pointerId === event.pointerId) {
-        const deltaX = event.clientX - runtime.explore.lastX;
-        const deltaY = event.clientY - runtime.explore.lastY;
-        runtime.explore.lastX = event.clientX;
-        runtime.explore.lastY = event.clientY;
-        runtime.explore.yaw -= deltaX * 0.0038;
-        runtime.explore.pitch = clamp(runtime.explore.pitch - deltaY * 0.0028, -1.1, 0.52);
-        return;
+    if (camMode === "walk") {
+      walkPos.set(...work.walkPos);
+      const dir = targetVec.clone().sub(walkPos);
+      walkYaw = Math.atan2(-dir.x, -dir.z);
     }
 
-    if (runtime.mode === "frame") {
-        pointer.x = (event.clientX / win.innerWidth) * 2 - 1;
-        pointer.y = -(event.clientY / win.innerHeight) * 2 + 1;
-    }
-}
+    resetCamBtn?.classList.remove("is-active");
+    mobileOverviewBtn?.classList.remove("is-active");
 
-function onCanvasPointerUp(event) {
-    if (runtime.mode === "explore" && runtime.explore.pointerId === event.pointerId) {
-        runtime.explore.activeLook = false;
-        runtime.explore.pointerId = null;
-        releasePointerSafely(canvas, event.pointerId);
-        return;
+    calloutDomItems.forEach((c) => {
+      c.el.classList.toggle("is-active", c.idx === activeWorkIndex);
+      c.el.classList.remove("is-featured");
+    });
+
+    refreshCuratorSheet();
+    if (statusEl) statusEl.textContent = `[${work.code}] ${getCurrentWorkEffectiveMeta().title} en foco.`;
+    if (openSheet) setCuratorSheetOpen(true);
+    session.sfx.playAnalogDetent(activeWorkIndex / STATION_WORKS.length);
+    wakeLoop(14);
+  }
+
+  function runWorkAction(actionType) {
+    session.enableSfxNow();
+    if (actionType === "train") {
+      trainImpulse = 1.0;
+      session.sfx.playImpact(0.95);
+      if (statusEl) statusEl.textContent = "Resonancia ferroviaria activada sobre el convoy izquierdo.";
+    } else if (actionType === "crater") {
+      craterSeismic = 1.25;
+      session.sfx.playImpact(1.0);
+      if (statusEl) statusEl.textContent = "Pulso sísmico refractado en las 36 agujas de obsidiana.";
+    } else if (actionType === "sway") {
+      hangingCanvases.forEach((hc, i) => {
+        hc.vel += (i % 2 === 0 ? 1 : -1) * 0.24;
+      });
+      session.sfx.playBrushLoad(0.85);
+      if (statusEl) statusEl.textContent = "Impulso pendular aplicado a los cuatro bastidores suspendidos.";
+    } else if (actionType === "expand-plinth") {
+      plinthExpanded = !plinthExpanded;
+      plinthRecoil = 1.0;
+      if (plinthExpanded) {
+        plinthShards.forEach((s) => {
+          s.visible = true;
+        });
+      }
+      syncActionLabel();
+      session.sfx.playImpact(0.9);
+      if (statusEl) {
+        statusEl.textContent = plinthExpanded
+          ? "Fragmentos escultóricos expandidos bajo el haz cenital."
+          : "Escultura restituida sobre su núcleo.";
+      }
+    }
+    wakeLoop(14);
+  }
+
+  function setCamMode(mode) {
+    camMode = mode;
+    document.body.classList.toggle("uni-walk-active", mode === "walk");
+    camModeBtns.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-cam-mode") === mode))
+    );
+    if (mode === "walk") {
+      walkPos.set(...(isOverviewMode ? OVERVIEW_CAMERA.walkPos : STATION_WORKS[activeWorkIndex].walkPos));
+      const look = targetVec.clone().sub(walkPos);
+      walkYaw = Math.atan2(-look.x, -look.z);
+      walkPitch = 0;
+      if (statusEl) statusEl.textContent = "Caminando por el andén — usa WASD / Flechas o el pad táctil.";
+    } else if (mode === "tour") {
+      tourClock = 0;
+      setCuratorSheetOpen(false);
+    }
+    wakeLoop(10);
+  }
+
+  resetCamBtn?.addEventListener("click", returnToOverview);
+  mobileOverviewBtn?.addEventListener("click", returnToOverview);
+  prevBtn?.addEventListener("click", () => focusWork(activeWorkIndex - 1, { openSheet: true }));
+  nextBtn?.addEventListener("click", () => focusWork(activeWorkIndex + 1, { openSheet: true }));
+  closeMonographBtn?.addEventListener("click", returnToOverview);
+
+  toggleMonographBtn?.addEventListener("click", () => {
+    const collapsed = monographEl?.classList.contains("is-collapsed");
+    if (collapsed) {
+      refreshCuratorSheet();
+      setCuratorSheetOpen(true);
+    } else {
+      setCuratorSheetOpen(false);
+    }
+  });
+
+  mobileFichaBtn?.addEventListener("click", () => {
+    const collapsed = monographEl?.classList.contains("is-collapsed");
+    if (collapsed) {
+      refreshCuratorSheet();
+      setCuratorSheetOpen(true);
+    } else {
+      setCuratorSheetOpen(false);
+    }
+  });
+
+  document.querySelectorAll("[data-drawer-node]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      focusWork(Number(link.getAttribute("data-drawer-node") || 0), { openSheet: true });
+    });
+  });
+
+  document.querySelectorAll("[data-drawer-overview]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      returnToOverview();
+    });
+  });
+
+  nodePlayBtn?.addEventListener("click", () => {
+    const meta = getCurrentWorkEffectiveMeta();
+    session.playTrack(meta.trackKey);
+  });
+
+  nodeInteractBtn?.addEventListener("click", () => {
+    const work = STATION_WORKS[activeWorkIndex];
+    runWorkAction(work.actionType);
+  });
+
+  nodeLabLink?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const meta = getCurrentWorkEffectiveMeta();
+    saveLabTransfer({
+      headline: meta.labHeadline,
+      backdropUrl: meta.image,
+      source: `PLATAFORMA 03 · ${meta.title}`,
+    });
+    session.navigateWithShutter("laboratory.html?from=station#prensa");
+  });
+
+  camModeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setCamMode(btn.getAttribute("data-cam-mode") || "orbit");
+    });
+  });
+
+  pillWaveWrap?.addEventListener("click", (e) => {
+    const r = pillWaveWrap.getBoundingClientRect();
+    if (!r.width) return;
+    const ratio = MathUtils.clamp((e.clientX - r.left) / r.width, 0, 1);
+    session.seekRatio(ratio);
+    if (session.audio.paused) {
+      session.togglePlay();
+    }
+    wakeLoop(6);
+  });
+
+  const setHudClean = (clean) => {
+    document.body.classList.toggle("uni-hud-clean", clean);
+    toggleHudBtn?.setAttribute("aria-pressed", String(clean));
+    if (hudFabBtn) hudFabBtn.hidden = !clean;
+    wakeLoop(4);
+  };
+  toggleHudBtn?.addEventListener("click", () =>
+    setHudClean(!document.body.classList.contains("uni-hud-clean"))
+  );
+  hudFabBtn?.addEventListener("click", () => setHudClean(false));
+
+  /* ========================================================================
+     9. INTERACCION DIRECTA CON EL ESPACIO 3D (HOVER PENDULAR / CRISTALES + CLIC)
+     ======================================================================== */
+  const raycaster = new Raycaster();
+  const pointerNdc = new Vector2();
+  let draggingCanvas = false;
+  let lastX = 0;
+  let lastY = 0;
+  let movedPx = 0;
+  let lastHoveredCanvas = -1;
+
+  const updateNdc = (clientX, clientY) => {
+    pointerNdc.x = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    pointerNdc.y = -(clientY / Math.max(1, window.innerHeight)) * 2 + 1;
+  };
+
+  canvasEl.addEventListener("pointerdown", (e) => {
+    draggingCanvas = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    movedPx = 0;
+    canvasEl.setPointerCapture?.(e.pointerId);
+    wakeLoop(6);
+  });
+
+  canvasEl.addEventListener("pointermove", (e) => {
+    updateNdc(e.clientX, e.clientY);
+
+    if (draggingCanvas) {
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      movedPx += Math.hypot(dx, dy);
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      if (camMode === "walk") {
+        walkYaw -= dx * 0.0044;
+        walkPitch = MathUtils.clamp(walkPitch - dy * 0.0034, -0.52, 0.52);
+      } else {
+        if (camMode === "tour") setCamMode("orbit");
+        orbitYaw = MathUtils.clamp(orbitYaw - dx * 0.0048, -1.65, 1.65);
+        orbitPitch = MathUtils.clamp(orbitPitch + dy * 0.0038, -0.02, 0.62);
+      }
+      wakeLoop(6);
+      return;
     }
 
-    if (runtime.mode !== "frame") {
-        return;
-    }
-
-    const delta = Math.hypot(event.clientX - runtime.clickStart.x, event.clientY - runtime.clickStart.y);
-    if (delta > 8 || performance.now() - runtime.clickStart.time > 300) {
-        return;
-    }
-
-    const hit = raycastHotspot(event.clientX, event.clientY);
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hit = raycaster.intersectObjects(interactiveTargets, false)[0];
     if (hit) {
-        setTourActive(false);
-        setActiveHotspot(hit);
-        focusHotspot(hit, false);
-    }
-}
-
-function onMovePadDown(event) {
-    runtime.moveStick.active = true;
-    runtime.moveStick.pointerId = event.pointerId;
-    capturePointerSafely(movePad, event.pointerId);
-    updateMovePad(event);
-}
-
-function onMovePadMove(event) {
-    if (!runtime.moveStick.active || runtime.moveStick.pointerId !== event.pointerId) {
-        return;
-    }
-    updateMovePad(event);
-}
-
-function onMovePadUp(event) {
-    if (!runtime.moveStick.active || runtime.moveStick.pointerId !== event.pointerId) {
-        return;
-    }
-
-    runtime.moveStick.active = false;
-    runtime.moveStick.pointerId = null;
-    runtime.explore.joystickX = 0;
-    runtime.explore.joystickY = 0;
-    releasePointerSafely(movePad, event.pointerId);
-    moveKnob.style.transform = "translate(-50%, -50%)";
-}
-
-function updateMovePad(event) {
-    const rect = movePad.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const radius = rect.width * 0.34;
-    const deltaX = clamp(event.clientX - centerX, -radius, radius);
-    const deltaY = clamp(event.clientY - centerY, -radius, radius);
-
-    runtime.explore.joystickX = deltaX / radius;
-    runtime.explore.joystickY = deltaY / radius;
-    moveKnob.style.transform = `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px))`;
-}
-
-function onKeyDown(event) {
-    // Sin esto, Ctrl+T abria pestaña y ademas lanzaba el tour.
-    if (event.ctrlKey || event.metaKey || event.altKey) {
-        return;
-    }
-
-    if (event.code === "Escape" && runtime.mode === "explore") {
-        if (runtime.explore.pointerLocked) {
-            doc.exitPointerLock?.();
-        } else {
-            setMode("frame", true);
+      const ud = hit.object.userData || {};
+      if (ud.kind === "canvas" && typeof ud.canvasIdx === "number") {
+        canvasEl.setAttribute("data-cursor", `BASTIDOR 0${ud.canvasIdx + 1}`);
+        if (ud.canvasIdx !== lastHoveredCanvas) {
+          lastHoveredCanvas = ud.canvasIdx;
+          hangingCanvases[ud.canvasIdx].vel += 0.085;
+          wakeLoop(10);
         }
-        return;
+      } else if (ud.kind === "crystal" && typeof ud.shardIdx === "number") {
+        canvasEl.setAttribute("data-cursor", "CRÁTER AUDIO-REACTIVO");
+        crystalShards[ud.shardIdx].hoverBoost = 1.0;
+        lastHoveredCanvas = -1;
+        wakeLoop(6);
+      } else if (ud.kind === "plinth") {
+        canvasEl.setAttribute("data-cursor", PLINTH_SCULPTURE_SPECS[activePlinthKey].title);
+        lastHoveredCanvas = -1;
+      } else if (ud.kind === "train") {
+        canvasEl.setAttribute("data-cursor", "TREN EN TRÁNSITO");
+        trainCabGlow.intensity = 2.2;
+        lastHoveredCanvas = -1;
+        wakeLoop(4);
+      }
+    } else {
+      lastHoveredCanvas = -1;
+      canvasEl.setAttribute("data-cursor", camMode === "walk" ? "MIRAR NAVE" : "EXPLORAR NAVE");
     }
+  });
 
-    if (event.code === "KeyW" || event.code === "ArrowUp") {
-        runtime.explore.keyState.forward = true;
+  const endCanvasDrag = (e) => {
+    try {
+      if (e?.pointerId !== undefined) canvasEl.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar si ya fue liberado
     }
-    if (event.code === "KeyS" || event.code === "ArrowDown") {
-        runtime.explore.keyState.backward = true;
-    }
-    if (event.code === "KeyA" || event.code === "ArrowLeft") {
-        runtime.explore.keyState.left = true;
-    }
-    if (event.code === "KeyD" || event.code === "ArrowRight") {
-        runtime.explore.keyState.right = true;
-    }
-    if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
-        runtime.explore.keyState.sprint = true;
-    }
-    if (event.code === "KeyQ") {
-        event.preventDefault();
-        setTourActive(false);
-        focusRelativeHotspot(-1);
-    }
-    if (event.code === "KeyE") {
-        event.preventDefault();
-        if (runtime.mode === "explore") {
-            const targetId = runtime.reticleHotspotId || runtime.activeHotspotId;
-            if (targetId) {
-                setTourActive(false);
-                setActiveHotspot(targetId);
-                focusHotspot(targetId, true);
-            }
-        } else {
-            setTourActive(false);
-            focusRelativeHotspot(1);
+    if (!draggingCanvas) return;
+    draggingCanvas = false;
+
+    if (movedPx < 10) {
+      updateNdc(e.clientX, e.clientY);
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hit = raycaster.intersectObjects(interactiveTargets, false)[0];
+      if (hit) {
+        const ud = hit.object.userData || {};
+        if (ud.kind === "plinth") {
+          runWorkAction("expand-plinth");
+          focusWork(3, { openSheet: true });
+        } else if (ud.kind === "canvas" && typeof ud.canvasIdx === "number") {
+          hangingCanvases[ud.canvasIdx].vel += 0.16;
+          focusWork(2, { openSheet: true, canvasSubIdx: ud.canvasIdx });
+        } else if (ud.kind === "crystal") {
+          runWorkAction("crater");
+          focusWork(1, { openSheet: true });
+        } else if (ud.kind === "train") {
+          runWorkAction("train");
+          focusWork(0, { openSheet: true });
         }
+      }
     }
-    if (event.code === "KeyT") {
-        event.preventDefault();
-        setTourActive(!runtime.tour.active);
+    wakeLoop(4);
+  };
+
+  canvasEl.addEventListener("pointerup", endCanvasDrag);
+  canvasEl.addEventListener("pointercancel", (e) => {
+    draggingCanvas = false;
+    try {
+      if (e?.pointerId !== undefined) canvasEl.releasePointerCapture?.(e.pointerId);
+    } catch {
+      // Ignorar
     }
-    if (event.code === "KeyG") {
-        event.preventDefault();
-        setGuideCollapsed(!runtime.guideCollapsed);
+  });
+
+  canvasEl.addEventListener(
+    "wheel",
+    (e) => {
+      if (camMode !== "orbit") return;
+      e.preventDefault();
+      orbitDist = MathUtils.clamp(orbitDist + Math.sign(e.deltaY) * 0.85, 3.4, 17.5);
+      wakeLoop(8);
+    },
+    { passive: false }
+  );
+
+  window.addEventListener("keydown", (e) => {
+    if (e.target?.matches?.("input, textarea")) return;
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === "h") {
+      setHudClean(!document.body.classList.contains("uni-hud-clean"));
+    } else if (k === "escape") {
+      if (document.body.classList.contains("uni-hud-clean")) {
+        setHudClean(false);
+      } else if (!monographEl?.classList.contains("is-collapsed") || !isOverviewMode) {
+        returnToOverview();
+      }
     }
-    if (event.code === "KeyH") {
-        event.preventDefault();
-        setHudHidden(!runtime.hudHidden);
-    }
-    // Tab solo cicla nodos cuando el foco no esta en un control del HUD:
-    // secuestrarlo siempre dejaba la interfaz sin navegacion por teclado.
-    if (event.code === "Tab" && !isInteractiveTarget(event.target)) {
-        event.preventDefault();
-        setTourActive(false);
-        focusRelativeHotspot(event.shiftKey ? -1 : 1);
-    }
-}
+    wakeLoop(6);
+  });
 
-function isInteractiveTarget(target) {
-    return Boolean(target?.closest?.("button, a, input, select, textarea, [tabindex]"));
-}
+  window.addEventListener("keyup", (e) => {
+    keys[e.key.toLowerCase()] = false;
+  });
 
-function onKeyUp(event) {
-    if (event.code === "KeyW" || event.code === "ArrowUp") {
-        runtime.explore.keyState.forward = false;
-    }
-    if (event.code === "KeyS" || event.code === "ArrowDown") {
-        runtime.explore.keyState.backward = false;
-    }
-    if (event.code === "KeyA" || event.code === "ArrowLeft") {
-        runtime.explore.keyState.left = false;
-    }
-    if (event.code === "KeyD" || event.code === "ArrowRight") {
-        runtime.explore.keyState.right = false;
-    }
-    if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
-        runtime.explore.keyState.sprint = false;
-    }
-}
-
-function raycastHotspot(clientX, clientY) {
-    if (!runtime.hotspotObjects.length) {
-        return null;
-    }
-
-    pointer.x = (clientX / win.innerWidth) * 2 - 1;
-    pointer.y = -(clientY / win.innerHeight) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(runtime.hotspotObjects, false);
-    return hits[0]?.object?.userData?.hotspotId || null;
-}
-
-function updateReticleTarget() {
-    if (runtime.mode !== "explore" || !runtime.hotspotObjects.length) {
-        runtime.reticleHotspotId = null;
-        setReticleHint("");
-        return;
-    }
-
-    raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-    const hits = raycaster.intersectObjects(runtime.hotspotObjects, false);
-    const hotspotId = hits[0]?.object?.userData?.hotspotId || null;
-
-    runtime.reticleHotspotId = hotspotId;
-
-    if (hotspotId) {
-        const hotspot = HOTSPOT_BY_ID.get(hotspotId);
-        setReticleHint(`${hotspot.label} / presiona E o el boton inspeccionar`);
-    } else if (!isCoarsePointer && !runtime.explore.pointerLocked) {
-        setReticleHint("Clic para capturar el raton / Esc para soltarlo");
-    } else {
-        setReticleHint("");
-    }
-}
-
-function setReticleHint(text) {
-    if (!reticleHint) {
-        return;
-    }
-
-    reticleHint.textContent = text;
-    reticleHint.classList.toggle("is-visible", Boolean(text));
-}
-
-function updateExplore(dt) {
-    const keyX = Number(runtime.explore.keyState.right) - Number(runtime.explore.keyState.left);
-    const keyY = Number(runtime.explore.keyState.forward) - Number(runtime.explore.keyState.backward);
-    const axisX = clamp(keyX + runtime.explore.joystickX, -1, 1);
-    const axisY = clamp(keyY - runtime.explore.joystickY, -1, 1);
-
-    runtime.explore.moveX = axisX;
-    runtime.explore.moveY = axisY;
-
-    // Entrada normalizada: en diagonal no se avanza mas rapido.
-    const inputLength = Math.hypot(axisX, axisY);
-    const targetX = inputLength > 0.01 ? axisX / Math.max(inputLength, 1) : 0;
-    const targetY = inputLength > 0.01 ? axisY / Math.max(inputLength, 1) : 0;
-
-    // Inercia: acelera rapido y frena algo mas lento, para que el paso tenga
-    // peso en vez de arrancar y cortarse en seco.
-    const responsiveness = inputLength > 0.01 ? 11 : 8;
-    const smoothing = 1 - Math.exp(-dt * responsiveness);
-    runtime.explore.velocity.x += (targetX - runtime.explore.velocity.x) * smoothing;
-    runtime.explore.velocity.y += (targetY - runtime.explore.velocity.y) * smoothing;
-
-    const velocityLength = runtime.explore.velocity.length();
-
-    if (velocityLength > 0.001) {
-        const speed = runtime.explore.keyState.sprint ? 5.4 : 3.35;
-        const forward = new THREE.Vector3(Math.sin(runtime.explore.yaw), 0, Math.cos(runtime.explore.yaw));
-        const right = new THREE.Vector3(forward.z, 0, -forward.x);
-        runtime.explore.position.addScaledVector(forward, runtime.explore.velocity.y * speed * dt);
-        runtime.explore.position.addScaledVector(right, runtime.explore.velocity.x * speed * dt);
-        clampExplorePosition();
-    }
-
-    // Balanceo de paso, proporcional a la velocidad real.
-    if (prefersReducedMotion) {
-        runtime.explore.bobOffset = 0;
-    } else {
-        runtime.explore.bobPhase += dt * (runtime.explore.keyState.sprint ? 11 : 8) * velocityLength;
-        const bobTarget = Math.sin(runtime.explore.bobPhase) * 0.022 * velocityLength;
-        runtime.explore.bobOffset += (bobTarget - runtime.explore.bobOffset) * (1 - Math.exp(-dt * 12));
-    }
-
-    applyExploreCamera(false);
-}
-
-function clampExplorePosition() {
-    runtime.explore.position.x = clamp(runtime.explore.position.x, runtime.walkBounds.minX, runtime.walkBounds.maxX);
-    runtime.explore.position.z = clamp(runtime.explore.position.z, runtime.walkBounds.minZ, runtime.walkBounds.maxZ);
-    runtime.explore.position.y = EYE_HEIGHT;
-}
-
-function updateFrameCamera(dt) {
-    const alpha = 1 - Math.exp(-dt * 4.2);
-    camera.position.lerp(runtime.targetPose.position, alpha);
-    camera.quaternion.slerp(runtime.targetPose.quaternion, alpha);
-    camera.fov = lerp(camera.fov, runtime.targetPose.fov, alpha);
-    camera.updateProjectionMatrix();
-}
-
-function updateExploreCamera(dt) {
-    const alpha = 1 - Math.exp(-dt * 6.5);
-    camera.position.lerp(runtime.targetPose.position, alpha);
-    camera.quaternion.slerp(runtime.targetPose.quaternion, alpha);
-    camera.fov = lerp(camera.fov, runtime.targetPose.fov, alpha);
-    camera.updateProjectionMatrix();
-}
-
-function updateTour(elapsed) {
-    if (!runtime.tour.active) {
-        return;
-    }
-
-    if (elapsed >= runtime.tour.nextAdvanceAt) {
-        const nextIndex = (getHotspotIndex(runtime.activeHotspotId) + 1) % HOTSPOT_ORDER.length;
-        const nextHotspotId = HOTSPOT_ORDER[nextIndex];
-        setActiveHotspot(nextHotspotId);
-        focusHotspot(nextHotspotId, true);
-        runtime.tour.nextAdvanceAt = elapsed + runtime.tour.duration;
-    }
-}
-
-function updateHotspotVisuals(elapsed) {
-    runtime.hotspotNodes.forEach((nodes, hotspotId) => {
-        const isActive = hotspotId === runtime.activeHotspotId;
-        const isReticle = hotspotId === runtime.reticleHotspotId;
-        const pulse = 0.1 + (Math.sin(elapsed * 3.4) + 1) * 0.05;
-        const mixAmount = isActive ? 0.16 + pulse : isReticle ? 0.08 : 0;
-        const targetColor = isActive ? accentColor : hoverColor;
-
-        nodes.forEach((node) => {
-            if (!node.isMesh) {
-                return;
-            }
-
-            const materials = Array.isArray(node.material) ? node.material : [node.material];
-            materials.forEach((material) => {
-                if (!material?.userData?.baseColor) {
-                    return;
-                }
-
-                material.color.copy(material.userData.baseColor);
-                if (mixAmount > 0) {
-                    material.color.lerp(targetColor, mixAmount);
-                }
-
-                if (material.emissive && material.userData.baseEmissive) {
-                    material.emissive.copy(material.userData.baseEmissive);
-                    if (mixAmount > 0) {
-                        material.emissive.lerp(accentColor, Math.min(mixAmount * 0.6, 0.22));
-                    }
-                }
-
-                if (typeof material.userData.baseEmissiveIntensity === "number") {
-                    material.emissiveIntensity = material.userData.baseEmissiveIntensity + (isActive ? 0.14 + pulse * 0.3 : isReticle ? 0.06 : 0);
-                }
-            });
-        });
+  if (padBase && padKnob) {
+    let padActive = false;
+    const updatePad = (ev) => {
+      const r = padBase.getBoundingClientRect();
+      const cx = r.left + r.width * 0.5;
+      const cy = r.top + r.height * 0.5;
+      const maxR = r.width * 0.36;
+      const dx = ev.clientX - cx;
+      const dy = ev.clientY - cy;
+      const clampedD = Math.min(maxR, Math.hypot(dx, dy));
+      const ang = Math.atan2(dy, dx);
+      const px = Math.cos(ang) * clampedD;
+      const py = Math.sin(ang) * clampedD;
+      padKnob.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+      joyX = px / maxR;
+      joyY = py / maxR;
+      wakeLoop(6);
+    };
+    padBase.addEventListener("pointerdown", (e) => {
+      padActive = true;
+      padBase.setPointerCapture?.(e.pointerId);
+      updatePad(e);
     });
-}
+    padBase.addEventListener("pointermove", (e) => {
+      if (padActive) updatePad(e);
+    });
+    const resetPad = (e) => {
+      padActive = false;
+      joyX = 0;
+      joyY = 0;
+      padKnob.style.transform = "translate(0, 0)";
+      try {
+        if (e?.pointerId !== undefined) padBase.releasePointerCapture?.(e.pointerId);
+      } catch {
+        // Ignorar
+      }
+    };
+    padBase.addEventListener("pointerup", resetPad);
+    padBase.addEventListener("pointercancel", resetPad);
+  }
 
-function render() {
-    timer.update();
-    const dt = Math.min(timer.getDelta(), 0.05);
-    const elapsed = timer.getElapsed();
-
-    if (runtime.mode === "explore") {
-        updateExplore(dt);
-        updateExploreCamera(dt);
-        updateReticleTarget();
+  const rawUrlNode = (new URLSearchParams(window.location.search).get("node") || "").toLowerCase();
+  if (rawUrlNode) {
+    if (rawUrlNode === "silence" || rawUrlNode === "trace") {
+      setPlinthSculpture(rawUrlNode);
+      focusWork(3, { openSheet: true });
     } else {
-        updateFrameCamera(dt);
+      const found = STATION_WORKS.findIndex((w) => w.id === rawUrlNode);
+      if (found >= 0) {
+        focusWork(found, { openSheet: true });
+      } else {
+        returnToOverview();
+      }
+    }
+    curYaw = orbitYaw;
+    curPitch = orbitPitch;
+    curDist = orbitDist;
+    currentTarget.copy(targetVec);
+  } else {
+    refreshCuratorSheet();
+    returnToOverview();
+    curYaw = orbitYaw;
+    curPitch = orbitPitch;
+    curDist = orbitDist;
+    currentTarget.copy(targetVec);
+  }
+
+  drawPillWaveform(session.getActiveTrack().url, 0, !session.audio.paused, 0);
+
+  const resize = () => {
+    const w = Math.max(320, window.innerWidth);
+    const h = Math.max(320, window.innerHeight);
+    renderer.setPixelRatio(softwarePacing ? 0.62 : Math.min(window.devicePixelRatio || 1, 1.65));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    wakeLoop(4);
+  };
+  window.addEventListener("resize", resize, { passive: true });
+  resize();
+
+  /* ========================================================================
+     10. BUCLE PRINCIPAL CON AUDIO 3 BANDAS Y REPOSO DEMAND-DRIVEN EN SOFTWARE
+     ======================================================================== */
+  function animate(now) {
+    raf = 0;
+    if (document.hidden) return;
+    const frameStart = performance.now();
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastT) / 1000));
+    lastT = now;
+    const tSec = now * 0.001;
+
+    const bands = session.analyzer.sample(dt);
+    const bass = bands.playing ? bands.low : 0;
+    const mid = bands.playing ? bands.mid : 0;
+    const trans = bands.playing ? bands.transient : 0;
+
+    if (bands.playing) {
+      drawPillWaveform(session.getActiveTrack().url, pillPlayRatio, true, bands.level || bass);
     }
 
-    updateTour(elapsed);
-    updateHotspotVisuals(elapsed);
+    if (camMode === "walk") {
+      const fwd = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joyY;
+      const strafe = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) + joyX;
+      const speed = 4.2 * dt;
+      walkPos.x += (-Math.sin(walkYaw) * fwd + Math.cos(walkYaw) * strafe) * speed;
+      walkPos.z += (-Math.cos(walkYaw) * fwd - Math.sin(walkYaw) * strafe) * speed;
+      walkPos.x = MathUtils.clamp(walkPos.x, -2.05, 2.05);
+      walkPos.z = MathUtils.clamp(walkPos.z, -10.5, 9.5);
 
-    if (beacon.visible) {
-        beacon.rotation.y = elapsed * 0.8;
-        beaconRing.material.opacity = 0.74 + Math.sin(elapsed * 2.4) * 0.16;
-        beacon.position.y = beacon.userData.baseY + Math.sin(elapsed * 1.8) * 0.045;
+      camera.position.copy(walkPos);
+      camera.lookAt(
+        walkPos.x - Math.sin(walkYaw) * Math.cos(walkPitch),
+        walkPos.y + Math.sin(walkPitch),
+        walkPos.z - Math.cos(walkYaw) * Math.cos(walkPitch)
+      );
+    } else {
+      if (camMode === "tour") {
+        tourClock += dt * 0.18;
+        orbitYaw = Math.sin(tourClock) * 0.42;
+        orbitPitch = 0.05 + Math.cos(tourClock * 0.8) * 0.04;
+        orbitDist = 9.8 + Math.sin(tourClock * 0.6) * 2.1;
+        targetVec.set(0.15 * Math.sin(tourClock), 1.35, -1.8 + Math.cos(tourClock * 0.5) * 1.8);
+      }
+
+      const kLerp = Math.min(1, dt * 6.4);
+      if (currentTarget.distanceToSquared(targetVec) < 0.0001) {
+        currentTarget.copy(targetVec);
+      } else {
+        currentTarget.lerp(targetVec, kLerp);
+      }
+      curYaw = Math.abs(orbitYaw - curYaw) < 0.0008 ? orbitYaw : curYaw + (orbitYaw - curYaw) * kLerp;
+      curPitch = Math.abs(orbitPitch - curPitch) < 0.0008 ? orbitPitch : curPitch + (orbitPitch - curPitch) * kLerp;
+      curDist = Math.abs(orbitDist - curDist) < 0.003 ? orbitDist : curDist + (orbitDist - curDist) * kLerp;
+
+      camera.position.set(
+        currentTarget.x + Math.sin(curYaw) * Math.cos(curPitch) * curDist,
+        currentTarget.y + Math.sin(curPitch) * curDist,
+        currentTarget.z + Math.cos(curYaw) * Math.cos(curPitch) * curDist
+      );
+      camera.lookAt(currentTarget);
     }
 
-    hoverLight.intensity = 1.08 + Math.sin(elapsed * 2.8) * 0.18;
+    // Crater de Cristal facetado audio-reactivo
+    craterSeismic = Math.max(0, craterSeismic - dt * 1.65);
+    craterCoreLight.intensity = 16 + bass * 26 + craterSeismic * 28;
+    obsidianFacetMat.emissiveIntensity = 0.16 + bass * 0.68 + craterSeismic * 0.62;
+    deepGarnetFacetMat.emissiveIntensity = 0.32 + mid * 0.85 + craterSeismic * 0.75;
 
-    runtime.atmosphereSprites.forEach((sprite, index) => {
-        const phase = sprite.userData.floatPhase ?? index * 0.37;
-        sprite.position.y += Math.sin(elapsed * 0.7 + phase) * 0.0009;
-        sprite.material.opacity = (index < 3 ? 0.11 : 0.04) + Math.sin(elapsed * 1.3 + phase) * 0.018;
+    crystalShards.forEach((sh) => {
+      sh.hoverBoost = Math.max(0, sh.hoverBoost - dt * 2.4);
+      const bandVal = sh.band === 0 ? bass : sh.band === 1 ? mid : trans;
+      const targetScaleY =
+        1 + bandVal * 0.42 + craterSeismic * 0.34 + sh.hoverBoost * 0.22 + (softwarePacing ? 0 : Math.sin(tSec * 1.6 + sh.phase) * 0.02);
+      sh.mesh.scale.y += (targetScaleY - sh.mesh.scale.y) * Math.min(1, dt * 11);
+      sh.pivot.rotation.z = sh.baseTilt - sh.hoverBoost * 0.08 - craterSeismic * 0.06;
     });
 
-    // Animación de la fortaleza de cristales
-    if (runtime.crystalFortress) {
-        const fortress = runtime.crystalFortress;
-        fortress.children.forEach((child, i) => {
-            if (child.isMesh && child.material?.emissive) {
-                const pulse = 0.7 + Math.sin(elapsed * 1.2 + i * 0.8) * 0.3;
-                child.material.emissiveIntensity = (child.material.userData.baseEmissiveIntensity || 0.3) * pulse;
-                child.material.opacity = 0.72 + Math.sin(elapsed * 0.9 + i * 0.5) * 0.1;
-            }
-            if (child.isPointLight) {
-                child.intensity = child.userData.baseIntensity
-                    ? child.userData.baseIntensity * (0.8 + Math.sin(elapsed * 1.6 + i) * 0.2)
-                    : child.intensity;
-            }
-        });
-        // Rotación lenta del cluster completo
-        fortress.rotation.y = elapsed * 0.04;
+    // Fisica pendular amortiguada de los 4 Bastidores B/N suspendidos
+    hangingCanvases.forEach((hc) => {
+      const spring = -hc.angle * 3.8;
+      hc.vel = (hc.vel + spring * dt) * Math.exp(-dt * 1.8);
+      hc.angle += hc.vel * dt;
+      const ambientBreath = softwarePacing ? 0 : Math.sin(tSec * 0.65 + hc.phase) * 0.008;
+      hc.ceilingPivot.rotation.z = hc.angle + ambientBreath;
+      hc.slashMat.emissiveIntensity = 0.08 + bass * 0.28 + Math.min(0.28, Math.abs(hc.vel) * 1.1);
+    });
+
+    // Tren + Escultura en el punto de fuga
+    trainImpulse = Math.max(0, trainImpulse - dt * 1.5);
+    trainGroup.position.z = -0.35 + Math.sin(trainImpulse * Math.PI) * 0.65;
+    trainGroup.position.x = -3.45 + (trainImpulse > 0.02 ? Math.sin(tSec * 42) * 0.02 * trainImpulse : 0);
+    trainCabGlow.intensity += (0.38 + trainImpulse * 4.5 - trainCabGlow.intensity) * Math.min(1, dt * 6);
+
+    plinthRecoil = Math.max(0, plinthRecoil - dt * 2.4);
+    plinthSwapScale += (1 - plinthSwapScale) * Math.min(1, dt * 8);
+    const targetSpread = plinthExpanded ? 1.0 : 0;
+    plinthSpread += (targetSpread - plinthSpread) * Math.min(1, dt * 6.2);
+
+    if (!softwarePacing || bands.playing) {
+      sculptureStage.rotation.y += dt * (0.14 + mid * 0.28);
+    }
+    sculptureStage.scale.setScalar((1 + plinthRecoil * 0.08 + bass * 0.06) * plinthSwapScale);
+
+    plinthShards.forEach((sh, idx) => {
+      if (plinthSpread < 0.02 && !plinthExpanded) {
+        sh.visible = false;
+      } else {
+        sh.visible = true;
+        const dist = 0.25 + plinthSpread * (0.82 + (idx % 3) * 0.18);
+        sh.position.copy(sh.userData.dir).multiplyScalar(dist);
+        sh.rotation.x += dt * 0.5;
+        sh.rotation.y += dt * 0.4;
+      }
+    });
+
+    if (!softwarePacing) {
+      dustPoints.rotation.y += dt * 0.018;
     }
 
-    // Animación de partículas de polvo
-    if (runtime.dustParticles) {
-        const posAttr = runtime.dustParticles.geometry.attributes.position;
-        const phaseAttr = runtime.dustParticles.geometry.attributes.phase;
-        for (let i = 0; i < posAttr.count; i++) {
-            const ph = phaseAttr.getX(i);
-            posAttr.setY(i, posAttr.getY(i) + Math.sin(elapsed * 0.4 + ph) * 0.001);
-            posAttr.setX(i, posAttr.getX(i) + Math.cos(elapsed * 0.3 + ph) * 0.0004);
-        }
-        posAttr.needsUpdate = true;
-        runtime.dustParticles.material.opacity = 0.32 + Math.sin(elapsed * 0.5) * 0.1;
+    renderer.render(scene, camera);
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const sheetOpen =
+      monographEl &&
+      !monographEl.classList.contains("is-collapsed") &&
+      !document.body.classList.contains("uni-hud-clean");
+    const sheetRect = sheetOpen ? monographEl.getBoundingClientRect() : null;
+
+    calloutDomItems.forEach((c) => {
+      projVec.copy(c.world).project(camera);
+      const behind = projVec.z > 1 || projVec.z < -1;
+      const sx = Math.round((projVec.x * 0.5 + 0.5) * vw);
+      const sy = Math.round((-projVec.y * 0.5 + 0.5) * vh);
+      const underSheet =
+        sheetRect &&
+        sx >= sheetRect.left - 18 &&
+        sx <= sheetRect.right + 18 &&
+        sy >= sheetRect.top - 18 &&
+        sy <= sheetRect.bottom + 18;
+      const inBounds = !behind && !underSheet && sx > 36 && sx < vw - 36 && sy > 76 && sy < vh - 72;
+
+      if (c.lastVis !== inBounds) {
+        c.lastVis = inBounds;
+        c.el.style.opacity = inBounds ? "1" : "0";
+        c.el.style.pointerEvents = inBounds ? "auto" : "none";
+      }
+      if (inBounds && (c.lastX !== sx || c.lastY !== sy)) {
+        c.lastX = sx;
+        c.lastY = sy;
+        c.el.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+      }
+    });
+
+    const renderMs = performance.now() - frameStart;
+    if (renderMs > 26 && !softwarePacing) {
+      softwarePacing = true;
+      renderer.setPixelRatio(0.62);
     }
 
-    renderer.getDrawingBufferSize(drawBufferSize);
-    renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, drawBufferSize.x, drawBufferSize.y);
+    if (softwarePacing) {
+      if (wakeFrames > 0) wakeFrames -= 1;
+      const camMoving =
+        currentTarget.distanceToSquared(targetVec) > 0.0002 ||
+        Math.abs(curYaw - orbitYaw) > 0.002 ||
+        Math.abs(curPitch - orbitPitch) > 0.002 ||
+        Math.abs(curDist - orbitDist) > 0.01;
+      const plinthAnimating =
+        plinthRecoil > 0.02 ||
+        Math.abs(plinthSwapScale - 1) > 0.01 ||
+        Math.abs(plinthSpread - targetSpread) > 0.015;
+      const busy =
+        draggingCanvas ||
+        camMode === "walk" ||
+        camMode === "tour" ||
+        bands.playing ||
+        trainImpulse > 0.02 ||
+        craterSeismic > 0.02 ||
+        camMoving ||
+        plinthAnimating ||
+        hangingCanvases.some((hc) => Math.abs(hc.vel) > 0.014);
 
-    if (composer) {
-        composer.render(dt);
+      if ((busy || wakeFrames > 0) && !softTimer) {
+        softTimer = window.setTimeout(() => {
+          softTimer = 0;
+          if (!document.hidden && !raf) raf = requestAnimationFrame(animate);
+        }, 82);
+      }
     } else {
-        renderer.clear(true, true, true);
-        outlineEffect.render(scene, camera);
+      raf = requestAnimationFrame(animate);
     }
-}
+  }
 
-function resize() {
-    const width = win.innerWidth;
-    const height = win.innerHeight;
-    const pixelRatio = Math.min(win.devicePixelRatio || 1, isCoarsePointer ? 1.35 : 1.8);
-
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(width, height, false);
-    outlineEffect.setSize(width, height);
-
-    if (composer) {
-        composer.setPixelRatio(pixelRatio);
-        composer.setSize(width, height);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (softTimer) clearTimeout(softTimer);
+      softTimer = 0;
+    } else {
+      wakeLoop(6);
     }
+  });
 
-    camera.aspect = width / Math.max(height, 1);
-    camera.updateProjectionMatrix();
+  raf = requestAnimationFrame(animate);
 }

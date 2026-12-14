@@ -1,102 +1,41 @@
-# Brand Aesthetic: [SIC]
+# Brand Aesthetic & Design System - SIC (Editorial v17)
 
-## Rol del Documento
-Este archivo define el sistema visual de [SIC]. Su función es traducir la identidad de marca a reglas concretas de diseño para web, piezas promocionales, portadas, visualizers, social media y materiales editoriales.
+## 1. Visual Language Overview
+SIC opera bajo una estetica de **Brutalismo Editorial Industrial y Laboratorio Sonoro**. La identidad combina tension de archivo fisico, serigrafia de alto contraste y telemetria analogica-digital sobre superficies minerales frias y obsidiana profunda.  
+Referencia visual: impresion serigrafica en tinta negra y bermellon sobre pliego mineral frio (`#F1F3F6`), cuarto oscuro fotografico y hardware de sintonizacion de onda corta.
 
-## Concepto Visual
-**Alto Contraste Editorial**
+---
 
-La estética de [SIC] nace de la tensión absoluta entre luz y oscuridad. El rojo aparece como única señal vital dentro de un sistema casi binario. El resultado debe sentirse minimalista, hostil, preciso y ligeramente contaminado por una imperfección humana o grunge.
+## 2. Color Architecture
 
-## Principios Visuales
-- contraste duro, no suave
-- composición con intención minimalista y abastracta
-- blanco y negro como base dominante
-- rojo como acento escaso y táctico
-- sensación de documento, manifiesto o evidencia intervenida
-- imperfección controlada, nunca desorden gratuito
+Regla estricta de ecosistema: cero tonos beige, marfil calido o papel hueso. El polo claro es exclusivamente gris mineral frio.
 
-## Paleta de Color
-Solo se permite esta paleta base:
+* **Obsidiana Base (`#090909`) & Profunda (`#050505`):**
+  * Espacio de inmersion principal, lienzo 3D de `/universe`, panel de laboratorio y reproductor global.
+* **Papel Mineral Frio (`#F1F3F6`) & Papel Profundo (`#E4E7EC`):**
+  * Fondo claro limpio para lectura de manifiesto, cintas tecnicas (`rgba(226, 230, 236, 0.84)`), modos claros del taller de afiches (`chalk`) y estados inversos en alto contraste.
+* **Superficie Silencio (`#ECEEF2` / `#F4F6F9` -> `#EAEEF3`):**
+  * Zonas de descompresion visual sin ruido de grano calido.
+* **Bermellon de Senal (`#D21F2B`) & Rojo Oxido (`#A83232`):**
+  * Acento critico reservado para pulsos activos, frecuencias bloqueadas, salpicaduras editoriales, colisiones de particulas y estados de advertencia.
+* **Tinta Grafito (`#0B0D11` / `#1A1A1A`) & Pizarras (`#475569` / `#94A3B8`):**
+  * Jerarquia de lectura tecnica sobre claro y oscuro respectivamente.
 
-- **Negro Absoluto:** `#000000` o `#0A0A0A`
-- **Blanco Crudo:** `#F5F5F5` o `#FFFFFF`
-- **Rojo Visceral:** `#D21F3C`
+---
 
-## Reglas de Uso del Color
-- el negro es el fondo predominante
-- el blanco sostiene texto, estructura y respiración
-- el rojo solo se usa para acción, corrección, énfasis, error o pulso visual
-- no usar grises medios como color principal del sistema
-- no introducir colores complementarios o decorativos
-- blanco y negro se pueden invertir (fondo-texto)
+## 3. Typography & Hierarchy
 
-## Tipografía
-### Títulos Principales
-**Syncopate**
+* **Display / Titulares (`Anton`):** Impacto condensado vertical, alto peso visual para titulos de manifesto (`NO HAY SILENCIO`), cabeceras de seccion y composiciones serigraficas.
+* **Telemetria / Sistema (`IBM Plex Mono`):** Fuente obligatoria para numerales, frecuencias en Hz, coordenadas espaciales, pistas del reproductor, botones tecnicos y etiquetas de archivo.
+* **Editorial / Cuerpo (`Inter`):** Lectura limpia, neutral y de alta legibilidad para reseñas de album, explicaciones de modulo y colofones.
 
-Uso:
-- titulares
-- nombres de secciones
-- frases de alto impacto
+---
 
-### Títulos Estructurales
-**Audiowide**
+## 4. Motifs, Motion & Texture
 
-Uso:
-- labels técnicos
-- bloques conceptuales
-- elementos de interfaz con tono de laboratorio
-
-### Cuerpo e Interfaces
-**Orbitron**
-
-Uso:
-- párrafos cortos
-- navegación
-- UI
-- fichas técnicas
-
-### Tratamientos
-- usar cursivas para insinuar ambigüedad, citas internas o voces alternas y usar tachados para simular "clasificado"
-- evitar mezclas tipográficas adicionales sin una razón de sistema
-
-## UI y Composición
-- bordes de 1px, rectos
-- sin esquinas redondeadas
-- preferir retículas rígidas
-- usar mucho espacio negativo
-- priorizar jerarquías claras y cortes bruscos
-- evitar sombras suaves y recursos "amables"
-
-## Tratamiento de Imagen
-- imágenes en escala de grises, bitonal o duotono negro/rojo
-- alto contraste antes que fidelidad fotográfica
-- textura de ruido o dithering cuando aporte tensión
-- evitar fotografía cálida, saturada o naturalista
-
-## Logo
-- blanco sobre negro o negro sobre blanco
-- nunca en rojo
-- nunca con degradados
-- nunca como elemento decorativo repetido sin función compositiva
-
-## Texturas y Superficie
-- ruido digital fino
-- estática visual
-- suciedad editorial controlada
-- marcas de censura, bloques, tachones o redacciones cuando el concepto lo justifique
-
-## Referencias
-- constructivismo
-- fanzine político
-- documentos censurados
-- cine noir de alto contraste
-- interfaces de laboratorio o archivo intervenido
-
-## Criterio de Validación
-Una pieza visual de [SIC] está bien dirigida si:
-- puede reconocerse a distancia por contraste y restricción
-- no depende de ornamento genérico
-- transmite tensión intelectual y emocional
-- se siente más cerca de un manifiesto o una obra de arte abastracta que de una pieza promocional convencional
+* **Motivos Recurrentes:**
+  * Marcas de registro tipografico, tramas halftone monocromas, dithering Atkinson (1-bit sobre `#F1F3F6` y `#090909`) y trazos de colision en tres estaciones (`Manifiesto`, `Laboratorio`, `Universo 3D`).
+* **Tratamiento Grafico y UI:**
+  * Bordes mecanicos de `1px` en alto contraste, ausencia total de emojis o iconografia ludica, y uso estricto de SVG vectoriales puros.
+* **Sello Garante y Respaldo Tecnologico:**
+  * Presencia sobria del sello garante `RELEVEN · COLECTIVO SONORO` (peso visual <= 15%, trazo monocromo) junto a `Infraestructura URiT` en el pie de cierre de todas las paginas.

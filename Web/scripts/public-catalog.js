@@ -8,7 +8,7 @@
  * tarjetas estaticas intactas.
  */
 (() => {
-  const grid = document.querySelector(".release-grid");
+  const grid = document.querySelector("[data-catalog-api], .sic-artifacts-field, .release-grid");
   if (!grid) return;
 
   const apiBase =
@@ -22,7 +22,7 @@
     const li = document.createElement("li");
     li.className = "public-track-item";
     li.style.cssText =
-      "display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:0.65rem 0;border-bottom:1px solid rgba(255,255,255,0.12);font-size:0.9rem;";
+      "display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:0.65rem 0;border-bottom:1px solid rgba(18, 20, 24, 0.16);font-size:0.9rem;color:inherit;";
 
     const left = document.createElement("div");
     const title = document.createElement("strong");
@@ -37,7 +37,7 @@
     if (metaParts.length > 0) {
       const meta = document.createElement("span");
       meta.textContent = ` / ${metaParts.join(" · ")}`;
-      meta.style.cssText = "opacity:0.62;font-size:0.78rem;letter-spacing:0.04em;";
+      meta.style.cssText = "opacity:0.72;font-size:0.78rem;letter-spacing:0.04em;color:inherit;";
       left.appendChild(meta);
     }
 
@@ -52,7 +52,7 @@
       link.setAttribute("data-event", "listen_spotify");
       link.setAttribute("data-track", track.title || "");
       link.style.cssText =
-        "color:#e11d2e;text-decoration:none;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;";
+        "color:#d21f2b;text-decoration:none;font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;white-space:nowrap;";
       li.appendChild(link);
     }
 
@@ -72,12 +72,14 @@
 
       const wrapper = document.createElement("div");
       wrapper.id = "sic-live-public-catalog";
-      wrapper.style.cssText = "margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(255,255,255,0.18);";
+      wrapper.style.cssText =
+        "margin-top:2rem;padding-top:1.25rem;border-top:1px solid rgba(18, 20, 24, 0.16);color:inherit;";
 
       const label = document.createElement("p");
       label.className = "eyebrow";
       label.textContent = `Signal Index / ${tracks.length} tracks sincronizados via Releven`;
-      label.style.cssText = "margin:0 0 0.75rem 0;font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;opacity:0.7;";
+      label.style.cssText =
+        "margin:0 0 0.75rem 0;font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;opacity:0.75;color:inherit;";
       wrapper.appendChild(label);
 
       const list = document.createElement("ul");
