@@ -2689,3 +2689,316 @@ body.sic-atelier-expanded .sic-global-player {
     padding-bottom: calc(var(--sic-global-bar-h) + 32px);
   }
 }
+
+/* ==========================================================================
+   MESA DE STEMS · AISLAMIENTO EN VIVO (#stems-sic)
+   Estetica mineral (#F1F3F6 / #E4E7EC) + obsidiana (#0B0D11) + rojo oxido (#A83232 / #D21F3C)
+   ========================================================================== */
+.sic-stems {
+  padding-block: clamp(48px, 6vw, 88px);
+  border-top: 1px solid rgba(26, 26, 26, 0.16);
+  border-bottom: 1px solid rgba(26, 26, 26, 0.16);
+}
+
+.sic-stems-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(18px, 3vw, 44px);
+  align-items: end;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.sic-stems-head .sic-h2 span {
+  color: #a83232;
+}
+
+.sic-stems-console {
+  background: #e4e7ec;
+  border: 1px solid #1a1a1a;
+  padding: clamp(16px, 2.2vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sic-stems-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(26, 26, 26, 0.2);
+}
+
+.sic-stems-bar__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sic-stems-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sic-stems-play[aria-pressed="true"] {
+  background: #0b0d11;
+  color: #f1f3f6;
+  border-color: #0b0d11;
+}
+
+.sic-stems-reset {
+  padding: 11px 16px;
+  background: #f1f3f6;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sic-stems-reset:hover {
+  background: #1a1a1a;
+  color: #f1f3f6;
+}
+
+.sic-stems-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.sic-stems-spec {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #1a1a1a;
+}
+
+.sic-stems-beats {
+  display: flex;
+  gap: 6px;
+}
+
+.sic-stems-beat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: #f1f3f6;
+  border: 1px solid #1a1a1a;
+  color: #1a1a1a;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition: background-color 70ms linear, color 70ms linear;
+}
+
+.sic-stems-beat.is-active {
+  background: #1a1a1a;
+  color: #f1f3f6;
+}
+
+.sic-stems-beat.is-downbeat.is-active {
+  background: #d21f3c;
+  border-color: #d21f3c;
+  color: #f1f3f6;
+}
+
+.sic-stems-scope {
+  background: #0b0d11;
+  border: 1px solid #1a1a1a;
+  padding: 12px 14px 10px;
+}
+
+.sic-stems-scope__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f1f3f6;
+}
+
+.sic-stems-scope__meta span:last-child {
+  color: #d21f3c;
+}
+
+#sic-stems-spectrum {
+  display: block;
+  width: 100%;
+  height: 132px;
+  background: #0b0d11;
+}
+
+.sic-stems-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sic-stem-strip {
+  background: #f1f3f6;
+  border: 1px solid #1a1a1a;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #1a1a1a;
+  transition: opacity 150ms ease, border-color 150ms ease;
+}
+
+.sic-stem-strip.is-solo {
+  border-color: #a83232;
+  box-shadow: inset 0 0 0 1px #a83232;
+}
+
+.sic-stem-strip.is-dimmed {
+  opacity: 0.48;
+}
+
+.sic-stem-strip__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sic-stem-strip__idx {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #a83232;
+  margin-bottom: 3px;
+}
+
+.sic-stem-strip__head h3 {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: #1a1a1a;
+}
+
+.sic-stem-strip__head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.sic-stem-strip__btns {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sic-stem-ctl {
+  padding: 6px 8px;
+  border: 1px solid #1a1a1a;
+  background: #e4e7ec;
+  color: #1a1a1a;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.sic-stem-ctl--solo[aria-pressed="true"] {
+  background: #a83232;
+  border-color: #a83232;
+  color: #f1f3f6;
+}
+
+.sic-stem-ctl--mute[aria-pressed="true"] {
+  background: #0b0d11;
+  border-color: #0b0d11;
+  color: #f1f3f6;
+}
+
+.sic-stem-meter {
+  height: 8px;
+  background: #0b0d11;
+  border: 1px solid #1a1a1a;
+  overflow: hidden;
+}
+
+.sic-stem-meter__bar {
+  height: 100%;
+  width: 0%;
+  background: #d21f3c;
+  transition: width 45ms linear;
+}
+
+.sic-stem-strip.is-muted .sic-stem-meter__bar {
+  background: #64748b;
+}
+
+.sic-stem-fader {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #1a1a1a;
+}
+
+.sic-stem-range {
+  width: 100%;
+  accent-color: #a83232;
+  cursor: pointer;
+}
+
+.sic-stem-fader output {
+  min-width: 34px;
+  text-align: right;
+}
+
+@media (max-width: 1080px) {
+  .sic-stems-head {
+    grid-template-columns: 1fr;
+  }
+
+  .sic-stems-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .sic-stems-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sic-stems-bar__left,
+  .sic-stems-telemetry {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .sic-stems-play {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
