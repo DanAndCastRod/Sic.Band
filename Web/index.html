@@ -481,6 +481,149 @@
       </div>
     </section>
 
+    <!-- 02B. MESA DE STEMS · AISLAMIENTO EN VIVO (WEB AUDIO API SIN CORS) -->
+    <section class="sic-stems sic-surface-silence" id="stems-sic" data-kvs-section="silence" data-nav-section-tone="paper" aria-labelledby="stems-sic-t">
+      <div class="sic-wrap">
+        <div class="sic-stems-head">
+          <div>
+            <p class="sic-index-tag sic-index-tag--ink">01B / <em>AISLAMIENTO EN VIVO</em> · SÍNTESIS DROP-D</p>
+            <h2 id="stems-sic-t" class="sic-h2 sic-h2--ink">MESA DE STEMS · <span>AISLAMIENTO EN VIVO</span></h2>
+          </div>
+          <p class="sic-lead-paper">
+            Secuencia grunge/shoegaze industrial de 4 canales generada en Web Audio API sin descargas externas ni bloqueos CORS. Aísla cualquier capa con Solo, silencia con Mute y observa la energía espectral en tiempo real.
+          </p>
+        </div>
+
+        <div class="sic-stems-console" id="sic-stems-console">
+          <div class="sic-stems-bar">
+            <div class="sic-stems-bar__left">
+              <button type="button" class="sic-btn sic-btn--crimson sic-stems-play" id="sic-stems-play" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <polygon id="sic-stems-icon-play" points="6,4 20,12 6,20"></polygon>
+                  <rect id="sic-stems-icon-stop" x="6" y="6" width="12" height="12" style="display:none"></rect>
+                </svg>
+                <span id="sic-stems-play-label">ACTIVAR SECUENCIA</span>
+              </button>
+              <button type="button" class="sic-stems-reset" id="sic-stems-reset">Restablecer mezcla</button>
+            </div>
+
+            <div class="sic-stems-telemetry" aria-live="off">
+              <span class="sic-stems-spec">DROP-D · 96 BPM · 4/4</span>
+              <div class="sic-stems-beats" id="sic-stems-beats" role="group" aria-label="Pulsos del compás">
+                <span class="sic-stems-beat" data-beat="1">1</span>
+                <span class="sic-stems-beat" data-beat="2">2</span>
+                <span class="sic-stems-beat" data-beat="3">3</span>
+                <span class="sic-stems-beat" data-beat="4">4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sic-stems-scope">
+            <div class="sic-stems-scope__meta">
+              <span>ANALIZADOR ESPECTRAL · FFT EN TIEMPO REAL</span>
+              <span id="sic-stems-status">EN ESPERA · 4 CANALES LISTOS</span>
+            </div>
+            <canvas
+              id="sic-stems-spectrum"
+              width="960"
+              height="156"
+              aria-label="Medidor espectral en tiempo real de los stems activos"
+            ></canvas>
+          </div>
+
+          <div class="sic-stems-grid" id="sic-stems-grid">
+            <article class="sic-stem-strip" data-stem="drums">
+              <div class="sic-stem-strip__head">
+                <div>
+                  <span class="sic-stem-strip__idx">01 // PERCUSIÓN</span>
+                  <h3>Batería</h3>
+                  <small>Bombo seco · Tarola · Hi-Hat</small>
+                </div>
+                <div class="sic-stem-strip__btns" role="group" aria-label="Solo y Mute Batería">
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--solo" data-action="solo" aria-pressed="false">Solo</button>
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--mute" data-action="mute" aria-pressed="false">Mute</button>
+                </div>
+              </div>
+              <div class="sic-stem-meter" aria-hidden="true">
+                <div class="sic-stem-meter__bar" data-meter="drums"></div>
+              </div>
+              <label class="sic-stem-fader">
+                <span>GANANCIA</span>
+                <input type="range" class="sic-stem-range" data-gain="drums" min="0" max="100" step="1" value="88" aria-label="Ganancia de Batería">
+                <output data-gain-out="drums">88%</output>
+              </label>
+            </article>
+
+            <article class="sic-stem-strip" data-stem="bass">
+              <div class="sic-stem-strip__head">
+                <div>
+                  <span class="sic-stem-strip__idx">02 // SUB-GRAVES</span>
+                  <h3>Bajo</h3>
+                  <small>5 cuerdas Drop-D saturado</small>
+                </div>
+                <div class="sic-stem-strip__btns" role="group" aria-label="Solo y Mute Bajo">
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--solo" data-action="solo" aria-pressed="false">Solo</button>
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--mute" data-action="mute" aria-pressed="false">Mute</button>
+                </div>
+              </div>
+              <div class="sic-stem-meter" aria-hidden="true">
+                <div class="sic-stem-meter__bar" data-meter="bass"></div>
+              </div>
+              <label class="sic-stem-fader">
+                <span>GANANCIA</span>
+                <input type="range" class="sic-stem-range" data-gain="bass" min="0" max="100" step="1" value="84" aria-label="Ganancia de Bajo">
+                <output data-gain-out="bass">84%</output>
+              </label>
+            </article>
+
+            <article class="sic-stem-strip" data-stem="guitar">
+              <div class="sic-stem-strip__head">
+                <div>
+                  <span class="sic-stem-strip__idx">03 // DISTORSIÓN</span>
+                  <h3>Guitarra</h3>
+                  <small>Riff grunge · Fuzz quinta</small>
+                </div>
+                <div class="sic-stem-strip__btns" role="group" aria-label="Solo y Mute Guitarra">
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--solo" data-action="solo" aria-pressed="false">Solo</button>
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--mute" data-action="mute" aria-pressed="false">Mute</button>
+                </div>
+              </div>
+              <div class="sic-stem-meter" aria-hidden="true">
+                <div class="sic-stem-meter__bar" data-meter="guitar"></div>
+              </div>
+              <label class="sic-stem-fader">
+                <span>GANANCIA</span>
+                <input type="range" class="sic-stem-range" data-gain="guitar" min="0" max="100" step="1" value="80" aria-label="Ganancia de Guitarra">
+                <output data-gain-out="guitar">80%</output>
+              </label>
+            </article>
+
+            <article class="sic-stem-strip" data-stem="synth">
+              <div class="sic-stem-strip__head">
+                <div>
+                  <span class="sic-stem-strip__idx">04 // ATMÓSFERA</span>
+                  <h3>Sintetizador / Textura</h3>
+                  <small>Dron shoegaze industrial</small>
+                </div>
+                <div class="sic-stem-strip__btns" role="group" aria-label="Solo y Mute Sintetizador / Textura">
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--solo" data-action="solo" aria-pressed="false">Solo</button>
+                  <button type="button" class="sic-stem-ctl sic-stem-ctl--mute" data-action="mute" aria-pressed="false">Mute</button>
+                </div>
+              </div>
+              <div class="sic-stem-meter" aria-hidden="true">
+                <div class="sic-stem-meter__bar" data-meter="synth"></div>
+              </div>
+              <label class="sic-stem-fader">
+                <span>GANANCIA</span>
+                <input type="range" class="sic-stem-range" data-gain="synth" min="0" max="100" step="1" value="74" aria-label="Ganancia de Sintetizador / Textura">
+                <output data-gain-out="synth">74%</output>
+              </label>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 03. BASTIDOR PICTORICO IMPASTO 3D (CABALLETE DE ESTUDIO EN ALTO CONTRASTE) -->
     <section class="sic-atelier sic-atelier--studio" id="lienzo" data-kvs-section="signal" data-nav-section-tone="dark" aria-labelledby="lienzo-t">
       <div class="sic-wrap">
@@ -1088,5 +1231,6 @@
 
   <script type="module" src="./scripts/motor-sic.js?v=20261208p5"></script>
   <script defer src="./scripts/public-catalog.js?v=20261213"></script>
+  <script defer src="./scripts/stems-isolator.js?v=20261221"></script>
 </body>
 </html>
